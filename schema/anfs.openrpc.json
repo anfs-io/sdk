@@ -103,7 +103,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.51.0-dev.2"
+    "version": "0.51.0-dev.3"
   },
   "methods": [
     {
@@ -12481,7 +12481,7 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Every definition and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), inactive (only an inactive source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<alias> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. What runs is pcm ps",
+      "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), inactive (only an inactive source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<alias> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. What runs is pcm ps",
       "name": "pcm.list",
       "paramStructure": "by-name",
       "params": [
@@ -12835,7 +12835,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Definition (container.yml), images, env names, dependencies, data,\ncontainers, ports and mounts (declared ones when nothing is created)",
+      "description": "Resource (container.yml), images, env names, dependencies, data,\ncontainers, ports and mounts (declared ones when nothing is created)",
       "name": "pcm.show",
       "paramStructure": "by-name",
       "params": [
@@ -13279,7 +13279,7 @@
           "type": "object"
         }
       },
-      "summary": "A service: definition, images, data, containers, ports",
+      "summary": "A service: resource, images, data, containers, ports",
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
@@ -13328,7 +13328,7 @@
           "type": "string"
         }
       },
-      "summary": "Print the definition directory",
+      "summary": "Print the resource directory",
       "x-anfs-aliases": [],
       "x-anfs-command": "path",
       "x-anfs-grant": "read",
@@ -13377,7 +13377,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change to a service definition (requires the pcm shell function)",
+      "summary": "Change to a container resource (requires the pcm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
       "x-anfs-grant": "write",
@@ -13682,7 +13682,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Down, then delete everything pcm created for it: containers,\nnetworks, built images, its data under ${PCM_VOLUMES_HOME}/<name>/;\nruns dependencies' unbind hooks; lets go of the packages its\ncontainer.yml depends: on (each removed once nobody else asks for it).\nThe definition is kept.",
+      "description": "Down, then delete everything pcm created for it: containers,\nnetworks, built images, its data under ${PCM_VOLUMES_HOME}/<name>/;\nruns dependencies' unbind hooks; lets go of the packages its\ncontainer.yml depends: on (each removed once nobody else asks for it).\nThe resource is kept.",
       "name": "pcm.remove",
       "paramStructure": "by-name",
       "params": [
@@ -13755,7 +13755,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Run the service's bind hook for a consumer that is not a pcm\ndefinition (a host-run app), as up runs it for a dependent: starts the service\nif it is not running, waits for it to be healthy; settings are key=value args.\nPrints the hook's KEY=VALUE lines (secrets: never logged); --json, an object",
+      "description": "Run the service's bind hook for a consumer that is not a pcm\nresource (a host-run app), as up runs it for a dependent: starts the service\nif it is not running, waits for it to be healthy; settings are key=value args.\nPrints the hook's KEY=VALUE lines (secrets: never logged); --json, an object",
       "name": "pcm.bind",
       "paramStructure": "by-name",
       "params": [
@@ -13931,7 +13931,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Running containers, a row each: CONTAINER (the service's) STATUS (podman's)\nSERVICE (the compose service; a one-off's own name, which logs -s takes)\nIMAGE PORTS FROM (as pcm list's). A project's are <project>/<service>; in a\nproject only its own, -a every one. Every definition, running or not, is\npcm list; podman's own view is podman ps --filter label=io.pcm.id",
+      "description": "Running containers, a row each: CONTAINER (the service's) STATUS (podman's)\nSERVICE (the compose service; a one-off's own name, which logs -s takes)\nIMAGE PORTS FROM (as pcm list's). A project's are <project>/<service>; in a\nproject only its own, -a every one. Every resource, running or not, is\npcm list; podman's own view is podman ps --filter label=io.pcm.id",
       "name": "pcm.ps",
       "paramStructure": "by-name",
       "params": [
@@ -14951,7 +14951,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Recreate the service from a snapshot, or from its definition\nwith fresh data; replaces its data",
+      "description": "Recreate the service from a snapshot, or from its resource\nwith fresh data; replaces its data",
       "name": "pcm.reset",
       "paramStructure": "by-name",
       "params": [
@@ -15002,7 +15002,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Recreate the service from a snapshot or its definition",
+      "summary": "Recreate the service from a snapshot or its resource",
       "x-anfs-aliases": [],
       "x-anfs-command": "reset",
       "x-anfs-grant": "write",
@@ -15500,7 +15500,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Check definitions against pcm conventions (all if none given; in a\nproject, the project); `up` runs it before starting anything",
+      "description": "Check resources against pcm conventions (all if none given; in a\nproject, the project); `up` runs it before starting anything",
       "name": "pcm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -15553,7 +15553,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Check definitions (all if none given); up runs it first",
+      "summary": "Check resources (all if none given); up runs it first",
       "x-anfs-aliases": [],
       "x-anfs-command": "validate",
       "x-anfs-grant": "read",
@@ -16120,7 +16120,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "A machine from an image, started. No definition is written: its settings\nare kept with its disk. The name is the image's, then <image>-2, <image>-3.\nWith --media and no image: a blank machine",
+      "description": "A machine from an image, started. No resource is written: its settings\nare kept with its disk. The name is the image's, then <image>-2, <image>-3.\nWith --media and no image: a blank machine",
       "name": "pmm.run",
       "paramStructure": "by-name",
       "params": [
@@ -17206,7 +17206,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Every machine, defined, made or running: MACHINE NAME STATUS IMAGE\nADDRESS FROM. MACHINE is the definition (source/name), NAME the machine\nit makes: a source's is <source>-<name> (lgat/solana is lgat-solana)\nunless its machine.yml sets name:. FROM is source/<alias>, local, or a\nproject's pmm.yml. In a\nproject, its own machines; -a, every one, the project's first. A\nproject's machine whose file is gone, moved or no longer has it is\norphan: pmm remove <project>/<name> removes it; renamed is one made\nunder the project's old name, which its pmm up adopts",
+      "description": "Every machine, defined, made or running: MACHINE NAME STATUS IMAGE\nADDRESS FROM. MACHINE is the resource (source/name), NAME the machine\nit makes: a source's is <source>-<name> (lgat/solana is lgat-solana)\nunless its machine.yml sets name:. FROM is source/<alias>, local, or a\nproject's pmm.yml. In a\nproject, its own machines; -a, every one, the project's first. A\nproject's machine whose file is gone, moved or no longer has it is\norphan: pmm remove <project>/<name> removes it; renamed is one made\nunder the project's old name, which its pmm up adopts",
       "name": "pmm.list",
       "paramStructure": "by-name",
       "params": [
@@ -17537,12 +17537,6 @@
                 "null"
               ]
             },
-            "definition": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "disk": {
               "type": [
                 "string",
@@ -17694,6 +17688,12 @@
               "type": "array"
             },
             "provisioned": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resource": {
               "type": [
                 "string",
                 "null"
@@ -17871,7 +17871,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Stop and delete machines and their snapshots; a definition is kept",
+      "summary": "Stop and delete machines and their snapshots; a resource is kept",
       "x-anfs-aliases": [
         "rm"
       ],
@@ -17922,7 +17922,7 @@
           "type": "string"
         }
       },
-      "summary": "Print the definition directory",
+      "summary": "Print the resource directory",
       "x-anfs-aliases": [],
       "x-anfs-command": "path",
       "x-anfs-grant": "read",
@@ -17971,7 +17971,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change to a machine definition (requires the pmm shell function)",
+      "summary": "Change to a machine resource (requires the pmm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
       "x-anfs-grant": "write",
@@ -17981,7 +17981,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Check definitions (all if none given; in a project, its pmm.yml and\nits machines); up runs it first",
+      "description": "Check resources (all if none given; in a project, its pmm.yml and\nits machines); up runs it first",
       "name": "pmm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -18034,7 +18034,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Check definitions (all if none given); up runs it first",
+      "summary": "Check resources (all if none given); up runs it first",
       "x-anfs-aliases": [],
       "x-anfs-command": "validate",
       "x-anfs-grant": "read",
@@ -18804,7 +18804,7 @@
           "type": "object"
         }
       },
-      "summary": "Definition, its from: chain, every file a build reads, and its builds",
+      "summary": "Resource, its from: chain, every file a build reads, and its builds",
       "x-anfs-aliases": [],
       "x-anfs-command": "image show",
       "x-anfs-grant": "read",
@@ -18814,7 +18814,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "A new definition, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy)",
+      "description": "A new resource, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy)",
       "name": "pmm.image.new",
       "paramStructure": "by-name",
       "params": [
@@ -18892,7 +18892,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "A new image definition: a child or a copy of one",
+      "summary": "A new image resource: a child or a copy of one",
       "x-anfs-aliases": [],
       "x-anfs-command": "image new",
       "x-anfs-grant": "write",
@@ -19155,12 +19155,12 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Make an export (a qcow2 and the manifest export writes beside it) this\nhost's current build of its image, verified: the checksums, and the\ndefinition key, which must be this host's definition's (the whole from:\nchain), else it is refused. machines run from it; its parents need no\nbuild here",
+      "description": "Make an export (a qcow2 and the manifest export writes beside it) this\nhost's current build of its image, verified: the checksums, and the\nresource key, which must be this host's resource's (the whole from:\nchain), else it is refused. machines run from it; its parents need no\nbuild here",
       "name": "pmm.image.import",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Import it though the definition here differs: stale, built again at a machine's up",
+          "description": "Import it though the resource here differs: stale, built again at a machine's up",
           "name": "force",
           "required": false,
           "schema": {
@@ -19176,7 +19176,7 @@
           }
         },
         {
-          "description": "As that image (its definition here must be the one the build is of)",
+          "description": "As that image (its resource here must be the one the build is of)",
           "name": "name",
           "required": false,
           "schema": {
@@ -19500,7 +19500,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Delete every build of the image; the definition is kept",
+      "summary": "Delete every build of the image; the resource is kept",
       "x-anfs-aliases": [
         "rm"
       ],
@@ -19609,7 +19609,7 @@
           "type": "string"
         }
       },
-      "summary": "Print the definition directory",
+      "summary": "Print the resource directory",
       "x-anfs-aliases": [],
       "x-anfs-command": "image path",
       "x-anfs-grant": "read",
@@ -19658,7 +19658,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change to an image definition (requires the pmm shell function)",
+      "summary": "Change to an image resource (requires the pmm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "image cd",
       "x-anfs-grant": "write",
@@ -19721,7 +19721,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Check definitions (all if none given); build runs it first",
+      "summary": "Check resources (all if none given); build runs it first",
       "x-anfs-aliases": [],
       "x-anfs-command": "image validate",
       "x-anfs-grant": "read",
@@ -36530,84 +36530,84 @@
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "anfs agents": {
       "description": null,
       "package": "core/anfsd",
       "source": "core",
       "summary": "the runs anfsd's dispatch started, and the rules that start them",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.3"
     },
     "anfs bus": {
       "description": null,
       "package": "core/anfsd",
       "source": "core",
       "summary": "the bus: NATS with JetStream and anfsd, as services of yours",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.3"
     },
     "anfs hooks": {
       "description": null,
       "package": "core/anfs",
       "source": "core",
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "anfs inbox": {
       "description": null,
       "package": "core/anfsd",
       "source": "core",
       "summary": "what waits on the person: approvals and unhandled dispatch work",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.3"
     },
     "anfs work": {
       "description": null,
       "package": "core/anfs",
       "source": "core",
       "summary": "jobs: one piece of work on the toolkit, in its own git worktrees",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "dsm": {
       "description": null,
       "package": "core/dsm",
       "source": "core",
       "summary": "the document store manager: a space's items, units, documents, questions and register",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "pcm": {
       "description": null,
       "package": "core/pcm",
       "source": "core",
       "summary": "containers: podman compose services, with their config and dependencies",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "pmm": {
       "description": null,
       "package": "core/pmm",
       "source": "core",
       "summary": "machines: VMs built from images, run on qemu or tart",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "ppm": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "psm": {
       "description": null,
       "package": "core/psm",
       "source": "core",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     },
     "wsm": {
       "description": null,
       "package": "core/wsm",
       "source": "core",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.51.0-dev.2"
+      "version": "0.51.0-dev.3"
     }
   }
 }
