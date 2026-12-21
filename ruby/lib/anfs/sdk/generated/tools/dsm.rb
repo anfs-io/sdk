@@ -1874,7 +1874,7 @@ module Anfs
           # @param url [Boolean] Print only its link in the anfs ui (DSM_UI_URL)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param id [String, Numeric] (required; the argument id)
-          # @return [Hash, Array<Hash>]
+          # @return [Hash]
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def show(

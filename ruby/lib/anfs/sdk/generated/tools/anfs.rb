@@ -2184,7 +2184,7 @@ module Anfs
             call("anfs.bus.restart", params, &)
           end
 
-          # Ask anfsd to read the dispatch rules again (SIGHUP); nats: apply the settings and joins
+          # Ask anfsd to read the dispatch rules again; nats: settings and joins
           #
           # anfsd (the default): SIGHUP, it reads the dispatch rules again. nats:
           # server.conf rendered from nats.env and the device joins (core/dvm: dvm

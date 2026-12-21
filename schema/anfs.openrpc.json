@@ -7441,7 +7441,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Ask anfsd to read the dispatch rules again (SIGHUP); nats: apply the settings and joins",
+      "summary": "Ask anfsd to read the dispatch rules again; nats: settings and joins",
       "x-anfs-aliases": [],
       "x-anfs-command": "reload",
       "x-anfs-grant": "write",
@@ -33916,18 +33916,8 @@
       "result": {
         "name": "result",
         "schema": {
-          "anyOf": [
-            {
-              "type": "object"
-            },
-            {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
-            }
-          ],
-          "description": "Its own JSON, as written"
+          "description": "Its own record, as written",
+          "type": "object"
         }
       },
       "summary": "One notice: what it says, and each addressed space's status",
