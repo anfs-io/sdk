@@ -9,13 +9,16 @@ names a stack tool.
 - `schema/anfs.openrpc.json`: `bin/export-schema` asks the installed `anfs rpc --grant read` for
   `rpc.discover` and keeps the methods of core's tools (each method's `x-anfs-source`, as core
   names it with its `x-anfs-tool` and `x-anfs-package`; `--source` or `ANFS_SDK_SOURCES` names
-  others) and their tools' `x-anfs-tools` entries (summaries: the classes' docs), keys sorted.
+  others; a tool no package installed, the distro's anfs and ppm, has no source and counts as the
+  first one's) and their tools' `x-anfs-tools` entries (summaries: the classes' docs), keys sorted.
   Never edit it by hand.
 - `generator/`: `lib/anfs_sdk_generator.rb` reads the schema into tools, groups and methods
   (no language in it); `lib/anfs_sdk_generator/<language>.rb` names things and renders
   `templates/<language>/*.erb`. `bin/generate [language] [--out DIR]`.
 - `ruby/`: the gem `anfs-sdk`. `lib/anfs/sdk/` is the runtime, written by hand (client,
-  transports and their interface, requests built unsent, errors, output, tool; `fake.rb`, the
+  transports and their interface, requests built unsent, errors, output, tool, `result.rb`: the
+  typed results the generated methods return, one `Result.define` per method whose schema
+  `result` is declared; `fake.rb`, the
   public in-process transport for tests, loaded only by `require "anfs/sdk/fake"`); `lib/anfs/sdk/generated/` is generated and checked in:
   never edit it, change a template or the schema and run `bin/generate`.
 
@@ -33,6 +36,7 @@ cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and gene
 
 - `client_test.rb`, `tools_test.rb`: against `test/support/fake-anfs-rpc`, a fake `anfs rpc`
   speaking the protocol, over a pipe and over a listener as core's (a connection per process).
+- `result_test.rb`: typed results (fields, nesting, extras tolerated, open results as they are).
 - `request_test.rb`, `fake_test.rb`: requests built unsent; a client given a transport, and
   `Transport::Fake`.
 - `version_test.rb`: the client's version check (the contract's rule, `Compatibility`; core

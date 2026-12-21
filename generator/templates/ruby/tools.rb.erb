@@ -19,6 +19,15 @@ module Anfs
 <% end -%>
     }.freeze
 
+    # Each method whose result the schema declares, by name: the result class its answer is made
+    # a list of (in an Array) or one of; the client types an answer by it
+    RESULTS = {
+<% typed = schema.methods.select { result_shape(it.result) } -%>
+<% typed.each_with_index do |method, i| -%>
+      <%= method.name.inspect %> => <%= result_ref(method) %><%= "," unless i == typed.size - 1 %>
+<% end -%>
+    }.freeze
+
     module Tools
       # A client's tools: client.dsm, client.pmm.image, ...
       module Accessors

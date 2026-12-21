@@ -15,8 +15,8 @@ class LiveTest < Minitest::Test
   def test_anfs_version
     versions = @client.anfs.version
 
-    assert_equal Anfs::SDK::SCHEMA_VERSION, versions["release"]
-    assert_kind_of Hash, versions["tools"]
+    assert_equal Anfs::SDK::SCHEMA_VERSION, versions.release
+    assert_kind_of Hash, versions.tools
   end
 
   def test_the_installed_anfs_passes_the_version_check
@@ -26,7 +26,7 @@ class LiveTest < Minitest::Test
   def test_a_list_as_rows
     rows = @client.ppm.list(package: "core/anfs")
 
-    assert_equal(["core/anfs"], rows.map { it["package"] })
+    assert_equal(["core/anfs"], rows.map(&:package))
   end
 
   def test_a_docs_stores_items
@@ -34,7 +34,10 @@ class LiveTest < Minitest::Test
 
     rows = @client.dsm.list(dir: docs, columns: %w[id state])
 
-    assert(rows.all? { it.key?("id") })
+    refute_empty rows
+    assert(rows.all?(Anfs::SDK::Tools::Dsm::ListResult))
+    assert(rows.all?(&:id), "the columns asked for are the fields given; the others are nil")
+    assert(rows.all? { it.title.nil? })
   end
 
   def test_a_write_is_refused_under_the_read_grant
@@ -59,7 +62,7 @@ class LiveTest < Minitest::Test
       skip "no listener: #{e.message}"
     end
 
-    assert_equal Anfs::SDK::SCHEMA_VERSION, versions["release"]
+    assert_equal Anfs::SDK::SCHEMA_VERSION, versions.release
   end
 
   def teardown

@@ -13,7 +13,7 @@ class FakeTest < Minitest::Test
     fake = Fake.new("dsm.list" => [{ "id" => "anfs-x" }])
     anfs = Anfs.client(transport: fake, env: { "ANFS_RPC_URL" => "tcp://127.0.0.1:1" })
 
-    assert_equal [{ "id" => "anfs-x" }], anfs.dsm.list
+    assert_equal %w[anfs-x], anfs.dsm.list.map(&:id)
     assert_same fake, anfs.transport
     assert_equal "fake:", anfs.url
     assert_same fake, anfs.with(timeout: 5).transport
@@ -28,7 +28,7 @@ class FakeTest < Minitest::Test
   def test_answers_by_method_and_params_a_method_alone_with_none
     anfs = client(["psm.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.list" => [])
 
-    assert_equal({ "skill" => "stack/hi" }, anfs.psm.show(skill: "stack/hi"))
+    assert_equal "stack/hi", anfs.psm.show(skill: "stack/hi").skill
     assert_empty anfs.pmm.list
     error = assert_raises(Anfs::SDK::MethodNotFound) { anfs.psm.show(skill: "stack/other") }
     assert_equal 'the fake has no answer for psm.show {"skill":"stack/other"}', error.message

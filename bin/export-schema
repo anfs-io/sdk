@@ -54,7 +54,9 @@ end
 doc = answer["result"]
 missing = doc["methods"].reject { it.key?("x-anfs-source") }.map { it["name"] }
 abort "export-schema: no x-anfs-source on #{missing.first(3).join(", ")}: core's anfs is older" if missing.any?
-doc["methods"] = doc["methods"].select { options[:sources].include?(it["x-anfs-source"]) }
+# a tool no package installed (the distro's own: anfs, ppm) has no source: it is the first source's
+# (core's, by default), the distro being core's
+doc["methods"] = doc["methods"].select { options[:sources].include?(it["x-anfs-source"] || options[:sources].first) }
 tools = doc["methods"].map { it["x-anfs-tool"] }.uniq
 doc["x-anfs-tools"] = (doc["x-anfs-tools"] || {}).slice(*tools)
 doc["x-anfs-sources"] = options[:sources]

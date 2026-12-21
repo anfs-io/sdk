@@ -103,7 +103,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.51.0-dev.1"
+    "version": "0.51.0-dev.2"
   },
   "methods": [
     {
@@ -118,8 +118,8 @@
       },
       "summary": "This document: the API's methods and every tool's",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -156,8 +156,8 @@
       },
       "summary": "The API's version (an SDK's check), anfs's, the release's and each installed tool's",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -219,8 +219,8 @@
       },
       "summary": "Start runs that outlive the request, in order, each only when the one before exited 0",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -271,8 +271,8 @@
       },
       "summary": "How a detached run went: running, ok or failed",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -721,8 +721,8 @@
       ],
       "x-anfs-command": "src list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -833,7 +833,19 @@
                     "null"
                   ]
                 },
+                "devices": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
                 "images": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "isos": {
                   "type": [
                     "number",
                     "null"
@@ -846,6 +858,18 @@
                   ]
                 },
                 "packages": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "releases": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "reports": {
                   "type": [
                     "number",
                     "null"
@@ -958,8 +982,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1048,8 +1072,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src add",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1099,8 +1123,8 @@
       ],
       "x-anfs-command": "src remove",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1160,8 +1184,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src set-url",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1229,8 +1253,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src set-ref",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1298,8 +1322,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src rename",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1347,8 +1371,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src ssh",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1410,8 +1434,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src update",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1674,8 +1698,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src push",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1737,8 +1761,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "src install",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -1915,8 +1939,8 @@
       ],
       "x-anfs-command": "list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2125,8 +2149,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2209,8 +2233,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "install",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2287,8 +2311,8 @@
       ],
       "x-anfs-command": "remove",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2336,8 +2360,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "path",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2594,8 +2618,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "onboard",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2818,8 +2842,175 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "callbacks",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Make the installed anfs yours (install.sh runs it after brew install\nanfs-io/tap/anfs; again is safe): GitHub's host keys, the source core\n(cloned at the tag of this anfs's release, so the packages and anfs are\nin step; a pre-release follows main), core's base packages (core/ppm,\ncore/anfs), your repo (--repo), the other sources, then the toolkit\n(anfs install system) and any packages named. --dev makes this a\ndeveloper's machine: ~/.local/bin/{anfs,ppm} and ANFS_LIB are the core\ncheckout's distro/, so a pull of core is live (an installed formula is\nthen ignored). Writes nothing into your shell's config.",
+      "name": "anfs.setup",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Link each source DIR has (DIR/<alias>) instead of cloning it; never pulled",
+          "name": "sources",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "DIR",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Your customization repo (a git URL or a path), highest priority",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "URL",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "--repo's alias, whatever its user.yml says",
+          "name": "as",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ALIAS",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Only core and its base packages: no other source, no toolkit",
+          "name": "base",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Run core's checkout: its distro/ commands and library (ANFS_LIB)",
+          "name": "dev",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[package...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Make the installed anfs yours: core, its packages, the sources, the toolkit",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "setup",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "What a shell's rc evals: Homebrew's environment when the shell has\nnone, ~/.local/bin on PATH, and the snippets the packages put under\n~/.config ({sh,<shell>}/<band>/), band by band, through core's shell\nloader (lib/anfs/shell.sh: anfs_shell_load): 00-env in every shell,\nthe rest in an interactive one. Optional: anfs writes into no rc. Add\neval \"$(anfs shell init <shell>)\" to your rc, or let your shell's\npackage carry it",
+      "name": "anfs.shell.init",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "shell",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "shell"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "What a shell's rc evals: Homebrew, PATH and the tools' snippets",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "shell init",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2875,8 +3066,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "log",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -2958,8 +3149,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "tool new",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3182,8 +3373,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "tool check",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3305,8 +3496,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report new",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3342,8 +3533,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report diag",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3518,8 +3709,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report check",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3575,8 +3766,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report status",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3801,8 +3992,8 @@
       ],
       "x-anfs-command": "report list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3871,8 +4062,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -3959,8 +4150,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report close",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4021,8 +4212,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report reopen",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4083,8 +4274,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report note",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4145,8 +4336,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "report wait",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4286,8 +4477,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "interaction note",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4549,8 +4740,8 @@
       ],
       "x-anfs-command": "interaction list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -4644,8 +4835,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "notify",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5053,8 +5244,8 @@
       ],
       "x-anfs-command": "events list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5124,8 +5315,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "events validate",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5366,8 +5557,8 @@
       ],
       "x-anfs-command": "config list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5415,8 +5606,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5478,8 +5669,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config set",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -5541,8 +5732,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config unset",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/anfs",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
@@ -7088,7 +7279,7 @@
       "x-anfs-tool": "anfs agents"
     },
     {
-      "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, the\nshipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\n(its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result, its report); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats)",
+      "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, the\nshipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\nwhen pcm is installed (its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result, its report); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats)",
       "name": "anfs.bus.status",
       "paramStructure": "by-name",
       "params": [
@@ -9986,8 +10177,8 @@
       ],
       "x-anfs-command": "list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10268,8 +10459,8 @@
       ],
       "x-anfs-command": "software list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10422,8 +10613,8 @@
       ],
       "x-anfs-command": "category list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10546,8 +10737,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "install",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10633,8 +10824,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "upgrade",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10719,8 +10910,8 @@
       ],
       "x-anfs-command": "remove",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -10764,8 +10955,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "prune",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11044,8 +11235,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11276,8 +11467,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "check",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11339,8 +11530,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "deps",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11396,8 +11587,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "path",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11445,8 +11636,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11520,8 +11711,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "file add",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11609,8 +11800,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "file claim",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11672,8 +11863,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "file reset",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11735,8 +11926,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "file protect",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11798,8 +11989,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "file unprotect",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -11875,8 +12066,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "move",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -12109,8 +12300,8 @@
       ],
       "x-anfs-command": "config list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -12158,8 +12349,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -12221,8 +12412,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config set",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -12284,8 +12475,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config unset",
       "x-anfs-grant": "write",
-      "x-anfs-package": "core/ppm",
-      "x-anfs-source": "core",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "ppm"
     },
@@ -36336,10 +36527,10 @@
   "x-anfs-tools": {
     "anfs": {
       "description": null,
-      "package": "core/anfs",
-      "source": "core",
+      "package": null,
+      "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     },
     "anfs agents": {
       "description": null,
@@ -36360,7 +36551,7 @@
       "package": "core/anfs",
       "source": "core",
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     },
     "anfs inbox": {
       "description": null,
@@ -36374,49 +36565,49 @@
       "package": "core/anfs",
       "source": "core",
       "summary": "jobs: one piece of work on the toolkit, in its own git worktrees",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     },
     "dsm": {
       "description": null,
       "package": "core/dsm",
       "source": "core",
       "summary": "the document store manager: a space's items, units, documents, questions and register",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     },
     "pcm": {
       "description": null,
       "package": "core/pcm",
       "source": "core",
       "summary": "containers: podman compose services, with their config and dependencies",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.2"
     },
     "pmm": {
       "description": null,
       "package": "core/pmm",
       "source": "core",
       "summary": "machines: VMs built from images, run on qemu or tart",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.2"
     },
     "ppm": {
       "description": null,
-      "package": "core/ppm",
-      "source": "core",
+      "package": null,
+      "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.2"
     },
     "psm": {
       "description": null,
       "package": "core/psm",
       "source": "core",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     },
     "wsm": {
       "description": null,
       "package": "core/wsm",
       "source": "core",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.51.0-dev.1"
+      "version": "0.51.0-dev.2"
     }
   }
 }

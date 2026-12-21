@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
+require_relative "ruby_results"
+
 module AnfsSdkGenerator
   # The Ruby SDK's generated part (ruby/lib/anfs/sdk/generated/): a class per tool
   # (Anfs::SDK::Tools::Dsm), one nested per command group (Tools::Pmm::Image), a method per
-  # command with the params as keywords, its docs from the schema's descriptions; tools.rb
-  # requires them and defines the client's accessors (client.dsm), SCHEMA_VERSION and GRANTS.
+  # command with the params as keywords, its docs from the schema's descriptions, and a result
+  # class per method whose result the schema declares (a list's columns, a detail's keys; Data,
+  # frozen, built by Anfs::SDK::Result), which the method returns (a list: an Array of them); a
+  # method whose result is open answers the JSON as it is. tools.rb requires them and defines the
+  # client's accessors (client.dsm), SCHEMA_VERSION and GRANTS.
   module Ruby
     LANGUAGE = "ruby"
     WIDTH = 100
@@ -15,8 +20,14 @@ module AnfsSdkGenerator
       alias and begin break case class def defined? do else elsif end ensure false for if in module
       next nil not or redo rescue retry return self super then true undef unless until when while yield
     ].freeze
+    # A result's field named as one of these overrides it in the Data: Data#members is the one
+    # the schema has (a field is only read by its name, never through members)
+    SHADOWS = %w[members].freeze
+    OBJECT_METHODS = (Object.instance_methods | Data.instance_methods).map(&:to_s).freeze
     TYPES = { "string" => "String", "number" => "Numeric", "integer" => "Integer", "boolean" => "Boolean",
               "null" => "nil", "object" => "Hash" }.freeze
+
+    extend Results
 
     module_function
 
@@ -37,6 +48,7 @@ module AnfsSdkGenerator
     # A class's members, a blank line between each: its groups' accessors, its methods, its groups
     def members(node)
       parts = node.groups.each_value.map { group_accessor(it) }
+      parts += node.methods.filter_map { result_class(it) }
       parts += node.methods.map { define(it) }
       parts += node.groups.each_value.map { klass(it, 0) }
       indent("#{parts.map(&:chomp).join("\n\n")}\n", 1)
@@ -156,7 +168,7 @@ module AnfsSdkGenerator
       lines += ["", *AnfsSdkGenerator.wrap(provenance(method), WIDTH)]
       lines += [*AnfsSdkGenerator.wrap(stability(method), WIDTH), ""]
       method.params.each { lines += param_doc(it) }
-      lines += AnfsSdkGenerator.wrap("@return [#{type(method.result)}] #{result_doc(method.result)}".rstrip, WIDTH)
+      lines += AnfsSdkGenerator.wrap("@return [#{return_type(method)}] #{result_doc(method)}".rstrip, WIDTH)
       if method.streams
         lines += ["@yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result",
                   "  is then {\"exit\" => 0}"]
@@ -192,15 +204,6 @@ module AnfsSdkGenerator
       text = [param.description.strip, notes.empty? ? nil : "(#{notes.join("; ")})"].compact.reject(&:empty?).join(" ")
       first, *rest = AnfsSdkGenerator.wrap("@param #{param_name(param)} [#{type(param.schema)}] #{text}".rstrip, WIDTH)
       [first, *rest.map { "  #{it}" }]
-    end
-
-    def result_doc(schema)
-      return "an action's messages (its JSON Lines), or the text it printed" if schema["$ref"]&.end_with?("/Messages")
-
-      keys = schema["properties"]&.keys || schema.dig("items", "properties")&.keys
-      return "" unless keys&.any?
-
-      schema["type"] == "array" ? "rows (or objects) with #{keys.join(", ")}" : "with #{keys.join(", ")}"
     end
   end
 end

@@ -51,8 +51,8 @@ class ToolsTest < Minitest::Test
   end
 
   def test_the_apis_own_methods
-    assert_equal "anfs.version", @client.anfs.version["method"]
-    assert_equal "rpc.discover", @client.rpc.discover["method"]
+    assert_equal "anfs.version", @client.request { it.anfs.version }.method
+    assert_equal "rpc.discover", @client.rpc.discover["method"], "its result is open: the JSON as it is"
     refute_respond_to @client.anfs, :run, "anfs.run is gone: a tool's method instead"
   end
 
@@ -69,7 +69,8 @@ class ToolsTest < Minitest::Test
   def test_the_schema_names_each_methods_tool_package_and_source
     doc = JSON.parse(File.read(File.join(SDKTest::ROOT, "schema", "anfs.openrpc.json")))
 
-    assert_equal(["core"], doc["methods"].map { it["x-anfs-source"] }.uniq)
+    # core's own tools, the distro's anfs and ppm, are in no package: no source
+    assert_equal([nil, "core"], doc["methods"].map { it["x-anfs-source"] }.uniq.sort_by(&:to_s))
     assert_equal "anfs work", doc["methods"].find { it["name"] == "anfs.work.list" }["x-anfs-tool"]
     assert_equal "core/dsm", doc["methods"].find { it["name"] == "dsm.list" }["x-anfs-package"]
     assert_equal doc["methods"].map { it["x-anfs-tool"] }.uniq.sort, doc["x-anfs-tools"].keys.sort

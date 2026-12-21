@@ -1,0 +1,132 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+require "anfs/sdk/fake"
+
+# A declared result is a typed object (Anfs::SDK::Result), generated per method from the schema
+class ResultTest < Minitest::Test
+  Fake = Anfs::SDK::Transport::Fake
+  Dsm = Anfs::SDK::Tools::Dsm
+
+  # answers by method, whatever the params
+  def client(answers = {}) = Anfs.client(transport: Fake.new { |method, *| answers.fetch(method) })
+
+  def test_a_list_is_an_array_of_frozen_typed_rows
+    rows = client("dsm.list" => [{ "id" => "anfs-x", "priority" => 2, "blocked" => false, "tags" => %w[a] }]).dsm.list
+
+    assert_kind_of Array, rows
+    row = rows.first
+
+    assert_instance_of Dsm::ListResult, row
+    assert_equal ["anfs-x", 2, false, %w[a]], [row.id, row.priority, row.blocked, row.tags]
+    assert_predicate row, :frozen?
+    assert_predicate row.tags, :frozen?
+  end
+
+  def test_a_field_the_answer_lacks_is_nil_an_array_empty_and_an_extra_one_is_tolerated
+    row = client("dsm.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).dsm.list.first
+
+    assert_nil row.title
+    assert_equal [], row.after
+    refute_respond_to row, :a_field_from_a_newer_anfs
+    refute_includes row.to_h.keys, :a_field_from_a_newer_anfs
+  end
+
+  def test_to_h_and_keyword_building
+    row = Dsm::ListResult.from("id" => "anfs-x", "state" => "draft")
+
+    assert_equal "draft", row.to_h[:state]
+    assert_equal Dsm::ListResult.members, row.to_h.keys
+    assert_equal row, Dsm::ListResult.new(**row.to_h)
+    assert_equal "done", row.with(state: "done").state
+    assert_equal "anfs-x", Dsm::ListResult.from(id: "anfs-x").id
+  end
+
+  def test_nested_objects_and_lists_of_them_are_results_too
+    show = client("dsm.show" => { "id" => "anfs-x",
+                                  "backlinks" => [{ "id" => "anfs-y", "extra" => 1 }] }).dsm.show(ref: "x")
+
+    assert_instance_of Dsm::ShowResult::BacklinksItem, show.backlinks.first
+    assert_equal "anfs-y", show.backlinks.first.id
+    assert_equal [], show.documents
+    assert_equal "anfs-y", show.to_h[:backlinks].first[:id]
+  end
+
+  def test_a_nested_object_with_declared_fields
+    src = client("anfs.src.show" => { "source" => "core",
+                                      "counts" => { "containers" => 3 } }).anfs.src.show(source: "core")
+
+    assert_instance_of Anfs::SDK::Tools::Anfs::Src::ShowResult::Counts, src.counts
+    assert_equal 3, src.counts.containers
+  end
+
+  def test_a_result_open_in_the_schema_is_the_json_as_it_is
+    anfs = client("rpc.discover" => { "openrpc" => "1.3.2" }, "ppm.path" => "/x",
+                  "anfs.report.status" => [{ "a" => 1 }])
+
+    assert_equal({ "openrpc" => "1.3.2" }, anfs.rpc.discover)
+    assert_equal "/x", anfs.ppm.path(package: "core/anfs")
+    assert_equal [{ "a" => 1 }], anfs.anfs.report.status(id: "x")
+  end
+
+  def test_an_action_answers_its_messages_untyped
+    anfs = client("ppm.install" => [{ "item" => "x", "status" => "installed" }])
+
+    assert_equal [{ "item" => "x", "status" => "installed" }], anfs.ppm.install(package_spec: "x")
+  end
+
+  def test_a_stream_answers_its_exit_not_a_result
+    anfs = client("dsm.show" => Fake.stream(["a line"]))
+
+    assert_equal({ "exit" => 0 }, anfs.dsm.show(ref: "x") { nil })
+  end
+
+  def test_a_request_built_unsent_is_a_request
+    assert_instance_of(Anfs::SDK::Request, Anfs::SDK.request { it.dsm.list })
+  end
+
+  def test_the_fake_answers_a_result_as_the_wire_would
+    row = Dsm::ListResult.from("id" => "anfs-x", "state" => "draft")
+    anfs = client("dsm.list" => [row],
+                  "dsm.show" => Dsm::ShowResult.from("id" => "anfs-x",
+                                                     "backlinks" => [{ "id" => "y" }]))
+
+    assert_equal [row], anfs.dsm.list
+    assert_equal "y", anfs.dsm.show(ref: "x").backlinks.first.id
+  end
+
+  def test_a_text_or_odd_answer_is_not_forced_into_a_result
+    anfs = client("dsm.list" => "no items\n", "dsm.show" => nil)
+
+    assert_equal "no items\n", anfs.dsm.list
+    assert_nil anfs.dsm.show(ref: "x")
+  end
+
+  def test_every_declared_result_is_typed_by_its_method
+    doc = JSON.parse(File.read(File.join(SDKTest::ROOT, "schema", "anfs.openrpc.json")))
+    typed = doc["methods"].count do |method|
+      schema = method.dig("result", "schema")
+      [schema, schema["items"]].compact.any? { it["type"] == "object" && it["properties"]&.any? }
+    end
+
+    assert_operator typed, :>, 50
+    assert_equal typed, Anfs::SDK::RESULTS.size
+    assert(Anfs::SDK::RESULTS.values.all? { Array(it).first.respond_to?(:from) })
+  end
+
+  def test_a_result_can_be_extended_with_fields_of_its_own
+    mine = Anfs::SDK::Result.define(**Dsm::ShowResult.specs, holder: nil)
+    row = mine.from("id" => "anfs-x", "holder" => "me", "backlinks" => [{ "id" => "y" }])
+
+    assert_equal %w[me y], [row.holder, row.backlinks.first.id]
+    assert_equal Dsm::ShowResult.members + [:holder], mine.members
+  end
+
+  def test_a_method_called_by_name_or_as_a_request_is_typed_the_same
+    anfs = client("dsm.list" => [{ "id" => "anfs-x" }])
+
+    assert_equal "anfs-x", anfs.call("dsm.list").first.id
+    assert_equal "anfs-x", anfs.call(Anfs::SDK.request { it.dsm.list }).first.id
+    assert_equal "anfs-x", anfs.dsm.list.first.id
+  end
+end
