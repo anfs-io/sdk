@@ -15,7 +15,8 @@ names a stack tool.
   (no language in it); `lib/anfs_sdk_generator/<language>.rb` names things and renders
   `templates/<language>/*.erb`. `bin/generate [language] [--out DIR]`.
 - `ruby/`: the gem `anfs-sdk`. `lib/anfs/sdk/` is the runtime, written by hand (client,
-  transports, errors, output, tool); `lib/anfs/sdk/generated/` is generated and checked in:
+  transports and their interface, requests built unsent, errors, output, tool; `fake.rb`, the
+  public in-process transport for tests, loaded only by `require "anfs/sdk/fake"`); `lib/anfs/sdk/generated/` is generated and checked in:
   never edit it, change a template or the schema and run `bin/generate`.
 
 ## When core's API changes
@@ -32,6 +33,8 @@ cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and gene
 
 - `client_test.rb`, `tools_test.rb`: against `test/support/fake-anfs-rpc`, a fake `anfs rpc`
   speaking the protocol, over a pipe and over a listener as core's (a connection per process).
+- `request_test.rb`, `fake_test.rb`: requests built unsent; a client given a transport, and
+  `Transport::Fake`.
 - `drift_test.rb`: the stubs are what the schema generates (always), and the schema is the
   installed anfs's discover output (only with an anfs installed).
 - `live_test.rb`: the installed `anfs rpc` under the read grant, read-only methods only (and a
