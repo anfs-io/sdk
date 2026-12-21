@@ -34,8 +34,14 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
-    assert_equal({ "spec|file" => "x.yml" }, @client.anfs.events.validate(spec_or_file: "x.yml")["params"])
+    assert_equal({ "spec_or_file" => "x.yml" }, @client.anfs.events.validate(spec_or_file: "x.yml")["params"])
     assert_equal({ "url" => "u", "alias" => "a" }, @client.anfs.src.add(url: "u", alias: "a")["params"])
+  end
+
+  def test_a_repeatable_param_is_sent_as_an_array_a_one_value_one_as_given
+    assert_equal({ "volume" => ["a:/b"], "publish" => %w[80:80 443:443] },
+                 @client.pmm.up(volume: "a:/b", publish: %w[80:80 443:443])["params"])
+    assert_equal({ "name" => "web" }, @client.pmm.run(name: "web")["params"])
   end
 
   def test_a_tools_method_streams_with_a_block
@@ -48,6 +54,16 @@ class ToolsTest < Minitest::Test
     assert_equal "anfs.version", @client.anfs.version["method"]
     assert_equal "rpc.discover", @client.rpc.discover["method"]
     assert_equal({ "argv" => %w[ppm list] }, @client.anfs.run(argv: %w[ppm list])["params"])
+  end
+
+  def test_the_schema_names_each_methods_tool_package_and_source
+    doc = JSON.parse(File.read(File.join(SDKTest::ROOT, "schema", "anfs.openrpc.json")))
+
+    assert_equal(["core"], doc["methods"].map { it["x-anfs-source"] }.uniq)
+    assert_equal "anfs work", doc["methods"].find { it["name"] == "anfs.work.list" }["x-anfs-tool"]
+    assert_equal "core/dsm", doc["methods"].find { it["name"] == "dsm.list" }["x-anfs-package"]
+    assert_equal doc["methods"].map { it["x-anfs-tool"] }.uniq.sort, doc["x-anfs-tools"].keys.sort
+    assert(doc["x-anfs-tools"].values.all? { !it["summary"].to_s.empty? }, "every tool has its summary")
   end
 
   def test_grants_and_the_schema_version

@@ -21,6 +21,7 @@ module AnfsSdkGenerator
     module_function
 
     def files(schema)
+      @schema = schema
       out = { "tools.rb" => AnfsSdkGenerator.render(LANGUAGE, "tools.rb", binding) }
       schema.tools.each_value do |tool|
         out["tools/#{file_name(tool.word)}.rb"] = AnfsSdkGenerator.render(LANGUAGE, "tool.rb", binding)
@@ -66,7 +67,7 @@ module AnfsSdkGenerator
     def class_name(word) = identifier(word).split("_").map(&:capitalize).join
 
     def identifier(name)
-      id = name.downcase.gsub("|", "_or_").gsub(/[^a-z0-9_]/, "_")
+      id = name.downcase.gsub(/[^a-z0-9_]/, "_")
       id = "_#{id}" if id.match?(/\A\d/)
       raise ArgumentError, "#{name}: not a Ruby name" unless id.match?(/\A[a-z_][a-z0-9_]*\z/)
 
@@ -82,10 +83,12 @@ module AnfsSdkGenerator
 
     def param_name(param) = identifier(param.name)
 
-    # A param's value in the method's body: a keyword as a local, unless it is a Ruby keyword
+    # A param's value in the method's body: a keyword as a local, unless it is a Ruby keyword; a
+    # repeatable one as an array (one value or several), nil left out
     def param_value(param)
       id = param_name(param)
-      KEYWORDS.include?(id) ? "binding.local_variable_get(:#{id})" : id
+      local = KEYWORDS.include?(id) ? "binding.local_variable_get(:#{id})" : id
+      param.repeat? ? "#{local} && Array(#{local})" : local
     end
 
     def signature(method)
@@ -110,8 +113,28 @@ module AnfsSdkGenerator
       "{\n#{pairs.map { "  #{it}" }.join(",\n")}\n}"
     end
 
+    # A class's comment: the tool's summary and description (x-anfs-tools), its package, then what
+    # it holds; a group's: what it holds
+    def class_docs(node)
+      info = node.info
+      return "# #{holds(node)}" unless info
+
+      lines = AnfsSdkGenerator.wrap(info.summary.empty? ? info.name : info.summary, WIDTH - 6)
+      lines += ["", *AnfsSdkGenerator.wrap(info.description, WIDTH - 6)] unless info.description.strip.empty?
+      package = info.package ? " (#{info.package})" : ""
+      lines += ["", *AnfsSdkGenerator.wrap("The tool #{info.name}#{package}. #{holds(node)}.", WIDTH - 6)]
+      lines.map { it.empty? ? "#" : "# #{it}" }.join("\n")
+    end
+
+    # What a class holds: its methods and its groups
+    def holds(node)
+      text = "#{node.words.join(" ")}: #{node.methods.size} method#{"s" unless node.methods.size == 1}"
+      node.groups.empty? ? text : "#{text}, the groups #{node.groups.keys.join(", ")}"
+    end
+
     # The JSON Schema of a value as a YARD type
     def type(schema)
+      schema = @schema.resolve(schema) if @schema
       return "Object" if schema.nil? || schema.empty?
 
       list = schema["anyOf"] ? schema["anyOf"].map { type(it) } : Array(schema["type"]).map { type_name(it, schema) }
@@ -141,11 +164,11 @@ module AnfsSdkGenerator
 
     def provenance(method)
       text = "Method #{method.name}"
-      text += " (#{method.words.first} #{method.command}" if method.command
+      text += " (#{method.tool} #{method.command}" if method.command
       text += "; aliases: #{method.aliases.join(", ")}" if method.command && method.aliases.any?
       text += ")" if method.command
       grant = method.write_if ? "read, write with #{method.write_if}" : method.grant
-      "#{text}. Grant: #{grant}."
+      "#{text}. Grant: #{grant}.#{" Package: #{method.package}." if method.package}"
     end
 
     def param_doc(param)
@@ -153,6 +176,7 @@ module AnfsSdkGenerator
       notes << "required" if param.required
       notes << "the argument #{param.arg}" if param.arg
       notes << param.kind if param.kind
+      notes << "repeatable" if param.repeat?
       notes << "on the wire: #{param.name}" if param.name != param_name(param)
       text = [param.description.strip, notes.empty? ? nil : "(#{notes.join("; ")})"].compact.reject(&:empty?).join(" ")
       first, *rest = AnfsSdkGenerator.wrap("@param #{param_name(param)} [#{type(param.schema)}] #{text}".rstrip, WIDTH)
@@ -160,6 +184,8 @@ module AnfsSdkGenerator
     end
 
     def result_doc(schema)
+      return "an action's messages (its JSON Lines), or the text it printed" if schema["$ref"]&.end_with?("/Messages")
+
       keys = schema["properties"]&.keys || schema.dig("items", "properties")&.keys
       return "" unless keys&.any?
 

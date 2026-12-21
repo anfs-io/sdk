@@ -6,7 +6,9 @@
 module Anfs
   module SDK
     module Tools
-      # pmm: 17 methods, the groups snapshot, image, network, config
+      # machines: VMs built from images, run on qemu or tart
+      #
+      # The tool pmm (core/pmm). pmm: 17 methods, the groups snapshot, image, network, config.
       class Pmm < ::Anfs::SDK::Tool
         # The pmm snapshot commands
         def snapshot
@@ -34,28 +36,28 @@ module Anfs
         # are kept with its disk. The name is the image's, then <image>-2, <image>-3.
         # With --media and no image: a blank machine
         #
-        # Method pmm.run (pmm run). Grant: write.
+        # Method pmm.run (pmm run). Grant: write. Package: core/pmm.
         #
-        # @param name [String, Numeric, Array<String, Numeric>] Its name (NAME)
+        # @param name [String, Numeric] Its name (NAME)
         # @param rm [Boolean] Remove it when it is shut down
         # @param no_start [Boolean] Make it and leave it stopped
-        # @param size [String, Numeric, Array<String, Numeric>] A named size: small, medium, large, xlarge
-        #   (SIZE)
-        # @param cpus [String, Numeric, Array<String, Numeric>] Virtual CPUs (N)
-        # @param memory [String, Numeric, Array<String, Numeric>] 8G, 512M, or MB (SIZE)
-        # @param disk [String, Numeric, Array<String, Numeric>] Grow its disk to this (a blank machine: its
-        #   size) (SIZE)
-        # @param volume [String, Numeric, Array<String, Numeric>] Mount a directory: HOST:GUEST[:ro] (VOLUME)
-        # @param publish [String, Numeric, Array<String, Numeric>] Forward a port: host:guest (PORT)
+        # @param size [String, Numeric] A named size: small, medium, large, xlarge (SIZE)
+        # @param cpus [String, Numeric] Virtual CPUs (N)
+        # @param memory [String, Numeric] 8G, 512M, or MB (SIZE)
+        # @param disk [String, Numeric] Grow its disk to this (a blank machine: its size) (SIZE)
+        # @param volume [String, Numeric, Array<String, Numeric>] Mount a directory: HOST:GUEST[:ro] (VOLUME;
+        #   repeatable)
+        # @param publish [String, Numeric, Array<String, Numeric>] Forward a port: host:guest (PORT;
+        #   repeatable)
         # @param media [String, Numeric, Array<String, Numeric>] An ISO or disk image to boot from when its
-        #   disk does not: a file, or an ISO's id. With no image: a blank machine (MEDIA)
-        # @param user [String, Numeric, Array<String, Numeric>] Who shell logs in as (USER)
+        #   disk does not: a file, or an ISO's id. With no image: a blank machine (MEDIA; repeatable)
+        # @param user [String, Numeric] Who shell logs in as (USER)
         # @param gui [Boolean] Give it a screen: a window, or VNC on 127.0.0.1 where the host has none
         # @param vnc [Boolean] Give it a screen over VNC
-        # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+        # @param arch [String, Numeric] Of that architecture (ARCH)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param image [String, Numeric] (the argument [image])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def run(
@@ -85,9 +87,9 @@ module Anfs
             "cpus" => cpus,
             "memory" => memory,
             "disk" => disk,
-            "volume" => volume,
-            "publish" => publish,
-            "media" => media,
+            "volume" => volume && Array(volume),
+            "publish" => publish && Array(publish),
+            "media" => media && Array(media),
             "user" => user,
             "gui" => gui,
             "vnc" => vnc,
@@ -107,21 +109,21 @@ module Anfs
         # runs them again. Its gui: (window, vnc) is the screen unless --gui or --vnc
         # says otherwise
         #
-        # Method pmm.up (pmm up). Grant: write.
+        # Method pmm.up (pmm up). Grant: write. Package: core/pmm.
         #
         # @param console [Boolean] Attach to its console
         # @param gui [Boolean] Give it a screen: a window, or VNC on 127.0.0.1 where the host has none
         # @param vnc [Boolean] Give it a screen over VNC (tart: the guest's Screen Sharing)
         # @param provision [Boolean] Run its provision: steps again
         # @param media [String, Numeric, Array<String, Numeric>] For this run, boot from an ISO or disk image
-        #   first: a file, or an ISO's id (MEDIA)
+        #   first: a file, or an ISO's id (MEDIA; repeatable)
         # @param volume [String, Numeric, Array<String, Numeric>] For this run, mount a directory:
-        #   HOST:GUEST[:ro] (VOLUME)
+        #   HOST:GUEST[:ro] (VOLUME; repeatable)
         # @param publish [String, Numeric, Array<String, Numeric>] For this run, forward a port: host:guest
-        #   (PORT)
+        #   (PORT; repeatable)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric, Array<String, Numeric>] (the argument [machine...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def up(
@@ -141,9 +143,9 @@ module Anfs
             "gui" => gui,
             "vnc" => vnc,
             "provision" => provision,
-            "media" => media,
-            "volume" => volume,
-            "publish" => publish,
+            "media" => media && Array(media),
+            "volume" => volume && Array(volume),
+            "publish" => publish && Array(publish),
             "yes" => yes,
             "machine" => machine
           }
@@ -152,11 +154,11 @@ module Anfs
 
         # Shut machines down (guest poweroff, then QMP, then kill)
         #
-        # Method pmm.down (pmm down; aliases: stop). Grant: write.
+        # Method pmm.down (pmm down; aliases: stop). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric, Array<String, Numeric>] (the argument [machine...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def down(
@@ -173,11 +175,11 @@ module Anfs
 
         # Run a running machine's provision: steps again
         #
-        # Method pmm.provision (pmm provision). Grant: write.
+        # Method pmm.provision (pmm provision). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric, Array<String, Numeric>] (the argument [machine...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def provision(
@@ -198,14 +200,14 @@ module Anfs
         # which the guest's shell parses (as ssh does). Other options go on to
         # ssh
         #
-        # Method pmm.shell (pmm shell; aliases: ssh). Grant: write.
+        # Method pmm.shell (pmm shell; aliases: ssh). Grant: write. Package: core/pmm.
         #
-        # @param user [String, Numeric, Array<String, Numeric>] As that user (USER)
+        # @param user [String, Numeric] As that user (USER)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (required; the argument machine)
         # @param cmd [String, Numeric, Array<String, Numeric>] (the argument [cmd...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def shell(
@@ -232,14 +234,14 @@ module Anfs
         # is passed as given: no word is parsed again by the guest's shell (a
         # shell line: exec <machine> -- sh -c '...')
         #
-        # Method pmm.exec (pmm exec). Grant: write.
+        # Method pmm.exec (pmm exec). Grant: write. Package: core/pmm.
         #
-        # @param user [String, Numeric, Array<String, Numeric>] As that user (USER)
+        # @param user [String, Numeric] As that user (USER)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (required; the argument machine)
         # @param cmd [String, Numeric, Array<String, Numeric>] (required; the argument cmd...)
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def exec(
@@ -267,14 +269,14 @@ module Anfs
         # serial console: on tart it is pmm's own log of the run (what tart run
         # printed). Not the guest's journal: pmm exec <machine> -- journalctl
         #
-        # Method pmm.logs (pmm logs). Grant: read, write with follow.
+        # Method pmm.logs (pmm logs). Grant: read, write with follow. Package: core/pmm.
         #
         # @param follow [Boolean] Keep following
-        # @param lines [String, Numeric, Array<String, Numeric>] The last N lines (N)
+        # @param lines [String, Numeric] The last N lines (N)
         # @param provision [Boolean] The provision steps' log instead
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (required; the argument machine)
-        # @return [Object]
+        # @return [String]
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def logs(
@@ -300,7 +302,7 @@ module Anfs
         # Running machines: NAME ARCH BACKEND PID SSH FROM. In a project, its
         # own; -a, every one
         #
-        # Method pmm.ps (pmm ps). Grant: write.
+        # Method pmm.ps (pmm ps). Grant: write. Package: core/pmm.
         #
         # @param all [Boolean] Every machine, in a project too
         # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -359,7 +361,7 @@ module Anfs
         # orphan: pmm remove <project>/<name> removes it; renamed is one made
         # under the project's old name, which its pmm up adopts
         #
-        # Method pmm.list (pmm list; aliases: ls). Grant: read.
+        # Method pmm.list (pmm list; aliases: ls). Grant: read. Package: core/pmm.
         #
         # @param all [Boolean] Every machine, in a project too
         # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -408,7 +410,7 @@ module Anfs
 
         # Settings, the build it is on, snapshots
         #
-        # Method pmm.show (pmm show). Grant: read.
+        # Method pmm.show (pmm show). Grant: read. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (required; the argument machine)
@@ -438,13 +440,13 @@ module Anfs
         # which each must have; the running ones are stopped together and started
         # again in depends_on order
         #
-        # Method pmm.reset (pmm reset). Grant: write.
+        # Method pmm.reset (pmm reset). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask before replacing its disk
         # @param all [Boolean] Every machine of the project, from the snapshot named
         # @param machine [String, Numeric] (the argument [machine])
         # @param snapshot [String, Numeric] (the argument [snapshot])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def reset(
@@ -465,11 +467,11 @@ module Anfs
 
         # Stop and delete machines and their snapshots; a definition is kept
         #
-        # Method pmm.remove (pmm remove; aliases: rm). Grant: write.
+        # Method pmm.remove (pmm remove; aliases: rm). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask before deleting
         # @param machine [String, Numeric, Array<String, Numeric>] (required; the argument machine...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def remove(
@@ -486,11 +488,11 @@ module Anfs
 
         # Print the definition directory
         #
-        # Method pmm.path (pmm path). Grant: read.
+        # Method pmm.path (pmm path). Grant: read. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (required; the argument machine)
-        # @return [Object]
+        # @return [String]
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def path(
@@ -507,11 +509,11 @@ module Anfs
 
         # Change to a machine definition (requires the pmm shell function)
         #
-        # Method pmm.cd (pmm cd). Grant: write.
+        # Method pmm.cd (pmm cd). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric] (the argument [machine])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def cd(
@@ -531,11 +533,11 @@ module Anfs
         # Check definitions (all if none given; in a project, its pmm.yml and
         # its machines); up runs it first
         #
-        # Method pmm.validate (pmm validate). Grant: read.
+        # Method pmm.validate (pmm validate). Grant: read. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param machine [String, Numeric, Array<String, Numeric>] (the argument [machine...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def validate(
@@ -552,13 +554,12 @@ module Anfs
 
         # Write a starter pmm.yml here: one machine, the other keys commented
         #
-        # Method pmm.init (pmm init). Grant: write.
+        # Method pmm.init (pmm init). Grant: write. Package: core/pmm.
         #
-        # @param name [String, Numeric, Array<String, Numeric>] The machine's name (default: the image's)
-        #   (NAME)
+        # @param name [String, Numeric] The machine's name (default: the image's) (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param image [String, Numeric] (the argument [image])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def init(
@@ -582,12 +583,12 @@ module Anfs
         # install` uses this). PMM_INSTALL=create starts nothing, PMM_INSTALL=validate
         # only validates
         #
-        # Method pmm.install (pmm install). Grant: write.
+        # Method pmm.install (pmm install). Grant: write. Package: core/pmm.
         #
         # @param yes [Boolean] Do not ask before installing a whole source/
         # @param machine_spec [String, Numeric, Array<String, Numeric>] (required; the argument
         #   machine-spec...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def install(
@@ -609,7 +610,7 @@ module Anfs
           # A machine's snapshots: NAME BUILD. --all, the project's: NAME MACHINES
           # MISSING, which of its machines have each snapshot and which do not
           #
-          # Method pmm.snapshot.list (pmm snapshot list; aliases: ls). Grant: read.
+          # Method pmm.snapshot.list (pmm snapshot list; aliases: ls). Grant: read. Package: core/pmm.
           #
           # @param all [Boolean] The project's machines (pmm.yml)
           # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -653,14 +654,14 @@ module Anfs
           # --stop, or a machine that cannot be paused, they are stopped together
           # and started again in depends_on order
           #
-          # Method pmm.snapshot.create (pmm snapshot create). Grant: write.
+          # Method pmm.snapshot.create (pmm snapshot create). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask before replacing a snapshot of that name
           # @param all [Boolean] Every machine of the project; the one argument is the snapshot's name
           # @param stop [Boolean] Shut the machines down for it, and start them again
           # @param machine [String, Numeric] (the argument [machine])
           # @param snapshot [String, Numeric] (the argument [snapshot])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def create(
@@ -683,12 +684,12 @@ module Anfs
 
           # Delete a snapshot
           #
-          # Method pmm.snapshot.remove (pmm snapshot remove; aliases: rm). Grant: write.
+          # Method pmm.snapshot.remove (pmm snapshot remove; aliases: rm). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask before deleting
           # @param machine [String, Numeric] (required; the argument machine)
           # @param snapshot [String, Numeric] (required; the argument snapshot)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def remove(
@@ -713,7 +714,7 @@ module Anfs
           # Images, a row per built arch: IMAGE STATUS ARCH BUILT HELD. KEY, DISK,
           # BACKEND, USER, SSHKEY and TESTED are --columns or --json only.
           #
-          # Method pmm.image.list (pmm image list; aliases: ls). Grant: read.
+          # Method pmm.image.list (pmm image list; aliases: ls). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Array<String>] Only the rows whose image matches: globs (--image=GLOBS)
@@ -775,11 +776,11 @@ module Anfs
 
           # Definition, its from: chain, every file a build reads, and its builds
           #
-          # Method pmm.image.show (pmm image show). Grant: read.
+          # Method pmm.image.show (pmm image show). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (required; the argument image)
-          # @return [Object]
+          # @return [Hash]
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def show(
@@ -799,14 +800,14 @@ module Anfs
           # A new definition, in $PMM_IMAGES_HOME: a child of an image (--from), or
           # a copy of one to change, which is how a root image is started (--copy)
           #
-          # Method pmm.image.new (pmm image new). Grant: write.
+          # Method pmm.image.new (pmm image new). Grant: write. Package: core/pmm.
           #
-          # @param from [String, Numeric, Array<String, Numeric>] Built on that image (IMAGE)
-          # @param copy [String, Numeric, Array<String, Numeric>] A copy of that image's directory (IMAGE)
-          # @param source [String, Numeric, Array<String, Numeric>] In that source's images/ instead (SOURCE)
+          # @param from [String, Numeric] Built on that image (IMAGE)
+          # @param copy [String, Numeric] A copy of that image's directory (IMAGE)
+          # @param source [String, Numeric] In that source's images/ instead (SOURCE)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param name [String, Numeric] (required; the argument name)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def new(
@@ -829,16 +830,16 @@ module Anfs
 
           # Build an image (and its from: parents) unless the build is current
           #
-          # Method pmm.image.build (pmm image build). Grant: write.
+          # Method pmm.image.build (pmm image build). Grant: write. Package: core/pmm.
           #
           # @param force [Boolean] Rebuild
           # @param verbose [Boolean] Show the steps' output
-          # @param arch [String, Numeric, Array<String, Numeric>] For that architecture (ARCH)
+          # @param arch [String, Numeric] For that architecture (ARCH)
           # @param console [Boolean] Show the installer's console
           # @param test [Boolean] Run test.sh on the result
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric, Array<String, Numeric>] (required; the argument image...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def build(
@@ -865,12 +866,12 @@ module Anfs
 
           # Boot a throwaway copy of the build and run the image's test.sh
           #
-          # Method pmm.image.test (pmm image test). Grant: write.
+          # Method pmm.image.test (pmm image test). Grant: write. Package: core/pmm.
           #
-          # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+          # @param arch [String, Numeric] Of that architecture (ARCH)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (required; the argument image)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def test(
@@ -889,15 +890,15 @@ module Anfs
 
           # Write the build as one standalone qcow2 and its manifest
           #
-          # Method pmm.image.export (pmm image export). Grant: write.
+          # Method pmm.image.export (pmm image export). Grant: write. Package: core/pmm.
           #
           # @param compress [Boolean] Compressed
-          # @param output [String, Numeric, Array<String, Numeric>] There (default:
-          #   $PMM_DATA_HOME/exports/<image>-<arch>-<key>.qcow2) (FILE)
-          # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+          # @param output [String, Numeric] There (default: $PMM_DATA_HOME/exports/<image>-<arch>-<key>.qcow2)
+          #   (FILE)
+          # @param arch [String, Numeric] Of that architecture (ARCH)
           # @param yes [Boolean] Do not ask before overwriting an -o file that exists
           # @param image [String, Numeric] (required; the argument image)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def export(
@@ -926,21 +927,20 @@ module Anfs
           # chain), else it is refused. machines run from it; its parents need no
           # build here
           #
-          # Method pmm.image.import (pmm image import). Grant: write.
+          # Method pmm.image.import (pmm image import). Grant: write. Package: core/pmm.
           #
           # @param force [Boolean] Import it though the definition here differs: stale, built again at a
           #   machine's up
           # @param dry_run [Boolean] Check the manifest and say what it would do; change nothing
-          # @param name [String, Numeric, Array<String, Numeric>] As that image (its definition here must be the
-          #   one the build is of) (NAME)
-          # @param arch [String, Numeric, Array<String, Numeric>] Refuse unless the build is of that
-          #   architecture (ARCH)
+          # @param name [String, Numeric] As that image (its definition here must be the one the build is of)
+          #   (NAME)
+          # @param arch [String, Numeric] Refuse unless the build is of that architecture (ARCH)
           # @param move [Boolean] Move the files rather than copy them (push and pull do)
-          # @param from [String, Numeric, Array<String, Numeric>] Where it came from, for its record (FROM)
+          # @param from [String, Numeric] Where it came from, for its record (FROM)
           # @param inbox [Boolean] Print the directory push copies into, and make it
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param file [String, Numeric] (the argument [file])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def import(
@@ -976,14 +976,14 @@ module Anfs
           # there. A host is an ssh host: the tailnet name. s3:// and oci:// are
           # later transports
           #
-          # Method pmm.image.push (pmm image push). Grant: write.
+          # Method pmm.image.push (pmm image push). Grant: write. Package: core/pmm.
           #
           # @param dry_run [Boolean] Say what it would do; change nothing
-          # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+          # @param arch [String, Numeric] Of that architecture (ARCH)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (required; the argument image)
           # @param host [String, Numeric] (required; the argument host)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def push(
@@ -1009,14 +1009,14 @@ module Anfs
           # Export the image's build on the host, copy it here over ssh (rsync:
           # resumable, compressed) and import it
           #
-          # Method pmm.image.pull (pmm image pull). Grant: write.
+          # Method pmm.image.pull (pmm image pull). Grant: write. Package: core/pmm.
           #
           # @param dry_run [Boolean] Say what it would do; change nothing
-          # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+          # @param arch [String, Numeric] Of that architecture (ARCH)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (required; the argument image)
           # @param host [String, Numeric] (required; the argument host)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def pull(
@@ -1039,12 +1039,12 @@ module Anfs
 
           # Delete every build of the image; the definition is kept
           #
-          # Method pmm.image.remove (pmm image remove; aliases: rm). Grant: write.
+          # Method pmm.image.remove (pmm image remove; aliases: rm). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask before deleting
           # @param force [Boolean] Even if other builds or machines are on it
           # @param image [String, Numeric, Array<String, Numeric>] (required; the argument image...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def remove(
@@ -1063,10 +1063,10 @@ module Anfs
 
           # Delete superseded builds nothing is on
           #
-          # Method pmm.image.prune (pmm image prune). Grant: write.
+          # Method pmm.image.prune (pmm image prune). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask before deleting
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def prune(
@@ -1081,13 +1081,13 @@ module Anfs
 
           # Print the definition directory
           #
-          # Method pmm.image.path (pmm image path). Grant: read.
+          # Method pmm.image.path (pmm image path). Grant: read. Package: core/pmm.
           #
           # @param disk [Boolean] The built disk instead
-          # @param arch [String, Numeric, Array<String, Numeric>] Of that architecture (ARCH)
+          # @param arch [String, Numeric] Of that architecture (ARCH)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (required; the argument image)
-          # @return [Object]
+          # @return [String]
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def path(
@@ -1108,11 +1108,11 @@ module Anfs
 
           # Change to an image definition (requires the pmm shell function)
           #
-          # Method pmm.image.cd (pmm image cd). Grant: write.
+          # Method pmm.image.cd (pmm image cd). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric] (the argument [image])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def cd(
@@ -1129,11 +1129,11 @@ module Anfs
 
           # Check definitions (all if none given); build runs it first
           #
-          # Method pmm.image.validate (pmm image validate). Grant: read.
+          # Method pmm.image.validate (pmm image validate). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param image [String, Numeric, Array<String, Numeric>] (the argument [image...])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def validate(
@@ -1153,7 +1153,7 @@ module Anfs
         class Network < ::Anfs::SDK::Tool
           # Networks: NETWORK STATUS KIND SUBNET MACHINES
           #
-          # Method pmm.network.list (pmm network list; aliases: ls). Grant: read.
+          # Method pmm.network.list (pmm network list; aliases: ls). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param network [String, Array<String>] Only the rows whose network matches: globs (--network=GLOBS)
@@ -1197,16 +1197,15 @@ module Anfs
 
           # Make a network now; recorded with pmm's data, not in networks.yml
           #
-          # Method pmm.network.create (pmm network create). Grant: write.
+          # Method pmm.network.create (pmm network create). Grant: write. Package: core/pmm.
           #
-          # @param kind [String, Numeric, Array<String, Numeric>] nat, isolated or bridged (KIND)
-          # @param subnet [String, Numeric, Array<String, Numeric>] For nat and isolated: 10.20.0.0/24 (CIDR)
-          # @param interface [String, Numeric, Array<String, Numeric>] For bridged: a bridge the host has
-          #   (BRIDGE)
-          # @param domain [String, Numeric, Array<String, Numeric>] Names resolve under it: web1.lab (DOMAIN)
+          # @param kind [String, Numeric] nat, isolated or bridged (KIND)
+          # @param subnet [String, Numeric] For nat and isolated: 10.20.0.0/24 (CIDR)
+          # @param interface [String, Numeric] For bridged: a bridge the host has (BRIDGE)
+          # @param domain [String, Numeric] Names resolve under it: web1.lab (DOMAIN)
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param network [String, Numeric] (required; the argument network)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def create(
@@ -1231,7 +1230,7 @@ module Anfs
 
           # Settings, bridge, addresses, the machines on it
           #
-          # Method pmm.network.show (pmm network show). Grant: read.
+          # Method pmm.network.show (pmm network show). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param network [String, Numeric] (required; the argument network)
@@ -1253,11 +1252,11 @@ module Anfs
 
           # Print the file a host's networks are in (networks.yml)
           #
-          # Method pmm.network.path (pmm network path). Grant: read.
+          # Method pmm.network.path (pmm network path). Grant: read. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param network [String, Numeric] (required; the argument network)
-          # @return [Object]
+          # @return [String]
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def path(
@@ -1277,11 +1276,11 @@ module Anfs
           # Make the host's networks from ~/.config/pmm/networks.yml. A machine's
           # networks are made with it; a project's own with its machines
           #
-          # Method pmm.network.install (pmm network install). Grant: write.
+          # Method pmm.network.install (pmm network install). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param network [String, Numeric, Array<String, Numeric>] (required; the argument network...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def install(
@@ -1301,11 +1300,11 @@ module Anfs
           # Take networks away; refused while machines are on one. networks.yml
           # is kept
           #
-          # Method pmm.network.remove (pmm network remove; aliases: rm). Grant: write.
+          # Method pmm.network.remove (pmm network remove; aliases: rm). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask before taking them away
           # @param network [String, Numeric, Array<String, Numeric>] (required; the argument network...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def remove(
@@ -1328,7 +1327,7 @@ module Anfs
           # Every setting: its value and where it is from (env, local, shipped,
           # default)
           #
-          # Method pmm.config.list (pmm config list; aliases: ls). Grant: read.
+          # Method pmm.config.list (pmm config list; aliases: ls). Grant: read. Package: core/pmm.
           #
           # @param export [Boolean] As export lines for eval (what is from the environment left out)
           # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -1374,11 +1373,11 @@ module Anfs
 
           # Print a setting's value; exit 1 when it has none
           #
-          # Method pmm.config.get (pmm config get). Grant: write.
+          # Method pmm.config.get (pmm config get). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param setting [String, Numeric] (required; the argument setting)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def get(
@@ -1395,11 +1394,11 @@ module Anfs
 
           # Set settings in pmm.local.env (NAME=VALUE)
           #
-          # Method pmm.config.set (pmm config set). Grant: write.
+          # Method pmm.config.set (pmm config set). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param assignment [String, Numeric, Array<String, Numeric>] (required; the argument assignment...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def set(
@@ -1416,11 +1415,11 @@ module Anfs
 
           # Take settings out of pmm.local.env
           #
-          # Method pmm.config.unset (pmm config unset). Grant: write.
+          # Method pmm.config.unset (pmm config unset). Grant: write. Package: core/pmm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param setting [String, Numeric, Array<String, Numeric>] (required; the argument setting...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def unset(

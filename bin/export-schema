@@ -11,10 +11,10 @@
 #                                     the sources whose tools the SDK covers (repeatable;
 #                                     ANFS_SDK_SOURCES="core mine" too)
 #
-# A method's source is the source its tool's executable links into ($ANFS_BIN_DIR/<tool>, or
-# anfs-<word> for anfs.<word>.*, under $ANFS_SOURCES_HOME/<source>/); the API's own methods
-# (rpc.*, anfs.version, anfs.run, anfs.detach, anfs.detached) are core's. Methods of other
-# sources stay reachable through Client#call.
+# A method's source is the schema's own: rpc.discover names each method's tool, package and
+# source (x-anfs-tool, x-anfs-package, x-anfs-source; core AGENTS.md, "The toolkit API"), and
+# x-anfs-tools each tool's summary; the tools kept are those of the methods kept. Methods of
+# other sources stay reachable through Client#call.
 
 require "json"
 require "open3"
@@ -22,7 +22,6 @@ require "optparse"
 
 ROOT = File.expand_path("..", __dir__)
 TARGET = File.join(ROOT, "schema", "anfs.openrpc.json")
-BUILTINS = %w[rpc.discover anfs.version anfs.run anfs.detach anfs.detached].freeze
 
 options = { stdout: false, sources: [] }
 OptionParser.new do |o|
@@ -34,11 +33,7 @@ OptionParser.new do |o|
 end.parse!
 options[:sources] = ENV.fetch("ANFS_SDK_SOURCES", "core").split if options[:sources].empty?
 
-home = Dir.home
-bin_dir = ENV.fetch("ANFS_BIN_DIR", File.join(home, ".local", "bin"))
-data_home = ENV.fetch("ANFS_DATA_HOME",
-                      File.join(ENV.fetch("XDG_DATA_HOME", File.join(home, ".local", "share")), "anfs"))
-sources_home = ENV.fetch("ANFS_SOURCES_HOME", File.join(data_home, "sources"))
+bin_dir = ENV.fetch("ANFS_BIN_DIR", File.join(Dir.home, ".local", "bin"))
 anfs = File.join(bin_dir, "anfs")
 abort "export-schema: no anfs at #{anfs} (install core/anfs)" unless File.executable?(anfs)
 
@@ -47,21 +42,6 @@ out, err, status = Open3.capture3(anfs, "rpc", "--grant", "read", stdin_data: "#
 abort "export-schema: anfs rpc failed (#{status.exitstatus}): #{err.strip}" unless status.success?
 answer = out.lines.map { JSON.parse(it) }.find { it["id"] == 1 }
 abort "export-schema: rpc.discover answered #{answer&.fetch("error", nil).inspect}" unless answer&.key?("result")
-
-# The source an executable links into, or nil
-source_of = Hash.new do |cache, tool|
-  path = File.join(bin_dir, tool)
-  real = File.exist?(path) ? File.realpath(path) : nil
-  rel = real&.delete_prefix("#{File.realpath(sources_home)}/")
-  cache[tool] = rel && rel != real ? rel.split("/").first : nil
-end
-
-method_source = lambda do |name|
-  return "core" if BUILTINS.include?(name)
-
-  tool, word = name.split(".")
-  tool == "anfs" && File.exist?(File.join(bin_dir, "anfs-#{word}")) ? source_of["anfs-#{word}"] : source_of[tool]
-end
 
 deep_sort = lambda do |value|
   case value
@@ -72,7 +52,11 @@ deep_sort = lambda do |value|
 end
 
 doc = answer["result"]
-doc["methods"] = doc["methods"].select { options[:sources].include?(method_source.call(it["name"])) }
+missing = doc["methods"].reject { it.key?("x-anfs-source") }.map { it["name"] }
+abort "export-schema: no x-anfs-source on #{missing.first(3).join(", ")}: core's anfs is older" if missing.any?
+doc["methods"] = doc["methods"].select { options[:sources].include?(it["x-anfs-source"]) }
+tools = doc["methods"].map { it["x-anfs-tool"] }.uniq
+doc["x-anfs-tools"] = (doc["x-anfs-tools"] || {}).slice(*tools)
 doc["x-anfs-sources"] = options[:sources]
 json = "#{JSON.pretty_generate(deep_sort.call(doc))}\n"
 

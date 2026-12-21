@@ -7,8 +7,9 @@ names a stack tool.
 ## The pieces
 
 - `schema/anfs.openrpc.json`: `bin/export-schema` asks the installed `anfs rpc --grant read` for
-  `rpc.discover` and keeps the methods of core's tools (a tool's source is where its executable
-  in `~/.local/bin` links into; `--source` or `ANFS_SDK_SOURCES` names others), keys sorted.
+  `rpc.discover` and keeps the methods of core's tools (each method's `x-anfs-source`, as core
+  names it with its `x-anfs-tool` and `x-anfs-package`; `--source` or `ANFS_SDK_SOURCES` names
+  others) and their tools' `x-anfs-tools` entries (summaries: the classes' docs), keys sorted.
   Never edit it by hand.
 - `generator/`: `lib/anfs_sdk_generator.rb` reads the schema into tools, groups and methods
   (no language in it); `lib/anfs_sdk_generator/<language>.rb` names things and renders

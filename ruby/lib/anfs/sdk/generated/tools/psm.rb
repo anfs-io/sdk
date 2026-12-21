@@ -6,7 +6,9 @@
 module Anfs
   module SDK
     module Tools
-      # psm: 8 methods, the groups agents
+      # skills: agent skills from your sources (linked, live) or npx
+      #
+      # The tool psm (core/psm). psm: 8 methods, the groups agents.
       class Psm < ::Anfs::SDK::Tool
         # The psm agents commands
         def agents
@@ -22,13 +24,12 @@ module Anfs
         # <source>/ is every skill of a source (asks). Installing again puts a
         # link back that npx replaced.
         #
-        # Method psm.install (psm install; aliases: add). Grant: write.
+        # Method psm.install (psm install; aliases: add). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask before installing a whole source/
-        # @param by [String, Numeric, Array<String, Numeric>] Who asks, a label recorded in by: (default
-        #   manual) (CLAIM)
+        # @param by [String, Numeric] Who asks, a label recorded in by: (default manual) (CLAIM)
         # @param address [String, Numeric, Array<String, Numeric>] (required; the argument address...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def install(
@@ -47,7 +48,7 @@ module Anfs
 
         # Each recorded skill: ok, partial, missing, replaced, moved, waiting
         #
-        # Method psm.list (psm list; aliases: ls, status). Grant: read.
+        # Method psm.list (psm list; aliases: ls, status). Grant: read. Package: core/psm.
         #
         # @param all [Boolean] Every source's skill too, recorded or not
         # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -107,7 +108,7 @@ module Anfs
         # SKILL.md as written. A skill is its address, an address it was asked
         # for by, or its name.
         #
-        # Method psm.show (psm show). Grant: read.
+        # Method psm.show (psm show). Grant: read. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param skill [String, Numeric] (required; the argument skill)
@@ -128,13 +129,12 @@ module Anfs
 
         # Let go of skills; removed once nobody asks for them
         #
-        # Method psm.remove (psm remove; aliases: rm). Grant: write.
+        # Method psm.remove (psm remove; aliases: rm). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask before removing
-        # @param by [String, Numeric, Array<String, Numeric>] Who lets go: the label install recorded (default
-        #   manual) (CLAIM)
+        # @param by [String, Numeric] Who lets go: the label install recorded (default manual) (CLAIM)
         # @param skill [String, Numeric, Array<String, Numeric>] (required; the argument skill...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def remove(
@@ -153,10 +153,10 @@ module Anfs
 
         # Put every recorded skill in place for every harness
         #
-        # Method psm.sync (psm sync). Grant: write.
+        # Method psm.sync (psm sync). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def sync(
@@ -171,10 +171,10 @@ module Anfs
 
         # Update the npx skills, then sync
         #
-        # Method psm.update (psm update). Grant: write.
+        # Method psm.update (psm update). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def update(
@@ -195,11 +195,11 @@ module Anfs
         # and each harness's folder. A skill moved to another source is not dead:
         # psm sync links it from there.
         #
-        # Method psm.prune (psm prune). Grant: write.
+        # Method psm.prune (psm prune). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask before removing them
         # @param dry_run [Boolean] Say what would be removed; change nothing
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def prune(
@@ -216,10 +216,10 @@ module Anfs
 
         # Change to the config directory (requires the psm shell function)
         #
-        # Method psm.cd (psm cd). Grant: write.
+        # Method psm.cd (psm cd). Grant: write. Package: core/psm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def cd(
@@ -236,7 +236,7 @@ module Anfs
         class Agents < ::Anfs::SDK::Tool
           # Agent ids detected from installed ppm packages
           #
-          # Method psm.agents.list (psm agents list; aliases: ls). Grant: read.
+          # Method psm.agents.list (psm agents list; aliases: ls). Grant: read. Package: core/psm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param agent [String, Array<String>] Only the rows whose agent matches: globs (--agent=GLOBS)
@@ -270,11 +270,11 @@ module Anfs
           # Unlink every installed skill from these agents,
           # leaving it in place for the others
           #
-          # Method psm.agents.remove (psm agents remove; aliases: rm). Grant: write.
+          # Method psm.agents.remove (psm agents remove; aliases: rm). Grant: write. Package: core/psm.
           #
           # @param yes [Boolean] Do not ask before unlinking
           # @param agent [String, Numeric, Array<String, Numeric>] (required; the argument agent...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def remove(

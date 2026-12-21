@@ -6,7 +6,9 @@
 module Anfs
   module SDK
     module Tools
-      # pcm: 21 methods, the groups snapshot, machine, config
+      # containers: podman compose services, with their config and dependencies
+      #
+      # The tool pcm (core/pcm). pcm: 21 methods, the groups snapshot, machine, config.
       class Pcm < ::Anfs::SDK::Tool
         # The pcm snapshot commands
         def snapshot
@@ -34,7 +36,7 @@ module Anfs
         # compose.yml here or above, or -f) only its services, <project>/<service>;
         # -a, the catalog too. What runs is pcm ps
         #
-        # Method pcm.list (pcm list; aliases: ls). Grant: read.
+        # Method pcm.list (pcm list; aliases: ls). Grant: read. Package: core/pcm.
         #
         # @param all [Boolean] The catalog too, in a project
         # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -102,7 +104,7 @@ module Anfs
         # Definition (container.yml), images, env names, dependencies, data,
         # containers, ports and mounts (declared ones when nothing is created)
         #
-        # Method pcm.show (pcm show). Grant: read.
+        # Method pcm.show (pcm show). Grant: read. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric] (required; the argument service)
@@ -126,11 +128,11 @@ module Anfs
 
         # Print the definition directory
         #
-        # Method pcm.path (pcm path). Grant: read.
+        # Method pcm.path (pcm path). Grant: read. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric] (required; the argument service)
-        # @return [Object]
+        # @return [String]
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def path(
@@ -147,11 +149,11 @@ module Anfs
 
         # Change to a service definition (requires the pcm shell function)
         #
-        # Method pcm.cd (pcm cd). Grant: write.
+        # Method pcm.cd (pcm cd). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric] (the argument [service])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def cd(
@@ -171,12 +173,12 @@ module Anfs
         # Validate and start services; source/ is every service that
         # source defines (`anfs install` uses this)
         #
-        # Method pcm.install (pcm install). Grant: write.
+        # Method pcm.install (pcm install). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask before installing a whole source/
         # @param service_spec [String, Numeric, Array<String, Numeric>] (required; the argument
         #   service-spec...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def install(
@@ -199,12 +201,12 @@ module Anfs
         # print goes to the run's log; -v shows it. Other options go on to podman
         # compose
         #
-        # Method pcm.up (pcm up). Grant: write.
+        # Method pcm.up (pcm up). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric, Array<String, Numeric>] (the argument [service...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def up(
@@ -230,12 +232,12 @@ module Anfs
         # changed Containerfile reaches them. What podman compose prints goes to the
         # run's log; -v shows it. Other options go on to podman compose build
         #
-        # Method pcm.build (pcm build). Grant: write.
+        # Method pcm.build (pcm build). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric, Array<String, Numeric>] (the argument [service...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def build(
@@ -257,13 +259,13 @@ module Anfs
         # Stop services; refuses if running services depend on them; in a
         # project, none named is the project; other options go on to podman compose
         #
-        # Method pcm.down (pcm down; aliases: stop). Grant: write.
+        # Method pcm.down (pcm down; aliases: stop). Grant: write. Package: core/pcm.
         #
         # @param force [Boolean] Stop the dependents first
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric, Array<String, Numeric>] (the argument [service...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def down(
@@ -290,12 +292,12 @@ module Anfs
         # container.yml depends: on (each removed once nobody else asks for it).
         # The definition is kept.
         #
-        # Method pcm.remove (pcm remove; aliases: rm). Grant: write.
+        # Method pcm.remove (pcm remove; aliases: rm). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask before deleting
         # @param force [Boolean] Stop running dependents
         # @param service [String, Numeric, Array<String, Numeric>] (required; the argument service...)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def remove(
@@ -319,14 +321,13 @@ module Anfs
         # if it is not running, waits for it to be healthy; settings are key=value args.
         # Prints the hook's KEY=VALUE lines (secrets: never logged); --json, an object
         #
-        # Method pcm.bind (pcm bind). Grant: write.
+        # Method pcm.bind (pcm bind). Grant: write. Package: core/pcm.
         #
-        # @param as [String, Numeric, Array<String, Numeric>] PCM_DEPENDENT, who it is for (default: external)
-        #   (NAME)
+        # @param as [String, Numeric] PCM_DEPENDENT, who it is for (default: external) (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric] (required; the argument service)
         # @param setting [String, Numeric, Array<String, Numeric>] (the argument [setting...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def bind(
@@ -351,14 +352,13 @@ module Anfs
         # same settings; a service that is not running is not started (what
         # it bound is left in place, exit 1)
         #
-        # Method pcm.unbind (pcm unbind). Grant: write.
+        # Method pcm.unbind (pcm unbind). Grant: write. Package: core/pcm.
         #
-        # @param as [String, Numeric, Array<String, Numeric>] PCM_DEPENDENT, who it was for (default:
-        #   external) (NAME)
+        # @param as [String, Numeric] PCM_DEPENDENT, who it was for (default: external) (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric] (required; the argument service)
         # @param setting [String, Numeric, Array<String, Numeric>] (the argument [setting...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def unbind(
@@ -385,7 +385,7 @@ module Anfs
         # project only its own, -a every one. Every definition, running or not, is
         # pcm list; podman's own view is podman ps --filter label=io.pcm.id
         #
-        # Method pcm.ps (pcm ps). Grant: write.
+        # Method pcm.ps (pcm ps). Grant: write. Package: core/pcm.
         #
         # @param all [Boolean] Every container, in a project too
         # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -444,15 +444,15 @@ module Anfs
         #
         # Run a command in a running service's container: <service> -- <cmd>...
         #
-        # Method pcm.exec (pcm exec). Grant: write.
+        # Method pcm.exec (pcm exec). Grant: write. Package: core/pcm.
         #
-        # @param user [String, Numeric, Array<String, Numeric>] As that user (USER)
-        # @param service [String, Numeric, Array<String, Numeric>] In that compose service (NAME)
+        # @param user [String, Numeric] As that user (USER)
+        # @param service [String, Numeric] In that compose service (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service_arg [String, Numeric] (required; the argument service)
         # @param cmd [String, Numeric, Array<String, Numeric>] (required; the argument cmd...)
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def exec(
@@ -481,17 +481,16 @@ module Anfs
         # containers, or -s NAME's; one-offs only when -s names one (pcm ps). Other
         # options, or any after --, go on to compose logs
         #
-        # Method pcm.logs (pcm logs). Grant: read, write with follow.
+        # Method pcm.logs (pcm logs). Grant: read, write with follow. Package: core/pcm.
         #
         # @param follow [Boolean] Keep following
-        # @param tail [String, Numeric, Array<String, Numeric>] The last N lines of each (N)
-        # @param since [String, Numeric, Array<String, Numeric>] From then on (a timestamp, or 10m) (TIME)
-        # @param service [String, Numeric, Array<String, Numeric>] Of that compose service, or that one-off
-        #   (NAME)
+        # @param tail [String, Numeric] The last N lines of each (N)
+        # @param since [String, Numeric] From then on (a timestamp, or 10m) (TIME)
+        # @param service [String, Numeric] Of that compose service, or that one-off (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service_arg [String, Numeric] (required; the argument service)
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [String]
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def logs(
@@ -523,17 +522,16 @@ module Anfs
         # runs. Starts what it requires (x-pcm.depends_on, compose depends_on) as up
         # does. For a stock image, plain podman run --rm <image> is the tool
         #
-        # Method pcm.run (pcm run). Grant: write.
+        # Method pcm.run (pcm run). Grant: write. Package: core/pcm.
         #
         # @param keep [Boolean] Keep the container when it exits
-        # @param user [String, Numeric, Array<String, Numeric>] As that user (USER)
-        # @param service [String, Numeric, Array<String, Numeric>] Of that compose service (needed when there
-        #   are several) (NAME)
+        # @param user [String, Numeric] As that user (USER)
+        # @param service [String, Numeric] Of that compose service (needed when there are several) (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service_arg [String, Numeric] (required; the argument service)
         # @param cmd [String, Numeric, Array<String, Numeric>] (the argument [cmd...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def run(
@@ -563,15 +561,15 @@ module Anfs
         # A login shell in a running service's container, the user's own;
         # with -- <cmd>... it is exec
         #
-        # Method pcm.shell (pcm shell). Grant: write.
+        # Method pcm.shell (pcm shell). Grant: write. Package: core/pcm.
         #
-        # @param user [String, Numeric, Array<String, Numeric>] As that user (USER)
-        # @param service [String, Numeric, Array<String, Numeric>] In that compose service (NAME)
+        # @param user [String, Numeric] As that user (USER)
+        # @param service [String, Numeric] In that compose service (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service_arg [String, Numeric] (required; the argument service)
         # @param cmd [String, Numeric, Array<String, Numeric>] (the argument [cmd...])
         # @param passthrough [Array<String>] Words the command passes on, appended as given
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def shell(
@@ -599,12 +597,12 @@ module Anfs
         # Recreate the service from a snapshot, or from its definition
         # with fresh data; replaces its data
         #
-        # Method pcm.reset (pcm reset). Grant: write.
+        # Method pcm.reset (pcm reset). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask before replacing its data
         # @param service [String, Numeric] (required; the argument service)
         # @param snapshot [String, Numeric] (the argument [snapshot])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def reset(
@@ -632,7 +630,7 @@ module Anfs
         # upgrade installs, NEXT the newest major, SOURCE the source's own pin (the
         # schema's default; a note says when it is behind)
         #
-        # Method pcm.outdated (pcm outdated). Grant: write.
+        # Method pcm.outdated (pcm outdated). Grant: write. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Array<String>] Only the rows whose service matches: globs (--service=GLOBS)
@@ -709,17 +707,16 @@ module Anfs
         # (pcm outdated's row and the hook's upgrade_check) and changes nothing;
         # --json is one object, {services, steps}
         #
-        # Method pcm.upgrade (pcm upgrade). Grant: write.
+        # Method pcm.upgrade (pcm upgrade). Grant: write. Package: core/pcm.
         #
         # @param dry_run [Boolean] Print the plan; change nothing
         # @param yes [Boolean] Do not ask before stopping and upgrading it
-        # @param to [String, Numeric, Array<String, Numeric>] This tag, not the newest allowed (TAG)
-        # @param from [String, Numeric, Array<String, Numeric>] The old data is DIR, moved aside (the volume
-        #   does not hold it); with --from-tag (DIR)
-        # @param from_tag [String, Numeric, Array<String, Numeric>] The version that left --from's data
-        #   (17-alpine) (TAG)
+        # @param to [String, Numeric] This tag, not the newest allowed (TAG)
+        # @param from [String, Numeric] The old data is DIR, moved aside (the volume does not hold it); with
+        #   --from-tag (DIR)
+        # @param from_tag [String, Numeric] The version that left --from's data (17-alpine) (TAG)
         # @param service [String, Numeric] (required; the argument service)
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def upgrade(
@@ -747,11 +744,11 @@ module Anfs
         # Check definitions against pcm conventions (all if none given; in a
         # project, the project); `up` runs it before starting anything
         #
-        # Method pcm.validate (pcm validate). Grant: read.
+        # Method pcm.validate (pcm validate). Grant: read. Package: core/pcm.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param service [String, Numeric, Array<String, Numeric>] (the argument [service...])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def validate(
@@ -772,13 +769,12 @@ module Anfs
         # service, pcm's keys (x-pcm) commented. Any Compose file is a pcm project:
         # pcm help projects
         #
-        # Method pcm.init (pcm init). Grant: write.
+        # Method pcm.init (pcm init). Grant: write. Package: core/pcm.
         #
-        # @param name [String, Numeric, Array<String, Numeric>] The compose service's name (default: the
-        #   image's) (NAME)
+        # @param name [String, Numeric] The compose service's name (default: the image's) (NAME)
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param image [String, Numeric] (the argument [image])
-        # @return [Object]
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
         # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
         #   is then {"exit" => 0}
         def init(
@@ -802,7 +798,7 @@ module Anfs
           # A service's snapshots: NAME STATUS. active is the one it runs from,
           # until a plain pcm reset <service>
           #
-          # Method pcm.snapshot.list (pcm snapshot list; aliases: ls). Grant: read.
+          # Method pcm.snapshot.list (pcm snapshot list; aliases: ls). Grant: read. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param name [String, Array<String>] Only the rows whose name matches: globs (--name=GLOBS)
@@ -838,12 +834,12 @@ module Anfs
           # Save the service as it is: containers committed to images, its data
           # copied; with no name, named for the time
           #
-          # Method pcm.snapshot.create (pcm snapshot create). Grant: write.
+          # Method pcm.snapshot.create (pcm snapshot create). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask before replacing a snapshot of that name
           # @param service [String, Numeric] (required; the argument service)
           # @param snapshot [String, Numeric] (the argument [snapshot])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def create(
@@ -865,12 +861,12 @@ module Anfs
           # Delete a snapshot: its images and its data. Not the active one (pcm
           # reset the service first)
           #
-          # Method pcm.snapshot.remove (pcm snapshot remove; aliases: rm). Grant: write.
+          # Method pcm.snapshot.remove (pcm snapshot remove; aliases: rm). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask before deleting
           # @param service [String, Numeric] (required; the argument service)
           # @param snapshot [String, Numeric] (required; the argument snapshot)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def remove(
@@ -895,11 +891,11 @@ module Anfs
           # Stop, resize and start the podman machine; no size is what
           # runs needs (container.yml memory:) plus headroom. Confirms when containers run
           #
-          # Method pcm.machine.resize (pcm machine resize). Grant: write.
+          # Method pcm.machine.resize (pcm machine resize). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask before stopping running containers
           # @param size [String, Numeric] (the argument [size])
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def resize(
@@ -920,10 +916,10 @@ module Anfs
           # on a Mac without hardware virtualization (a VM), where podman's
           # machine can't start. Linux: always 0
           #
-          # Method pcm.machine.supported (pcm machine supported). Grant: write.
+          # Method pcm.machine.supported (pcm machine supported). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def supported(
@@ -944,7 +940,7 @@ module Anfs
           # Every setting: its value and where it is from (env, local, shipped,
           # default)
           #
-          # Method pcm.config.list (pcm config list; aliases: ls). Grant: read.
+          # Method pcm.config.list (pcm config list; aliases: ls). Grant: read. Package: core/pcm.
           #
           # @param export [Boolean] As export lines for eval (what is from the environment left out)
           # @param yes [Boolean] Do not ask (-y): every command takes it
@@ -990,11 +986,11 @@ module Anfs
 
           # Print a setting's value; exit 1 when it has none
           #
-          # Method pcm.config.get (pcm config get). Grant: write.
+          # Method pcm.config.get (pcm config get). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param setting [String, Numeric] (required; the argument setting)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def get(
@@ -1011,11 +1007,11 @@ module Anfs
 
           # Set settings in pcm.local.env (NAME=VALUE)
           #
-          # Method pcm.config.set (pcm config set). Grant: write.
+          # Method pcm.config.set (pcm config set). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param assignment [String, Numeric, Array<String, Numeric>] (required; the argument assignment...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def set(
@@ -1032,11 +1028,11 @@ module Anfs
 
           # Take settings out of pcm.local.env
           #
-          # Method pcm.config.unset (pcm config unset). Grant: write.
+          # Method pcm.config.unset (pcm config unset). Grant: write. Package: core/pcm.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
           # @param setting [String, Numeric, Array<String, Numeric>] (required; the argument setting...)
-          # @return [Object]
+          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
           # @yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result
           #   is then {"exit" => 0}
           def unset(

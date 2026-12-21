@@ -10,7 +10,7 @@ module Anfs
       class Rpc < ::Anfs::SDK::Tool
         # This document: the API's methods and every tool's
         #
-        # Method rpc.discover. Grant: read.
+        # Method rpc.discover. Grant: read. Package: core/anfs.
         #
         # @return [Hash]
         def discover
