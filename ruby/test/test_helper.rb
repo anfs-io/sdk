@@ -17,8 +17,8 @@ module SDKTest
     skip "no anfs at #{ANFS}" unless File.executable?(ANFS)
   end
 
-  # A client over a pipe to the fake
-  def fake_client(**) = Anfs.client(exec: FAKE, **)
+  # A client over a pipe to the fake, without the version check (version_test.rb has it)
+  def fake_client(**) = Anfs.client(exec: FAKE, version_check: false, **)
 
   # A listener as core's: each connection one fake `anfs rpc`, the connection its stdin and
   # stdout. Answers the URL; stopped after the test.

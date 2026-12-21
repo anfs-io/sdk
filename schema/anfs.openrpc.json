@@ -15,7 +15,7 @@
       },
       "NeedsTerminal": {
         "code": 77,
-        "message": "needs a person at a terminal: data {exit, needs: terminal, command}"
+        "message": "needs a person at a terminal (a confirm without yes, sudo, a method whose grant is terminal): data {exit, needs: terminal, command}"
       },
       "NoDetachedRun": {
         "code": -32004,
@@ -101,7 +101,7 @@
     }
   },
   "info": {
-    "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
+    "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
     "version": "0.51.0-dev.1"
   },
@@ -144,12 +144,16 @@
                 "type": "string"
               },
               "type": "object"
+            },
+            "version": {
+              "description": "The API's: anfs's release, as info.version",
+              "type": "string"
             }
           },
           "type": "object"
         }
       },
-      "summary": "anfs's version, the release's and each installed tool's",
+      "summary": "The API's version (an SDK's check), anfs's, the release's and each installed tool's",
       "x-anfs-grant": "read",
       "x-anfs-package": "core/anfs",
       "x-anfs-source": "core",

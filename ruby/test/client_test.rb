@@ -16,7 +16,7 @@ class ClientTest < Minitest::Test
 
   def test_exec_keeps_one_process_and_counts_the_ids
     log = File.join(tmpdir, "log")
-    @client = Anfs.client(exec: [FAKE, "rpc", "--grant", "read"])
+    @client = Anfs.client(version_check: false, exec: [FAKE, "rpc", "--grant", "read"])
     with_env("FAKE_RPC_LOG" => log) do
       @client.call("a.b")
       @client.call("c.d")
@@ -34,7 +34,7 @@ class ClientTest < Minitest::Test
 
   %i[tcp unix].each do |kind|
     define_method(:"test_the_listener_over_#{kind}_one_connection_each") do
-      client = Anfs.client(url: fake_listener(kind, "--grant", "read"))
+      client = Anfs.client(version_check: false, url: fake_listener(kind, "--grant", "read"))
 
       assert_equal "read", client.call("ppm.list")["grant"]
       assert_equal "ppm.show", client.call("ppm.show", package: "x")["method"]
@@ -45,16 +45,18 @@ class ClientTest < Minitest::Test
     url = fake_listener(:tcp, "--token", "abc")
     File.write(File.join(tmpdir, "token.read"), "abc\n")
 
-    assert_equal "x.y", Anfs.client(url:, token: "abc").call("x.y")["method"]
-    assert_equal "x.y", Anfs.client(url:, token_file: File.join(tmpdir, "token.read")).call("x.y")["method"]
-    error = assert_raises(Anfs::SDK::Unauthorized) { Anfs.client(url:, token: "nope").call("x.y") }
+    assert_equal "x.y", Anfs.client(version_check: false, url:, token: "abc").call("x.y")["method"]
+    token_file = File.join(tmpdir, "token.read")
+
+    assert_equal "x.y", Anfs.client(version_check: false, url:, token_file:).call("x.y")["method"]
+    error = assert_raises(Anfs::SDK::Unauthorized) { Anfs.client(version_check: false, url:, token: "nope").call("x.y") }
     assert_equal(-32_001, error.code)
-    assert_raises(Anfs::SDK::Unauthorized) { Anfs.client(url:).call("x.y") }
+    assert_raises(Anfs::SDK::Unauthorized) { Anfs.client(version_check: false, url:).call("x.y") }
   end
 
   def test_the_environment_names_the_api_as_pcm_gives_it_a_container
     url = fake_listener(:tcp, "--token", "abc")
-    client = Anfs.client(env: { "ANFS_RPC_URL" => url, "ANFS_RPC_TOKEN" => "abc" })
+    client = Anfs.client(version_check: false, env: { "ANFS_RPC_URL" => url, "ANFS_RPC_TOKEN" => "abc" })
 
     assert_equal url, client.url
     assert_equal "x.y", client.call("x.y")["method"]
@@ -137,7 +139,7 @@ class ClientTest < Minitest::Test
   end
 
   def test_a_timeout_over_the_listener
-    client = Anfs.client(url: fake_listener(:tcp), timeout: 0.3)
+    client = Anfs.client(version_check: false, url: fake_listener(:tcp), timeout: 0.3)
 
     assert_raises(Anfs::SDK::Timeout) { client.call("fake.sleep", seconds: 2) }
   end
@@ -158,9 +160,9 @@ class ClientTest < Minitest::Test
   def test_nothing_listening_and_no_such_program
     port = TCPServer.new("127.0.0.1", 0).then { |s| s.addr[1].tap { s.close } }
 
-    error = assert_raises(Anfs::SDK::ConnectionError) { Anfs.client(url: "tcp://127.0.0.1:#{port}").call("x.y") }
+    error = assert_raises(Anfs::SDK::ConnectionError) { Anfs.client(version_check: false, url: "tcp://127.0.0.1:#{port}").call("x.y") }
     assert_match(%r{toolkit API at tcp://127.0.0.1:#{port}}, error.message)
-    assert_raises(Anfs::SDK::ConnectionError) { Anfs.client(exec: "/nonexistent/anfs").call("x.y") }
+    assert_raises(Anfs::SDK::ConnectionError) { Anfs.client(version_check: false, exec: "/nonexistent/anfs").call("x.y") }
   end
 
   private

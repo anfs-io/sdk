@@ -168,6 +168,8 @@ module AnfsSdkGenerator
       text += "; aliases: #{method.aliases.join(", ")}" if method.command && method.aliases.any?
       text += ")" if method.command
       grant = method.write_if ? "read, write with #{method.write_if}" : method.grant
+      # cli_cmd --terminal: listed, never run
+      grant = "terminal (it needs a person at a terminal: raises NeedsTerminal)" if grant == "terminal"
       "#{text}. Grant: #{grant}.#{" Package: #{method.package}." if method.package}"
     end
 

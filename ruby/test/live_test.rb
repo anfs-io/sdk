@@ -19,6 +19,10 @@ class LiveTest < Minitest::Test
     assert_kind_of Hash, versions["tools"]
   end
 
+  def test_the_installed_anfs_passes_the_version_check
+    assert Anfs::SDK::Compatibility.compatible?(Anfs::SDK::SCHEMA_VERSION, @client.server_version)
+  end
+
   def test_a_list_as_rows
     rows = @client.ppm.list(package: "core/anfs")
 
