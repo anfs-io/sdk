@@ -12,7 +12,7 @@ module Anfs
     # The anfs release the schema was exported from
     SCHEMA_VERSION = <%= schema.version.inspect %>
 
-    # Each method's grant (read, write; anfs.run's is its command's), as rpc.discover says
+    # Each method's grant (read, write or terminal), as rpc.discover says
     GRANTS = {
 <% schema.methods.each_with_index do |method, i| -%>
       <%= method.name.inspect %> => <%= method.grant.inspect %><%= "," unless i == schema.methods.size - 1 %>

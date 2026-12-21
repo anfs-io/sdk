@@ -146,13 +146,15 @@ module AnfsSdkGenerator
       name == "array" ? "Array<#{type(schema["items"])}>" : TYPES.fetch(name, "Object")
     end
 
-    # The comment above a method: summary, description, the command and grant, params, result
+    # The comment above a method: summary, description, the command and grant, its stability,
+    # params, result
     def docs(method)
       lines = AnfsSdkGenerator.wrap(method.summary, WIDTH)
       unless method.description.strip.empty? || method.description.strip == method.summary.strip
         lines += ["", *AnfsSdkGenerator.wrap(method.description, WIDTH)]
       end
-      lines += ["", *AnfsSdkGenerator.wrap(provenance(method), WIDTH), ""]
+      lines += ["", *AnfsSdkGenerator.wrap(provenance(method), WIDTH)]
+      lines += [*AnfsSdkGenerator.wrap(stability(method), WIDTH), ""]
       method.params.each { lines += param_doc(it) }
       lines += AnfsSdkGenerator.wrap("@return [#{type(method.result)}] #{result_doc(method.result)}".rstrip, WIDTH)
       if method.streams
@@ -171,6 +173,13 @@ module AnfsSdkGenerator
       # cli_cmd --terminal: listed, never run
       grant = "terminal (it needs a person at a terminal: raises NeedsTerminal)" if grant == "terminal"
       "#{text}. Grant: #{grant}.#{" Package: #{method.package}." if method.package}"
+    end
+
+    # The compatibility policy (core AGENTS.md, "The toolkit API"; README.md, Versions)
+    def stability(method)
+      return "Stable: before 1.0 it breaks only with a release note, then only in a major release." if method.stable?
+
+      "Experimental: it may change or go in any release."
     end
 
     def param_doc(param)

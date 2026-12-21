@@ -26,20 +26,23 @@ module AnfsSdkGenerator
 
   # One method: its name on the wire (dsm.show), its words (dsm, show), its docs, params and
   # result; the tool that runs it (dsm, or "anfs work" for anfs.work.*), its package and source,
-  # as rpc.discover names them. stream is the API's (a block in the SDKs), so it is no param
+  # as rpc.discover names them; its stability, stable or experimental (x-anfs-stability: anything
+  # but stable is experimental). stream is the API's (a block in the SDKs), so it is no param
   # here: streams says whether the method takes it.
   Method = Data.define(:name, :words, :summary, :description, :params, :result, :grant, :write_if, :command,
-                       :aliases, :streams, :tool, :package, :source) do
+                       :aliases, :streams, :tool, :package, :source, :stability) do
     def self.from(json)
       params = json.fetch("params").reject { it["name"] == "stream" }.map { Param.from(it) }
       new(name: json.fetch("name"), words: json.fetch("name").split("."), summary: json["summary"].to_s,
           description: json["description"].to_s, params:, result: json.dig("result", "schema") || {},
           grant: json["x-anfs-grant"].to_s, write_if: json["x-anfs-write-if"], command: json["x-anfs-command"],
           aliases: json["x-anfs-aliases"] || [], streams: json.fetch("params").any? { it["name"] == "stream" },
-          tool: json.fetch("x-anfs-tool"), package: json["x-anfs-package"], source: json["x-anfs-source"])
+          tool: json.fetch("x-anfs-tool"), package: json["x-anfs-package"], source: json["x-anfs-source"],
+          stability: json["x-anfs-stability"] == "stable" ? "stable" : "experimental")
     end
 
     def leaf = words.last
+    def stable? = stability == "stable"
   end
 
   # A tool's own entry in the schema (x-anfs-tools): its summary, description, version, package

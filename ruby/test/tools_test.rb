@@ -53,7 +53,17 @@ class ToolsTest < Minitest::Test
   def test_the_apis_own_methods
     assert_equal "anfs.version", @client.anfs.version["method"]
     assert_equal "rpc.discover", @client.rpc.discover["method"]
-    assert_equal({ "argv" => %w[ppm list] }, @client.anfs.run(argv: %w[ppm list])["params"])
+    refute_respond_to @client.anfs, :run, "anfs.run is gone: a tool's method instead"
+  end
+
+  def test_every_method_is_stable_or_experimental_and_its_docs_say_which
+    doc = JSON.parse(File.read(File.join(SDKTest::ROOT, "schema", "anfs.openrpc.json")))
+
+    assert_equal [], doc["methods"].map { it["x-anfs-stability"] } - %w[stable experimental]
+    source = File.read(File.join(SDKTest::ROOT, "ruby", "lib", "anfs", "sdk", "generated", "tools", "dsm.rb"))
+    stable = doc["methods"].select { it["x-anfs-stability"] == "stable" && it["x-anfs-tool"] == "dsm" }
+    assert_equal doc["methods"].count { it["x-anfs-tool"] == "dsm" } - stable.size,
+                 source.scan("Experimental: it may change or go in any release.").size
   end
 
   def test_the_schema_names_each_methods_tool_package_and_source
