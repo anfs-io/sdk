@@ -1968,8 +1968,8 @@
           }
         },
         {
-          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
-          "name": "kind",
+          "description": "Only the rows whose resource matches: globs (--resource=GLOBS)",
+          "name": "resource",
           "required": false,
           "schema": {
             "anyOf": [
@@ -1986,8 +1986,8 @@
           }
         },
         {
-          "description": "Only the rows whose resource matches: globs (--resource=GLOBS)",
-          "name": "resource",
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
           "required": false,
           "schema": {
             "anyOf": [
@@ -3602,7 +3602,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The reports where ANFS_REPORT_TO files them: ID STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG: on that package's source's repo\n(default core's); --status=open: only the open ones",
+      "description": "The reports where ANFS_REPORT_TO files them: BUG STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG: on that package's source's repo\n(default core's); --status=open: only the open ones",
       "name": "anfs.report.list",
       "paramStructure": "by-name",
       "params": [
@@ -3816,7 +3816,7 @@
           "type": "array"
         }
       },
-      "summary": "The reports: ID STATUS PACKAGE TITLE AGE",
+      "summary": "The reports: BUG STATUS PACKAGE TITLE AGE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -4306,7 +4306,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The candidates noted, newest last: AT SPACE KIND LAYERS ROT WHAT, then\nN candidates on a terminal. --json: the records as written",
+      "description": "The candidates noted, newest last: INTERACTION (when it was noted) SPACE\nKIND LAYERS ROT WHAT, then N candidates on a terminal. --json: the records\nas written",
       "name": "anfs.interaction.list",
       "paramStructure": "by-name",
       "params": [
@@ -7928,7 +7928,7 @@
       "x-anfs-tool": "anfs hooks"
     },
     {
-      "description": "What waits on you: ID STEP SPACE WHAT RUN AGE STATUS. Approvals (merge,\ninstall, push, policy) and unhandled dispatch work (STEP dispatch: an event a rule\nrejected for stale, loop, its queue or rate, or still holds; a run whose verify:\nfailed again, or that needs your decision). --all: the last 30 days, answered and\ndismissed too. On a terminal a count follows (3 waiting)",
+      "description": "What waits on you: ITEM STEP SPACE WHAT RUN AGE STATUS. Approvals (merge,\ninstall, push, policy) and unhandled dispatch work (STEP dispatch: an event a rule\nrejected for stale, loop, its queue or rate, or still holds; a run whose verify:\nfailed again, or that needs your decision). --all: the last 30 days, answered and\ndismissed too. On a terminal a count follows (3 waiting)",
       "name": "anfs.inbox.list",
       "paramStructure": "by-name",
       "params": [
@@ -13675,7 +13675,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Running containers, a row each: NAME (the service's) STATUS (podman's)\nSERVICE (the compose service; a one-off's own name, which logs -s takes)\nIMAGE PORTS FROM (as pcm list's). A project's are <project>/<service>; in a\nproject only its own, -a every one. Every definition, running or not, is\npcm list; podman's own view is podman ps --filter label=io.pcm.id",
+      "description": "Running containers, a row each: CONTAINER (the service's) STATUS (podman's)\nSERVICE (the compose service; a one-off's own name, which logs -s takes)\nIMAGE PORTS FROM (as pcm list's). A project's are <project>/<service>; in a\nproject only its own, -a every one. Every definition, running or not, is\npcm list; podman's own view is podman ps --filter label=io.pcm.id",
       "name": "pcm.ps",
       "paramStructure": "by-name",
       "params": [
@@ -13969,7 +13969,7 @@
           "type": "array"
         }
       },
-      "summary": "Running containers: NAME STATUS SERVICE IMAGE PORTS FROM",
+      "summary": "Running containers: CONTAINER STATUS SERVICE IMAGE PORTS FROM",
       "x-anfs-aliases": [],
       "x-anfs-command": "ps",
       "x-anfs-grant": "write",
@@ -14426,7 +14426,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "A service's snapshots: NAME STATUS. active is the one it runs from,\nuntil a plain pcm reset <service>",
+      "description": "A service's snapshots: SNAPSHOT STATUS. active is the one it runs from,\nuntil a plain pcm reset <service>",
       "name": "pcm.snapshot.list",
       "paramStructure": "by-name",
       "params": [
@@ -14554,7 +14554,7 @@
           "type": "array"
         }
       },
-      "summary": "A service's snapshots: NAME STATUS (active)",
+      "summary": "A service's snapshots: SNAPSHOT STATUS (active)",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -16668,7 +16668,7 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "Running machines: NAME ARCH BACKEND PID SSH FROM. In a project, its\nown; -a, every one",
+      "description": "Running machines: MACHINE ARCH BACKEND PID SSH FROM. In a project, its\nown; -a, every one",
       "name": "pmm.ps",
       "paramStructure": "by-name",
       "params": [
@@ -16914,7 +16914,7 @@
           "type": "array"
         }
       },
-      "summary": "Running machines: NAME ARCH BACKEND PID SSH FROM",
+      "summary": "Running machines: MACHINE ARCH BACKEND PID SSH FROM",
       "x-anfs-aliases": [],
       "x-anfs-command": "ps",
       "x-anfs-grant": "write",
@@ -17815,7 +17815,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "A machine's snapshots: NAME BUILD. --all, the project's: NAME MACHINES\nMISSING, which of its machines have each snapshot and which do not",
+      "description": "A machine's snapshots: SNAPSHOT BUILD. --all, the project's: SNAPSHOT MACHINES\nMISSING, which of its machines have each snapshot and which do not",
       "name": "pmm.snapshot.list",
       "paramStructure": "by-name",
       "params": [
@@ -17951,7 +17951,7 @@
           "type": "array"
         }
       },
-      "summary": "A machine's snapshots: NAME BUILD",
+      "summary": "A machine's snapshots: SNAPSHOT BUILD",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -27180,7 +27180,7 @@
           "type": "array"
         }
       },
-      "summary": "The items of a docs store: ID KIND STATE PROGRESS UNIT TITLE",
+      "summary": "The items of a docs store: ITEM KIND STATE PROGRESS UNIT TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -27878,7 +27878,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "# UNIT P STATE PROGRESS ITEM FEATURE AREA: the rows of the ## Features section\nof units/<unit>.md (or of units/<unit>.features.md), every unit's without\nUNIT (FORMAT.md 2.7). # is the row's place in its unit's order (the build\norder); P its priority (0-4: P1 is 1); STATE its item's state, else done (✓\nin its P cell), deferred, or nothing (not scheduled); PROGRESS what git says\nof its item, else of commits whose Dsm-Item: is its slug (<unit>#<slug>).\n--json adds slug, what, ref, done, deferred, p (the P cell as written), file\nand line.",
+      "description": "ITEM UNIT RANK PRIORITY STATE PROGRESS FEATURE AREA: the rows of the\n## Features section of units/<unit>.md (or of units/<unit>.features.md),\nevery unit's without UNIT (FORMAT.md 2.7). ITEM is the item that builds it\n(-: none yet); RANK the row's place in its unit's order (the build order);\nPRIORITY its priority (0-4: P1 is 1); STATE its item's state, else done (✓\nin its P cell), deferred, or nothing (not scheduled); PROGRESS what git says\nof its item, else of commits whose Dsm-Item: is its slug (<unit>#<slug>).\n--json adds slug, what, ref, done, deferred, p (the P cell as written), file\nand line.",
       "name": "dsm.features",
       "paramStructure": "by-name",
       "params": [
@@ -27930,8 +27930,8 @@
           }
         },
         {
-          "description": "Only the rows whose n matches: globs (--n=GLOBS)",
-          "name": "n",
+          "description": "Only the rows whose item matches: globs (--item=GLOBS)",
+          "name": "item",
           "required": false,
           "schema": {
             "anyOf": [
@@ -27950,6 +27950,24 @@
         {
           "description": "Only the rows whose unit matches: globs (--unit=GLOBS)",
           "name": "unit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose n matches: globs (--n=GLOBS)",
+          "name": "n",
           "required": false,
           "schema": {
             "anyOf": [
@@ -28004,24 +28022,6 @@
         {
           "description": "Only the rows whose progress matches: globs (--progress=GLOBS)",
           "name": "progress",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose item matches: globs (--item=GLOBS)",
-          "name": "item",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29056,7 +29056,7 @@
           "type": "array"
         }
       },
-      "summary": "The source's documents: PATH TYPE DATE STATUS UNIT TITLE",
+      "summary": "The source's documents: DOCUMENT TYPE DATE STATUS UNIT TITLE",
       "x-anfs-aliases": [],
       "x-anfs-command": "docs",
       "x-anfs-grant": "read",
@@ -29104,8 +29104,8 @@
           }
         },
         {
-          "description": "Only the rows whose date matches: globs (--date=GLOBS)",
-          "name": "date",
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29122,8 +29122,8 @@
           }
         },
         {
-          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
-          "name": "id",
+          "description": "Only the rows whose date matches: globs (--date=GLOBS)",
+          "name": "date",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29483,7 +29483,7 @@
           "type": "array"
         }
       },
-      "summary": "Every decision, newest first: DATE DECISION STATUS UNIT TITLE",
+      "summary": "Every decision, newest first: DECISION DATE STATUS UNIT TITLE",
       "x-anfs-aliases": [],
       "x-anfs-command": "decisions",
       "x-anfs-grant": "read",
@@ -29862,7 +29862,7 @@
           "type": "array"
         }
       },
-      "summary": "What can start now: ID P UNBLOCKS UNIT TITLE, the first first",
+      "summary": "What can start now: ITEM PRIORITY UNBLOCKS UNIT TITLE, the first first",
       "x-anfs-aliases": [],
       "x-anfs-command": "next",
       "x-anfs-grant": "read",
@@ -29936,8 +29936,8 @@
           }
         },
         {
-          "description": "Only the rows whose depth matches: globs (--depth=GLOBS)",
-          "name": "depth",
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29954,8 +29954,8 @@
           }
         },
         {
-          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
-          "name": "id",
+          "description": "Only the rows whose depth matches: globs (--depth=GLOBS)",
+          "name": "depth",
           "required": false,
           "schema": {
             "anyOf": [
@@ -30363,7 +30363,7 @@
           "type": "array"
         }
       },
-      "summary": "The dependency graph of after: as layers: DEPTH ID STATE UNBLOCKS TITLE",
+      "summary": "The after: graph as layers: ITEM DEPTH STATE UNBLOCKS TITLE",
       "x-anfs-aliases": [],
       "x-anfs-command": "graph",
       "x-anfs-grant": "read",
@@ -30835,7 +30835,7 @@
           "type": "array"
         }
       },
-      "summary": "Look for words in the stores you see: REF TYPE STORE SNIPPET",
+      "summary": "Look for words in the stores you see: MATCH TYPE STORE SNIPPET",
       "x-anfs-aliases": [],
       "x-anfs-command": "search",
       "x-anfs-grant": "read",
@@ -32806,7 +32806,7 @@
           "description": "Its own JSON, as written"
         }
       },
-      "summary": "Questions of the source or an item: ITEM Q STATE TYPE ANSWER PROMPT",
+      "summary": "Questions of a source or item: QUESTION ITEM STATE TYPE ANSWER PROMPT",
       "x-anfs-aliases": [
         "qa"
       ],
@@ -33835,7 +33835,7 @@
           "type": "array"
         }
       },
-      "summary": "The register, in order: ID STATE DATE PUBLISHER ROLE STATUS TITLE",
+      "summary": "The register, in order: NOTICE STATE DATE PUBLISHER ROLE STATUS TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -36137,14 +36137,14 @@
       "package": "core/anfsd",
       "source": "core",
       "summary": "the runs anfsd's dispatch started, and the rules that start them",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.1"
     },
     "anfs bus": {
       "description": null,
       "package": "core/anfsd",
       "source": "core",
       "summary": "the bus: NATS with JetStream and anfsd, as services of yours",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.1"
     },
     "anfs hooks": {
       "description": null,
@@ -36158,7 +36158,7 @@
       "package": "core/anfsd",
       "source": "core",
       "summary": "what waits on the person: approvals and unhandled dispatch work",
-      "version": "0.50.0"
+      "version": "0.51.0-dev.1"
     },
     "anfs work": {
       "description": null,
