@@ -1,7 +1,7 @@
 # anfs-sdk (Ruby)
 
 The Ruby client of anfs's toolkit API; what the SDKs are, the schema, the stability policy:
-[the repo's README](../README.md).
+[the repo's README](https://github.com/anfs-io/sdk/blob/main/README.md).
 
 ## Use
 
@@ -57,7 +57,7 @@ reached with `call`.
 ## Stability
 
 Each generated method's docs say whether it is `stable` or `experimental` (the policy:
-[the repo's README](../README.md#stability-and-compatibility)).
+[the repo's README](https://github.com/anfs-io/sdk/blob/main/README.md#stability-and-compatibility)).
 
 ## Versions
 
