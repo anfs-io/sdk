@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+# Generated from schema/anfs.openrpc.json (<%= schema.title %>, <%= schema.version %>) by
+# generator/ (bin/generate): do not edit; regenerate.
+
+<% schema.tools.each_value do |tool| -%>
+require_relative "tools/<%= file_name(tool.word) %>"
+<% end -%>
+
+module Anfs
+  module SDK
+    # The anfs release the schema was exported from
+    SCHEMA_VERSION = <%= schema.version.inspect %>
+
+    # Each method's grant (read, write; anfs.run's is its command's), as rpc.discover says
+    GRANTS = {
+<% schema.methods.each_with_index do |method, i| -%>
+      <%= method.name.inspect %> => <%= method.grant.inspect %><%= "," unless i == schema.methods.size - 1 %>
+<% end -%>
+    }.freeze
+
+    module Tools
+      # A client's tools: client.dsm, client.pmm.image, ...
+      module Accessors
+<% schema.tools.each_value.with_index do |tool, i| -%>
+<%= "\n" unless i.zero? -%>
+        # The <%= tool.word %> tool's methods
+        def <%= tool_name(tool.word) %> = tool(:<%= tool_name(tool.word) %>, Tools::<%= class_name(tool.word) %>)
+<% end -%>
+      end
+    end
+  end
+end

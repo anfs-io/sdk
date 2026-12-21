@@ -1,0 +1,169 @@
+# frozen_string_literal: true
+
+module AnfsSdkGenerator
+  # The Ruby SDK's generated part (ruby/lib/anfs/sdk/generated/): a class per tool
+  # (Anfs::SDK::Tools::Dsm), one nested per command group (Tools::Pmm::Image), a method per
+  # command with the params as keywords, its docs from the schema's descriptions; tools.rb
+  # requires them and defines the client's accessors (client.dsm), SCHEMA_VERSION and GRANTS.
+  module Ruby
+    LANGUAGE = "ruby"
+    WIDTH = 100
+    # Names a generated method may not take: Tool's, and a tool's name: Client's
+    RESERVED = %w[call initialize send class method object_id].freeze
+    CLIENT = %w[call close with url grant timeout transport].freeze
+    KEYWORDS = %w[
+      alias and begin break case class def defined? do else elsif end ensure false for if in module
+      next nil not or redo rescue retry return self super then true undef unless until when while yield
+    ].freeze
+    TYPES = { "string" => "String", "number" => "Numeric", "integer" => "Integer", "boolean" => "Boolean",
+              "null" => "nil", "object" => "Hash" }.freeze
+
+    module_function
+
+    def files(schema)
+      out = { "tools.rb" => AnfsSdkGenerator.render(LANGUAGE, "tools.rb", binding) }
+      schema.tools.each_value do |tool|
+        out["tools/#{file_name(tool.word)}.rb"] = AnfsSdkGenerator.render(LANGUAGE, "tool.rb", binding)
+      end
+      out
+    end
+
+    # A class (and its groups) as Ruby, indented by depth levels
+    def klass(node, depth)
+      indent(AnfsSdkGenerator.render(LANGUAGE, "class.rb", binding), depth)
+    end
+
+    # A class's members, a blank line between each: its groups' accessors, its methods, its groups
+    def members(node)
+      parts = node.groups.each_value.map { group_accessor(it) }
+      parts += node.methods.map { define(it) }
+      parts += node.groups.each_value.map { klass(it, 0) }
+      indent("#{parts.map(&:chomp).join("\n\n")}\n", 1)
+    end
+
+    def group_accessor(group)
+      id = identifier(group.word)
+      "# The #{group.words.join(" ")} commands\ndef #{id}\n  @#{id} ||= #{class_name(group.word)}.new(@client)\nend\n"
+    end
+
+    def define(method)
+      AnfsSdkGenerator.render(LANGUAGE, "method.rb", binding)
+    end
+
+    def indent(text, depth)
+      text.lines.map { it.strip.empty? ? "\n" : ("  " * depth) + it }.join
+    end
+
+    def file_name(word) = identifier(word)
+
+    def tool_name(word)
+      id = identifier(word)
+      raise ArgumentError, "the tool #{word} is named as the client's #{id}" if (RESERVED + CLIENT).include?(id)
+
+      id
+    end
+
+    def class_name(word) = identifier(word).split("_").map(&:capitalize).join
+
+    def identifier(name)
+      id = name.downcase.gsub("|", "_or_").gsub(/[^a-z0-9_]/, "_")
+      id = "_#{id}" if id.match?(/\A\d/)
+      raise ArgumentError, "#{name}: not a Ruby name" unless id.match?(/\A[a-z_][a-z0-9_]*\z/)
+
+      id
+    end
+
+    def method_name(method)
+      id = identifier(method.leaf)
+      raise ArgumentError, "#{method.name}: #{id} is the runtime's" if RESERVED.include?(id)
+
+      id
+    end
+
+    def param_name(param) = identifier(param.name)
+
+    # A param's value in the method's body: a keyword as a local, unless it is a Ruby keyword
+    def param_value(param)
+      id = param_name(param)
+      KEYWORDS.include?(id) ? "binding.local_variable_get(:#{id})" : id
+    end
+
+    def signature(method)
+      block = method.streams ? ["&"] : []
+      return block.empty? ? "" : "(&)" if method.params.empty?
+
+      # the required keywords first (Ruby's order), the rest as the schema has them
+      args = method.params.partition(&:required).flatten.map { "#{param_name(it)}:#{" nil" unless it.required}" }
+      check_unique(method, args.map { it[/\A[a-z0-9_]+/] })
+      "(\n#{[*args, *block].map { "  #{it}" }.join(",\n")}\n)"
+    end
+
+    def check_unique(method, names)
+      dup = names.tally.find { _2 > 1 }
+      raise ArgumentError, "#{method.name}: two params are #{dup.first} in Ruby" if dup
+    end
+
+    def params_hash(method)
+      return "{}" if method.params.empty?
+
+      pairs = method.params.map { "#{it.name.inspect} => #{param_value(it)}" }
+      "{\n#{pairs.map { "  #{it}" }.join(",\n")}\n}"
+    end
+
+    # The JSON Schema of a value as a YARD type
+    def type(schema)
+      return "Object" if schema.nil? || schema.empty?
+
+      list = schema["anyOf"] ? schema["anyOf"].map { type(it) } : Array(schema["type"]).map { type_name(it, schema) }
+      list = list.flat_map { it.split(", ") }.uniq
+      list.empty? ? "Object" : list.join(", ")
+    end
+
+    def type_name(name, schema)
+      name == "array" ? "Array<#{type(schema["items"])}>" : TYPES.fetch(name, "Object")
+    end
+
+    # The comment above a method: summary, description, the command and grant, params, result
+    def docs(method)
+      lines = AnfsSdkGenerator.wrap(method.summary, WIDTH)
+      unless method.description.strip.empty? || method.description.strip == method.summary.strip
+        lines += ["", *AnfsSdkGenerator.wrap(method.description, WIDTH)]
+      end
+      lines += ["", *AnfsSdkGenerator.wrap(provenance(method), WIDTH), ""]
+      method.params.each { lines += param_doc(it) }
+      lines += AnfsSdkGenerator.wrap("@return [#{type(method.result)}] #{result_doc(method.result)}".rstrip, WIDTH)
+      if method.streams
+        lines += ["@yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result",
+                  "  is then {\"exit\" => 0}"]
+      end
+      lines.map { it.empty? ? "#" : "# #{it}" }.join("\n")
+    end
+
+    def provenance(method)
+      text = "Method #{method.name}"
+      text += " (#{method.words.first} #{method.command}" if method.command
+      text += "; aliases: #{method.aliases.join(", ")}" if method.command && method.aliases.any?
+      text += ")" if method.command
+      grant = method.write_if ? "read, write with #{method.write_if}" : method.grant
+      "#{text}. Grant: #{grant}."
+    end
+
+    def param_doc(param)
+      notes = []
+      notes << "required" if param.required
+      notes << "the argument #{param.arg}" if param.arg
+      notes << param.kind if param.kind
+      notes << "on the wire: #{param.name}" if param.name != param_name(param)
+      text = [param.description.strip, notes.empty? ? nil : "(#{notes.join("; ")})"].compact.reject(&:empty?).join(" ")
+      first, *rest = AnfsSdkGenerator.wrap("@param #{param_name(param)} [#{type(param.schema)}] #{text}".rstrip, WIDTH)
+      [first, *rest.map { "  #{it}" }]
+    end
+
+    def result_doc(schema)
+      keys = schema["properties"]&.keys || schema.dig("items", "properties")&.keys
+      return "" unless keys&.any?
+
+      schema["type"] == "array" ? "rows (or objects) with #{keys.join(", ")}" : "with #{keys.join(", ")}"
+    end
+  end
+end

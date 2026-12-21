@@ -1,0 +1,58 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+
+# The generated stubs (generated/, from the schema) send their method and params by name
+class ToolsTest < Minitest::Test
+  include SDKTest
+
+  def setup
+    @client = fake_client
+  end
+
+  def test_a_tools_method_sends_its_name_and_the_params_given
+    sent = @client.dsm.list(state: %w[draft ready], up: true)
+
+    expected = { "method" => "dsm.list", "params" => { "state" => %w[draft ready], "up" => true }, "grant" => "read" }
+
+    assert_equal expected, sent
+  end
+
+  def test_a_group_is_an_object_and_its_commands_its_methods
+    assert_equal "pmm.image.list", @client.pmm.image.list["method"]
+    assert_same @client.pmm.image, @client.pmm.image
+  end
+
+  def test_a_required_param_is_a_required_keyword
+    assert_raises(ArgumentError) { @client.ppm.install }
+    assert_equal({ "package_spec" => "stack/ruby", "yes" => true },
+                 @client.ppm.install(package_spec: "stack/ruby", yes: true)["params"])
+  end
+
+  def test_an_unknown_param_is_refused_before_anything_is_sent
+    assert_raises(ArgumentError) { @client.dsm.list(no_such: 1) }
+  end
+
+  def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
+    assert_equal({ "spec|file" => "x.yml" }, @client.anfs.events.validate(spec_or_file: "x.yml")["params"])
+    assert_equal({ "url" => "u", "alias" => "a" }, @client.anfs.src.add(url: "u", alias: "a")["params"])
+  end
+
+  def test_a_tools_method_streams_with_a_block
+    sent = @client.ppm.install(package_spec: "x") { nil }
+
+    assert_equal({ "package_spec" => "x", "stream" => true }, sent["params"])
+  end
+
+  def test_the_apis_own_methods
+    assert_equal "anfs.version", @client.anfs.version["method"]
+    assert_equal "rpc.discover", @client.rpc.discover["method"]
+    assert_equal({ "argv" => %w[ppm list] }, @client.anfs.run(argv: %w[ppm list])["params"])
+  end
+
+  def test_grants_and_the_schema_version
+    assert_equal "read", Anfs::SDK::GRANTS.fetch("dsm.list")
+    assert_equal "write", Anfs::SDK::GRANTS.fetch("ppm.install")
+    assert_equal Anfs::SDK::VERSION, Anfs::SDK::SCHEMA_VERSION, "the SDK is released in lockstep with the schema's anfs"
+  end
+end

@@ -1,0 +1,53 @@
+# anfs SDKs: how this repo works
+
+The SDKs of anfs's toolkit API (anfs-io/docs item anfs-73dj6). The API is core's (core
+AGENTS.md "The toolkit API (anfs rpc)"): this repo follows it, never the reverse. Nothing here
+names a stack tool.
+
+## The pieces
+
+- `schema/anfs.openrpc.json`: `bin/export-schema` asks the installed `anfs rpc --grant read` for
+  `rpc.discover` and keeps the methods of core's tools (a tool's source is where its executable
+  in `~/.local/bin` links into; `--source` or `ANFS_SDK_SOURCES` names others), keys sorted.
+  Never edit it by hand.
+- `generator/`: `lib/anfs_sdk_generator.rb` reads the schema into tools, groups and methods
+  (no language in it); `lib/anfs_sdk_generator/<language>.rb` names things and renders
+  `templates/<language>/*.erb`. `bin/generate [language] [--out DIR]`.
+- `ruby/`: the gem `anfs-sdk`. `lib/anfs/sdk/` is the runtime, written by hand (client,
+  transports, errors, output, tool); `lib/anfs/sdk/generated/` is generated and checked in:
+  never edit it, change a template or the schema and run `bin/generate`.
+
+## When core's API changes
+
+```sh
+bin/export-schema && bin/generate        # then review the diff of schema/ and generated/
+cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and generator/ too)
+```
+
+## Tests (Minitest)
+
+`cd ruby && bundle exec rake test`. Ruby from mise (`mise.toml`), gems in `ruby/vendor/bundle`
+(`ruby/.bundle/config`): `bundle install` there, nothing installed by hand.
+
+- `client_test.rb`, `tools_test.rb`: against `test/support/fake-anfs-rpc`, a fake `anfs rpc`
+  speaking the protocol, over a pipe and over a listener as core's (a connection per process).
+- `drift_test.rb`: the stubs are what the schema generates (always), and the schema is the
+  installed anfs's discover output (only with an anfs installed).
+- `live_test.rb`: the installed `anfs rpc` under the read grant, read-only methods only (and a
+  write that must be refused, as a dry run).
+
+`ANFS_SDK_LIVE=0` skips the tests that need an installed anfs (CI has none); they skip
+themselves when there is none.
+
+## Releases
+
+In lockstep with anfs: `ruby/lib/anfs/sdk/version.rb`'s `VERSION` is core's
+`releases/anfs/release.yml` version (the gem's is the same with `.` for `-`), and the schema's
+`info.version` must equal it (`tools_test.rb`). The SDK is to become a part of anfs's release
+(after runtime, before core; core pinning it for its ui); publishing (trusted publishing to
+rubygems.org) is a vrm plugin's, not this repo's. Until then: no tags, no pushes by agents.
+
+## Commits
+
+Trailers: `Dsm-Item: anfs-73dj6` (or the item the change is for), and the session's
+`Co-Authored-By:`.

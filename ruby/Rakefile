@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+require "minitest/test_task"
+require "rubocop/rake_task"
+
+# rake test: the fake API's tests and the drift tests; ANFS_SDK_LIVE=0 skips those against the
+# installed anfs (they skip themselves when there is none)
+Minitest::TestTask.create(:test) do |t|
+  t.test_globs = ["test/**/*_test.rb"]
+end
+
+RuboCop::RakeTask.new(:rubocop) do |t|
+  t.patterns = [".", "../bin", "../generator"]
+end
+
+task default: %i[test rubocop]

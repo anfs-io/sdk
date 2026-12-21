@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The SDKs' generated stubs from schema/anfs.openrpc.json (generator/).
+#
+#   bin/generate                      every language into its tree (ruby/lib/anfs/sdk/generated)
+#   bin/generate ruby --out DIR       one language, into DIR (the drift test's temp dir)
+
+require "optparse"
+require_relative "../generator/lib/anfs_sdk_generator"
+
+ROOT = File.expand_path("..", __dir__)
+TARGETS = { "ruby" => "ruby/lib/anfs/sdk/generated" }.freeze
+
+out = nil
+schema = File.join(ROOT, "schema", "anfs.openrpc.json")
+OptionParser.new do |o|
+  o.banner = "Usage: bin/generate [#{TARGETS.keys.join("|")}] [--out DIR] [--schema FILE]"
+  o.on("--out DIR", "Write there instead of the language's tree") { out = it }
+  o.on("--schema FILE", "Another schema than schema/anfs.openrpc.json") { schema = it }
+end.parse!
+
+languages = ARGV.empty? ? TARGETS.keys : ARGV
+abort "generate: --out takes one language" if out && languages.size > 1
+languages.each do |language|
+  abort "generate: no language #{language} (#{TARGETS.keys.join(", ")})" unless TARGETS.key?(language)
+  files = AnfsSdkGenerator.generate(schema, language, out || File.join(ROOT, TARGETS.fetch(language)))
+  warn "generate: #{language}, #{files.size} files" unless out
+end

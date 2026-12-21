@@ -1,0 +1,4 @@
+/ruby/vendor/
+/ruby/pkg/
+*.gem
+.DS_Store

@@ -1,0 +1,85 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The SDK's schema, from the installed anfs: `anfs rpc --grant read`'s rpc.discover (an OpenRPC
+# document of every reachable method, each with its grant), kept to the methods of the sources
+# named (core's, by default), pretty-printed with sorted keys so a change reads as a diff.
+#
+#   bin/export-schema                 writes schema/anfs.openrpc.json
+#   bin/export-schema --stdout        prints it instead (the drift spec compares the two)
+#   bin/export-schema --source core --source mine
+#                                     the sources whose tools the SDK covers (repeatable;
+#                                     ANFS_SDK_SOURCES="core mine" too)
+#
+# A method's source is the source its tool's executable links into ($ANFS_BIN_DIR/<tool>, or
+# anfs-<word> for anfs.<word>.*, under $ANFS_SOURCES_HOME/<source>/); the API's own methods
+# (rpc.*, anfs.version, anfs.run, anfs.detach, anfs.detached) are core's. Methods of other
+# sources stay reachable through Client#call.
+
+require "json"
+require "open3"
+require "optparse"
+
+ROOT = File.expand_path("..", __dir__)
+TARGET = File.join(ROOT, "schema", "anfs.openrpc.json")
+BUILTINS = %w[rpc.discover anfs.version anfs.run anfs.detach anfs.detached].freeze
+
+options = { stdout: false, sources: [] }
+OptionParser.new do |o|
+  o.banner = "Usage: bin/export-schema [--stdout] [--source NAME]..."
+  o.on("--stdout", "Print the schema instead of writing #{TARGET.delete_prefix("#{ROOT}/")}") do
+    options[:stdout] = true
+  end
+  o.on("--source NAME", "A source whose tools the SDK covers (default: core)") { options[:sources] << it }
+end.parse!
+options[:sources] = ENV.fetch("ANFS_SDK_SOURCES", "core").split if options[:sources].empty?
+
+home = Dir.home
+bin_dir = ENV.fetch("ANFS_BIN_DIR", File.join(home, ".local", "bin"))
+data_home = ENV.fetch("ANFS_DATA_HOME",
+                      File.join(ENV.fetch("XDG_DATA_HOME", File.join(home, ".local", "share")), "anfs"))
+sources_home = ENV.fetch("ANFS_SOURCES_HOME", File.join(data_home, "sources"))
+anfs = File.join(bin_dir, "anfs")
+abort "export-schema: no anfs at #{anfs} (install core/anfs)" unless File.executable?(anfs)
+
+request = JSON.generate(jsonrpc: "2.0", id: 1, method: "rpc.discover")
+out, err, status = Open3.capture3(anfs, "rpc", "--grant", "read", stdin_data: "#{request}\n")
+abort "export-schema: anfs rpc failed (#{status.exitstatus}): #{err.strip}" unless status.success?
+answer = out.lines.map { JSON.parse(it) }.find { it["id"] == 1 }
+abort "export-schema: rpc.discover answered #{answer&.fetch("error", nil).inspect}" unless answer&.key?("result")
+
+# The source an executable links into, or nil
+source_of = Hash.new do |cache, tool|
+  path = File.join(bin_dir, tool)
+  real = File.exist?(path) ? File.realpath(path) : nil
+  rel = real&.delete_prefix("#{File.realpath(sources_home)}/")
+  cache[tool] = rel && rel != real ? rel.split("/").first : nil
+end
+
+method_source = lambda do |name|
+  return "core" if BUILTINS.include?(name)
+
+  tool, word = name.split(".")
+  tool == "anfs" && File.exist?(File.join(bin_dir, "anfs-#{word}")) ? source_of["anfs-#{word}"] : source_of[tool]
+end
+
+deep_sort = lambda do |value|
+  case value
+  when Hash then value.keys.sort.to_h { [it, deep_sort.call(value[it])] }
+  when Array then value.map { deep_sort.call(it) }
+  else value
+  end
+end
+
+doc = answer["result"]
+doc["methods"] = doc["methods"].select { options[:sources].include?(method_source.call(it["name"])) }
+doc["x-anfs-sources"] = options[:sources]
+json = "#{JSON.pretty_generate(deep_sort.call(doc))}\n"
+
+if options[:stdout]
+  $stdout.write(json)
+else
+  File.write(TARGET, json)
+  rel = TARGET.delete_prefix("#{ROOT}/")
+  warn "export-schema: #{doc["methods"].size} methods (#{options[:sources].join(", ")}) to #{rel}"
+end

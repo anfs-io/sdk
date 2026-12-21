@@ -1,0 +1,47 @@
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "ruby/vendor/**/*"
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 120
+
+# The generated tools (generator/, from the schema): a method per command, its params as
+# keywords, as many as the command has; its docs as long as the schema's
+Metrics:
+  Exclude:
+    - "ruby/lib/anfs/sdk/generated/**/*"
+    - "ruby/test/**/*"
+
+# A command's params are the schema's names (-n, -f): the generated keywords keep them
+Naming/MethodParameterName:
+  Exclude:
+    - "ruby/lib/anfs/sdk/generated/**/*"
+
+# The gem's name (anfs-sdk), so Bundler's require finds it
+Naming/FileName:
+  Exclude:
+    - "ruby/lib/anfs-sdk.rb"
+
+# A transport's read loop and a generator's docs read better whole than split to the defaults
+Metrics/AbcSize:
+  Max: 30
+Metrics/MethodLength:
+  Max: 15
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/PerceivedComplexity:
+  Max: 10
+Metrics/ModuleLength:
+  Max: 150

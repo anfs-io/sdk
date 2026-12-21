@@ -1,0 +1,4 @@
+# <%= node.words.join(" ") %>: <%= node.methods.size %> method<%= "s" unless node.methods.size == 1 %><%= node.groups.empty? ? "" : ", the groups #{node.groups.keys.join(", ")}" %>
+class <%= class_name(node.word) %> < ::Anfs::SDK::Tool
+<%= members(node) -%>
+end

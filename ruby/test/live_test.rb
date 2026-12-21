@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+
+# Against the installed anfs, under the read grant only, read-only methods; skipped when there is
+# no anfs (CI) or ANFS_SDK_LIVE=0
+class LiveTest < Minitest::Test
+  include SDKTest
+
+  def setup
+    skip_unless_live
+    @client = Anfs.client(exec: true, grant: "read")
+  end
+
+  def test_anfs_version
+    versions = @client.anfs.version
+
+    assert_equal Anfs::SDK::SCHEMA_VERSION, versions["release"]
+    assert_kind_of Hash, versions["tools"]
+  end
+
+  def test_a_list_as_rows
+    rows = @client.ppm.list(package: "core/anfs")
+
+    assert_equal(["core/anfs"], rows.map { it["package"] })
+  end
+
+  def test_a_docs_stores_items
+    skip "no docs store at #{docs}" unless File.directory?(docs)
+
+    rows = @client.dsm.list(dir: docs, columns: %w[id state])
+
+    assert(rows.all? { it.key?("id") })
+  end
+
+  def test_a_write_is_refused_under_the_read_grant
+    # a dry run, so nothing would change even if the grant were wrong
+    error = assert_raises(Anfs::SDK::Refused) { @client.ppm.install(package_spec: "core/anfs", dry_run: true) }
+
+    assert_match(/under --grant read/, error.message)
+  end
+
+  def test_a_read_streams
+    lines = []
+
+    assert_equal({ "exit" => 0 }, @client.ppm.list { lines << it.line })
+    refute_empty lines
+  end
+
+  def test_the_listener_when_there_is_one
+    client = Anfs.client(listener: true, grant: "read")
+    begin
+      versions = client.anfs.version
+    rescue Anfs::SDK::ConnectionError => e
+      skip "no listener: #{e.message}"
+    end
+
+    assert_equal Anfs::SDK::SCHEMA_VERSION, versions["release"]
+  end
+
+  def teardown
+    @client&.close
+    super
+  end
+
+  private
+
+  def docs = File.join(Dir.home, "spaces", "anfs-dev", "docs")
+end

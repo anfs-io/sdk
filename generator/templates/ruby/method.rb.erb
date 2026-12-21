@@ -1,0 +1,9 @@
+<%= docs(method) %>
+def <%= method_name(method) %><%= signature(method) %>
+<% if method.params.empty? -%>
+  call(<%= method.name.inspect %>, {}<%= ", &" if method.streams %>)
+<% else -%>
+<%= indent("params = #{params_hash(method)}", 1) %>
+  call(<%= method.name.inspect %>, params<%= ", &" if method.streams %>)
+<% end -%>
+end
