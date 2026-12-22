@@ -198,7 +198,8 @@ module Anfs
         # @param skip_deps [Boolean] Skip dependencies
         # @param by [String, Numeric] Who asks, a label recorded in by: (default manual) (CLAIM)
         # @param if_missing [Boolean] Leave what is installed as it is, and claim it
-        # @param yes [Boolean] Do not ask before installing a whole <org>/ or @category
+        # @param yes [Boolean] Do not ask before installing a whole <org>/ or @category, or upgrading anfs for
+        #   a package that needs a newer one
         # @param package_spec [String, Numeric, Array<String, Numeric>] A package (pcm: every organisation's,
         #   as layers), one organisation's (anfs/pcm: whichever of its sources has it), all of an organisation's
         #   (anfs/), or a category (@ai) (required; the argument package-spec...)

@@ -11652,7 +11652,7 @@
           }
         },
         {
-          "description": "Do not ask before installing a whole <org>/ or @category",
+          "description": "Do not ask before installing a whole <org>/ or @category, or upgrading anfs for a package that needs a newer one",
           "name": "yes",
           "required": false,
           "schema": {
