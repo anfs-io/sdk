@@ -3956,12 +3956,12 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Build the report (title, expected, actual, steps, and the diagnostics),\nfile it, and print its id. No sub-command: these options go here",
+      "description": "Build the report (title, expected, actual, steps, and the diagnostics),\ncreate it, and print its id. No sub-command: these options go here",
       "name": "anfs.report.new",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The package it is about (<org>/<name>, or an installed name); the source holding it owns it (default anfs/kernel). report.filed's data has package and source (anfs/kernel)",
+          "description": "The package it is about (<org>/<name>, or an installed name); the source holding it owns it (default anfs/kernel). report.created's data has package and source (anfs/kernel)",
           "name": "package",
           "required": false,
           "schema": {
@@ -4047,7 +4047,7 @@
           }
         },
         {
-          "description": "Do not ask before filing on GitHub",
+          "description": "Do not ask before creating it on GitHub",
           "name": "yes",
           "required": false,
           "schema": {
@@ -4069,7 +4069,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "File a report and print its id",
+      "summary": "Create a report and print its id",
       "x-anfs-aliases": [],
       "x-anfs-command": "report new",
       "x-anfs-grant": "write",
@@ -4116,7 +4116,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Can this machine file a report: one ok or fail row per item; exit 1\nwhen one fails",
+      "description": "Can this machine create a report: one ok or fail row per item; exit 1\nwhen one fails",
       "name": "anfs.report.check",
       "paramStructure": "by-name",
       "params": [
@@ -4282,7 +4282,7 @@
           "type": "array"
         }
       },
-      "summary": "Can this machine file a report",
+      "summary": "Can this machine create a report",
       "x-anfs-aliases": [],
       "x-anfs-command": "report check",
       "x-anfs-grant": "write",
@@ -4349,7 +4349,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The reports where ANFS_REPORT_TO files them: BUG STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG (<org>/<name>, or a name): on the\nrepo of the source holding it (default anfs/kernel's); --status=open: only the open ones",
+      "description": "The reports where ANFS_REPORT_TO keeps them: BUG STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG (<org>/<name>, or a name): on the\nrepo of the source holding it (default anfs/kernel's); --status=open: only the open ones",
       "name": "anfs.report.list",
       "paramStructure": "by-name",
       "params": [
@@ -4575,12 +4575,12 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Print a report: its record (a file's), or the GitHub issue. A report filed on\nanother host (a bus joining hosts): from its report.filed event in this host's\nlog (the title, package and summary; the diagnostics stay on that host)",
+      "description": "Print a report: its record (a file's), or the GitHub issue. A report created on\nanother host (a bus joining hosts): from its report.created event in this host's\nlog (the title, package and summary; the diagnostics stay on that host)",
       "name": "anfs.report.show",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The host it was filed on (default: this one, else the one whose event names it)",
+          "description": "The host it was created on (default: this one, else the one whose event names it)",
           "name": "host",
           "required": false,
           "schema": {
@@ -7165,7 +7165,7 @@
       "x-anfs-tool": "anfs agent"
     },
     {
-      "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON AS HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this host lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or its role's tools:, or the read-only default",
+      "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON AS HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this machine lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or its role's tools:, or the read-only default",
       "name": "anfs.agent.rules",
       "paramStructure": "by-name",
       "params": [
@@ -10223,7 +10223,7 @@
       "x-anfs-tool": "anfs work"
     },
     {
-      "description": "After unset ANFS_WORK ANFS_WORK_SAID ANFS_EVENTS_SPOOL:\neval \"$(anfs work env <job>)\"",
+      "description": "After unset ANFS_WORK ANFS_WORK_SAID ANFS_EVENT_SPOOL:\neval \"$(anfs work env <job>)\"",
       "name": "anfs.work.env",
       "paramStructure": "by-name",
       "params": [
@@ -26742,7 +26742,7 @@
           }
         },
         {
-          "description": "Wake on these types (repeatable; default: the space.yml's coordinator: wake for the coordinator role, else report.filed, the ending run.* states, run.auth-required, run.rejected, run.resolved, approval.requested, approval.done|failed|expired|refused)",
+          "description": "Wake on these types (repeatable; default: the space.yml's coordinator: wake for the coordinator role, else report.created, the ending run.* states, run.auth-required, run.rejected, run.resolved, approval.requested, approval.done|failed|expired|refused)",
           "name": "type",
           "required": false,
           "schema": {

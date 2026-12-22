@@ -44,7 +44,7 @@ class LiveTest < Minitest::Test
     # a dry run, so nothing would change even if the grant were wrong
     error = assert_raises(Anfs::SDK::Refused) { @client.ppm.install(package_spec: "anfs/anfs", dry_run: true) }
 
-    assert_match(/under --grant read/, error.message)
+    assert_match(/under the read grant/, error.message)
   end
 
   def test_a_read_is_a_streaming_call
