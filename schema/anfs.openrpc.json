@@ -27923,7 +27923,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "What is declared against what each harness has: HARNESS PART SCOPE STATUS\nDETAIL, a row per harness and part (instructions, skills, mcp, hooks) and\nscope (user, or a space). STATUS is ok, missing (agm sync puts it there),\npartial, replaced (something else is there: yours, left as it is) or skipped\n(the harness cannot say). Exit 1 when anything is not ok",
+      "description": "What is declared against what each harness has: HARNESS PART SCOPE STATUS\nDETAIL, a row per harness and part (instructions, skills, mcp, hooks) and\nscope (user, or a space). STATUS is ok, missing (agm sync puts it there),\npartial, replaced (something else is there: yours, left as it is) or skipped\n(the harness cannot say). Exit 1 when anything is not ok (through the\ntoolkit API 0: the rows say it)",
       "name": "agm.check",
       "paramStructure": "by-name",
       "params": [
