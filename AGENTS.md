@@ -7,7 +7,7 @@ names a stack tool.
 ## The pieces
 
 - `schema/anfs.openrpc.json`: `bin/export-schema` asks the installed `anfs rpc --grant read` for
-  `rpc.discover` and keeps the methods of core's tools (each method's `x-anfs-source`, as core
+  `rpc.discover` and keeps the methods of core's tools (`x-anfs-source` `anfs/kernel`, as core
   names it with its `x-anfs-tool` and `x-anfs-package`; `--source` or `ANFS_SDK_SOURCES` names
   others; a tool no package installed, the distro's anfs and ppm, has no source and counts as the
   first one's) and their tools' `x-anfs-tools` entries (summaries: the classes' docs), keys sorted.

@@ -21,8 +21,9 @@ module AnfsSdkGenerator
       next nil not or redo rescue retry return self super then true undef unless until when while yield
     ].freeze
     # A result's field named as one of these overrides it in the Data: Data#members is the one
-    # the schema has (a field is only read by its name, never through members)
-    SHADOWS = %w[members].freeze
+    # the schema has (a field is only read by its name, never through members); clone is anfs
+    # source list's (a result is a frozen value: nothing clones it)
+    SHADOWS = %w[members clone].freeze
     OBJECT_METHODS = (Object.instance_methods | Data.instance_methods).map(&:to_s).freeze
     TYPES = { "string" => "String", "number" => "Numeric", "integer" => "Integer", "boolean" => "Boolean",
               "null" => "nil", "object" => "Hash" }.freeze

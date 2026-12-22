@@ -24,9 +24,9 @@ class LiveTest < Minitest::Test
   end
 
   def test_a_list_as_rows
-    rows = @client.ppm.list(package: "core/anfs")
+    rows = @client.ppm.list(package: "anfs/anfs")
 
-    assert_equal(["core/anfs"], rows.map(&:package))
+    assert_equal(["anfs/anfs"], rows.map(&:package))
   end
 
   def test_a_docs_stores_items
@@ -42,7 +42,7 @@ class LiveTest < Minitest::Test
 
   def test_a_write_is_refused_under_the_read_grant
     # a dry run, so nothing would change even if the grant were wrong
-    error = assert_raises(Anfs::SDK::Refused) { @client.ppm.install(package_spec: "core/anfs", dry_run: true) }
+    error = assert_raises(Anfs::SDK::Refused) { @client.ppm.install(package_spec: "anfs/anfs", dry_run: true) }
 
     assert_match(/under --grant read/, error.message)
   end

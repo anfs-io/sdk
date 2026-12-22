@@ -3,13 +3,13 @@
 
 # The SDK's schema, from the installed anfs: `anfs rpc --grant read`'s rpc.discover (an OpenRPC
 # document of every reachable method, each with its grant), kept to the methods of the sources
-# named (core's, by default), pretty-printed with sorted keys so a change reads as a diff.
+# named (core's, anfs/kernel, by default), pretty-printed with sorted keys so a change reads as a diff.
 #
 #   bin/export-schema                 writes schema/anfs.openrpc.json
 #   bin/export-schema --stdout        prints it instead (the drift spec compares the two)
-#   bin/export-schema --source core --source mine
+#   bin/export-schema --source anfs/kernel --source mine
 #                                     the sources whose tools the SDK covers (repeatable;
-#                                     ANFS_SDK_SOURCES="core mine" too)
+#                                     ANFS_SDK_SOURCES="anfs/kernel mine" too)
 #
 # A method's source is the schema's own: rpc.discover names each method's tool, package and
 # source (x-anfs-tool, x-anfs-package, x-anfs-source; core AGENTS.md, "The toolkit API"), and
@@ -29,13 +29,13 @@ OptionParser.new do |o|
   o.on("--stdout", "Print the schema instead of writing #{TARGET.delete_prefix("#{ROOT}/")}") do
     options[:stdout] = true
   end
-  o.on("--source NAME", "A source whose tools the SDK covers (default: core)") { options[:sources] << it }
+  o.on("--source NAME", "A source whose tools the SDK covers (default: anfs/kernel)") { options[:sources] << it }
 end.parse!
-options[:sources] = ENV.fetch("ANFS_SDK_SOURCES", "core").split if options[:sources].empty?
+options[:sources] = ENV.fetch("ANFS_SDK_SOURCES", "anfs/kernel").split if options[:sources].empty?
 
 bin_dir = ENV.fetch("ANFS_BIN_DIR", File.join(Dir.home, ".local", "bin"))
 anfs = File.join(bin_dir, "anfs")
-abort "export-schema: no anfs at #{anfs} (install core/anfs)" unless File.executable?(anfs)
+abort "export-schema: no anfs at #{anfs} (install anfs/anfs)" unless File.executable?(anfs)
 
 request = JSON.generate(jsonrpc: "2.0", id: 1, method: "rpc.discover")
 out, err, status = Open3.capture3(anfs, "rpc", "--grant", "read", stdin_data: "#{request}\n")

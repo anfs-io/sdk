@@ -53,10 +53,10 @@ class ResultTest < Minitest::Test
   end
 
   def test_a_nested_object_with_declared_fields
-    src = client("anfs.src.show" => { "source" => "core",
-                                      "counts" => { "containers" => 3 } }).anfs.src.show(source: "core")
+    src = client("anfs.source.show" => { "source" => "anfs/kernel",
+                                         "counts" => { "containers" => 3 } }).anfs.source.show(source: "anfs/kernel")
 
-    assert_instance_of Anfs::SDK::Tools::Anfs::Src::ShowResult::Counts, src.counts
+    assert_instance_of Anfs::SDK::Tools::Anfs::Source::ShowResult::Counts, src.counts
     assert_equal 3, src.counts.containers
   end
 
@@ -65,7 +65,7 @@ class ResultTest < Minitest::Test
                   "anfs.report.status" => [{ "a" => 1 }])
 
     assert_equal({ "openrpc" => "1.3.2" }, anfs.rpc.discover)
-    assert_equal "/x", anfs.ppm.path(package: "core/anfs")
+    assert_equal "/x", anfs.ppm.path(package: "anfs/anfs")
     assert_equal [{ "a" => 1 }], anfs.anfs.report.status(id: "x")
   end
 
