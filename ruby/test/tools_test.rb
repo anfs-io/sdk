@@ -34,7 +34,7 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
-    assert_equal({ "spec_or_file" => "x.yml" }, @client.anfs.events.validate(spec_or_file: "x.yml")["params"])
+    assert_equal({ "spec_or_file" => "x.yml" }, @client.anfs.event.validate(spec_or_file: "x.yml")["params"])
     assert_equal({ "source" => "acme/tools", "origin" => "o" },
                  @client.anfs.source.add(source: "acme/tools", origin: "o")["params"])
     assert_equal({ "next" => "1.2" }, @client.pcm.outdated(next: "1.2")["params"])
