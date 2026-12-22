@@ -22165,7 +22165,7 @@
     },
     {
       "description": "",
-      "name": "psm.agents.list",
+      "name": "psm.agent.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -22286,7 +22286,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "agents list",
+      "x-anfs-command": "agent list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/psm",
       "x-anfs-source": "anfs/kernel",
@@ -22295,7 +22295,7 @@
     },
     {
       "description": "Unlink every installed skill from these agents,\nleaving it in place for the others",
-      "name": "psm.agents.remove",
+      "name": "psm.agent.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -22351,7 +22351,7 @@
       "x-anfs-aliases": [
         "rm"
       ],
-      "x-anfs-command": "agents remove",
+      "x-anfs-command": "agent remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/psm",
       "x-anfs-source": "anfs/kernel",
@@ -26724,8 +26724,8 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Wait for the events that wake ROLE's holder in the space at ., then print\nthem and exit 0. Resumes after the last event the role's holder was given (the\nlease's cursor: byte positions in the log, not event ids; from now at the very\nfirst claim), so nothing that happened between two holders is missed. Renews\nthe lease every third of its TTL (30s) while it waits; a failed renewal is\nretried after 30s, 60s, 120s, then every 5m. After the first event it waits\nWINDOW for more and prints them together (at most 50 lines, then a count and\nthe command that lists the rest). Events by the holder itself never wake it.\nExit: 0 events printed; 1 the claim is no longer the holder's, another\nlistener took over, or the holder process ended (nothing printed); 2 the\n--hook form's events; 3 --max passed",
-      "name": "wsm.listen",
+      "description": "Wait for the events that wake ROLE's holder in the space at ., then print\nthem and exit 0. Resumes after the last event the role's holder was given (the\nlease's cursor: byte positions in the log, not event ids; from now at the very\nfirst claim), so nothing that happened between two holders is missed. Renews\nthe lease every third of its TTL (30s) while it waits; a failed renewal is\nretried after 30s, 60s, 120s, then every 5m. After the first event it waits\nWINDOW for more and prints them together (at most 50 lines, then a count and\nthe command that lists the rest). Events by the holder itself never wake it.\nExit: 0 events printed; 1 the claim is no longer the holder's, another\nholder took over, or the holder process ended (nothing printed); 2 the\n--hook form's events; 3 --max passed",
+      "name": "wsm.wait",
       "paramStructure": "by-name",
       "params": [
         {
@@ -26838,7 +26838,7 @@
       },
       "summary": "Wait for the events that wake ROLE's holder",
       "x-anfs-aliases": [],
-      "x-anfs-command": "listen",
+      "x-anfs-command": "wait",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -28186,7 +28186,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "REF is an id (anfs-7k3q), an old name (machines/09), a path, a unit, a row of\na unit's feature catalog (crm#deal-outcome: its item, else the row), or a\ndocument's path (notes/x.md, an item's .research.md: FORMAT.md 2.9).\n--json: list's keys, then commit_log (each commit: sha, repo, subject,\nmerged), files, documents (its typed attachments and the documents naming\nit: path, type, date, status, title, description, relation), body and\nsections (the body's ## sections as text, by heading: spec, plan, tasks,\nlog, ...), fields (the front matter); a unit's catalog, features (its rows:\ndsm features has every column), documents and body. A document: type,\ntitle, description, date, updated, status, frozen, unit, attached_to, and\nboth directions of every relation: items, decisions and justifies,\nsupersedes and superseded_by, links_to and linked_from. url: its page in\nthe anfs ui (DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of any store on the machine is read from it (by its prefix:\nthe stores above first), <store id>:<id> from that store; --up looks for any\nREF up the tree. refs: what it names (its refs: front matter, the ids in its\ntext, its links to items), backlinks: what names it, from every store's index\n(FORMAT.md 2.11).",
+      "description": "REF is an id (anfs-7k3q), an old name (machines/09), a path, a unit, a row of\na unit's feature catalog (crm#deal-outcome: its item, else the row), or a\ndocument's path (notes/x.md, an item's .research.md: FORMAT.md 2.9).\n--json: list's keys, then commit_log (each commit: sha, repo, subject,\nmerged), files, documents (its typed attachments and the documents naming\nit: path, type, date, status, title, description, relation), body and\nsections (the body's ## sections as text, by heading: spec, plan, tasks,\nlog, ...), fields (the front matter); a unit's catalog, features (its rows:\ndsm feature has every column), documents and body. A document: type,\ntitle, description, date, updated, status, frozen, unit, attached_to, and\nboth directions of every relation: items, decisions and justifies,\nsupersedes and superseded_by, links_to and linked_from. url: its page in\nthe anfs ui (DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of any store on the machine is read from it (by its prefix:\nthe stores above first), <store id>:<id> from that store; --up looks for any\nREF up the tree. refs: what it names (its refs: front matter, the ids in its\ntext, its links to items), backlinks: what names it, from every store's index\n(FORMAT.md 2.11).",
       "name": "dsm.show",
       "paramStructure": "by-name",
       "params": [
@@ -28875,7 +28875,7 @@
     },
     {
       "description": "ITEM UNIT RANK PRIORITY STATE PROGRESS FEATURE AREA: the rows of the\n## Features section of units/<unit>.md (or of units/<unit>.features.md),\nevery unit's without UNIT (FORMAT.md 2.7). ITEM is the item that builds it\n(-: none yet); RANK the row's place in its unit's order (the build order);\nPRIORITY its priority (0-4: P1 is 1); STATE its item's state, else done (✓\nin its P cell), deferred, or nothing (not scheduled); PROGRESS what git says\nof its item, else of commits whose Dsm-Item: is its slug (<unit>#<slug>).\n--json adds slug, what, ref, done, deferred, p (the P cell as written), file\nand line.",
-      "name": "dsm.features",
+      "name": "dsm.feature",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29379,7 +29379,7 @@
       },
       "summary": "A unit's feature catalog, one row per feature in build order",
       "x-anfs-aliases": [],
-      "x-anfs-command": "features",
+      "x-anfs-command": "feature",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -29388,7 +29388,7 @@
     },
     {
       "description": "Every document of the source (FORMAT.md 2.9): a .md file with a type, in its\nfront matter or by its place (an item's .research.md, adr/, standards/,\nnotes/, reports/). Logs and transcripts only when --type names them, or with\n--all. Filter by any key, a comma list each: --type review --unit records\n--status accepted --tags proposal; --sort=-date. --json adds description,\nitems, attached_to and attached_kind (the item or unit it is an attachment\nof), decisions, supersedes, superseded_by, justifies, linked_from, updated\n(its last commit), generated, verified, tags, typed (false: by its place\nonly), frozen (an accepted ADR), file and url (its page in the anfs ui).",
-      "name": "dsm.docs",
+      "name": "dsm.doc",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30055,7 +30055,7 @@
       },
       "summary": "The source's documents: DOCUMENT TYPE DATE STATUS UNIT TITLE",
       "x-anfs-aliases": [],
-      "x-anfs-command": "docs",
+      "x-anfs-command": "doc",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -30064,7 +30064,7 @@
     },
     {
       "description": "The source's ADRs (adr/, or .anfs/store.yml's docs.adr) and every unit's\ndecisions (### D<n>. under ## Decisions), one log (FORMAT.md 3). A unit's\ndecision is accepted, or superseded when a later one supersedes it. --json\nadds ref (an ADR's path; units/<unit>.md#d<n>), kind (adr, unit), path, line,\nby, supersedes, superseded_by and justifies (the standards it justifies).",
-      "name": "dsm.decisions",
+      "name": "dsm.decision",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30483,7 +30483,7 @@
       },
       "summary": "Every decision, newest first: DECISION DATE STATUS UNIT TITLE",
       "x-anfs-aliases": [],
-      "x-anfs-command": "decisions",
+      "x-anfs-command": "decision",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -32053,7 +32053,7 @@
     },
     {
       "description": "OPEN counts the items draft or ready; DONE those done or dropped.",
-      "name": "dsm.units.list",
+      "name": "dsm.unit.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -32354,7 +32354,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "units list",
+      "x-anfs-command": "unit list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -32363,7 +32363,7 @@
     },
     {
       "description": "",
-      "name": "dsm.units.sync",
+      "name": "dsm.unit.sync",
       "paramStructure": "by-name",
       "params": [
         {
@@ -32437,7 +32437,7 @@
       },
       "summary": "Rewrite each unit's generated list of its items (## Items)",
       "x-anfs-aliases": [],
-      "x-anfs-command": "units sync",
+      "x-anfs-command": "unit sync",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -33717,7 +33717,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nitem (the source's space), any source.updated, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm questions' rows).",
+      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nitem (the source's space), any source.updated, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm question's rows).",
       "name": "dsm.wait",
       "paramStructure": "by-name",
       "params": [
@@ -33819,7 +33819,7 @@
     },
     {
       "description": "Every items/<id>.qa.yml's questions, the oldest asked first. --state\nopen,discuss filters. --json: a row per question: item, title, item_state,\nunit, url (the item's page), file, round, id, prompt, type, options, state,\nvalue (true/false, a string, a list), note, asked_by, session, asked_at,\nanswered_by, answered_at.",
-      "name": "dsm.questions",
+      "name": "dsm.question",
       "paramStructure": "by-name",
       "params": [
         {
@@ -33911,7 +33911,7 @@
       "x-anfs-aliases": [
         "qa"
       ],
-      "x-anfs-command": "questions",
+      "x-anfs-command": "question",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
