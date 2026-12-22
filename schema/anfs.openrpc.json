@@ -103,7 +103,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.51.0-dev.6"
+    "version": "0.51.0-dev.7"
   },
   "methods": [
     {
@@ -277,7 +277,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The organisations in priority order, the layers merged (the tool's own\nlist, this machine's organizations.yml): each by its name, the\nnamespace of an address (anfs/pcm), with its origin (its GitHub owner),\nhow a bare name reaches it (RESOLVE: auto, or explicit, the default),\nits priority (lower wins; none: after every numbered one, the tool's\nown last), its layer, whether the ui shows it, and its sources",
+      "description": "The organisations in priority order, the layers merged (the tool's own\nlist, this machine's machine.yml): each by its name, the\nnamespace of an address (anfs/pcm), with its origin (its GitHub owner),\nhow a bare name reaches it (RESOLVE: auto, or explicit, the default),\nits priority (lower wins; none: after every numbered one, the tool's\nown last), its layer, whether the ui shows it, and its sources",
       "name": "anfs.organization.list",
       "paramStructure": "by-name",
       "params": [
@@ -551,7 +551,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The organisations as one organizations.yml would hold them, the layers\nmerged: each value with a comment naming the layer it comes from\n(default: the tool's own list; org: the organisation's organization.yml;\nmachine: this machine's list; implied: none states it). An organisation\nwhose label is not the name it declares for itself is marked refused.\n--json has the same values and no comments",
+      "description": "The organisations as one machine.yml would hold them, the layers\nmerged: each value with a comment naming the layer it comes from\n(default: the tool's own list; org: the organisation's organization.yml;\nmachine: this machine's list; implied: none states it). An organisation\nwhose label is not the name it declares for itself is marked refused.\n--json has the same values and no comments",
       "name": "anfs.organization.show",
       "paramStructure": "by-name",
       "params": [
@@ -822,7 +822,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "On a machine set up before the organisations: user.yml's entries become\n~/.config/anfs/organizations.yml's organisations, in their order as\npriorities 1..n, resolve: auto for each that was active; an entry for\nanfs-io's .anfs, system or stack (or the names core and stack) is a\nsource of the tool's own organisation anfs (kernel, extensions), its\nref kept. user.yml and system.yml go (a link is taken away, a plain\nfile kept under ~/.local/state/anfs/migrated/). Then each checkout at\nsources/<label> moves to its organisation's place (sources/<org>/anfs,\nsources/anfs/kernel, sources/anfs/extensions), and the links and\nrecords that name the old place or label follow it. Safe to run again:\na second run moves what is left.",
+      "description": "On a machine set up before the organisations: user.yml's entries become\n~/.config/anfs/machine.yml's organisations, in their order as\npriorities 1..n, resolve: auto for each that was active; an entry for\nanfs-io's .anfs, system or stack (or the names core and stack) is a\nsource of the tool's own organisation anfs (kernel, extensions), its\nref kept. user.yml and system.yml go (a link is taken away, a plain\nfile kept under ~/.local/state/anfs/migrated/). Then each checkout at\nsources/<label> moves to its organisation's place (sources/<org>/anfs,\nsources/anfs/kernel, sources/anfs/extensions), and the links and\nrecords that name the old place or label follow it. Safe to run again:\na second run moves what is left.",
       "name": "anfs.organization.migrate",
       "paramStructure": "by-name",
       "params": [
@@ -3201,7 +3201,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Who listens to which tool's events (ppm emits\npackage.installed and package.removed, wsm space.installed\nand space.removed): tool, listener, ok or stale, handler,\nthe events it hears (-: every one)",
+      "description": "Who listens to which tool's callbacks (ppm invokes\npackage.installed and package.removed, wsm space.installed\nand space.removed): tool, listener, ok or stale, handler,\nthe events it hears (-: every one)",
       "name": "anfs.callbacks",
       "paramStructure": "by-name",
       "params": [
@@ -3415,7 +3415,7 @@
           "type": "array"
         }
       },
-      "summary": "Who listens to which tool's events",
+      "summary": "Who listens to which tool's callbacks",
       "x-anfs-aliases": [],
       "x-anfs-command": "callbacks",
       "x-anfs-grant": "write",
@@ -3456,7 +3456,7 @@
           }
         },
         {
-          "description": "--repo's organisation label, whatever its sources.yml says",
+          "description": "--repo's organisation name (default: its GitHub owner, or its directory's name); the name its organization.yml declares",
           "name": "as",
           "required": false,
           "schema": {
@@ -3464,7 +3464,7 @@
               "string",
               "number"
             ],
-            "x-anfs-kind": "LABEL",
+            "x-anfs-kind": "NAME",
             "x-anfs-repeat": false
           }
         },
@@ -3961,7 +3961,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The package it is about (<org>/<name>, or an installed name); the source holding it owns it (default core). report.filed's data has package and source (anfs/kernel)",
+          "description": "The package it is about (<org>/<name>, or an installed name); the source holding it owns it (default anfs/kernel). report.filed's data has package and source (anfs/kernel)",
           "name": "package",
           "required": false,
           "schema": {
@@ -4349,7 +4349,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The reports where ANFS_REPORT_TO files them: BUG STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG (<org>/<name>, or a name): on the\nrepo of the source holding it (default core's); --status=open: only the open ones",
+      "description": "The reports where ANFS_REPORT_TO files them: BUG STATUS PACKAGE TITLE AGE,\nSTATUS as report status says. A file: its entries in order (AGE in days, from the\nid). github: the issues of the package's source repo (gh issue list, read-only,\nthe newest 100), oldest first. --package=PKG (<org>/<name>, or a name): on the\nrepo of the source holding it (default anfs/kernel's); --status=open: only the open ones",
       "name": "anfs.report.list",
       "paramStructure": "by-name",
       "params": [
@@ -4919,8 +4919,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Note one candidate: a line appended to\n~/.local/state/anfs/interactions/<YYYY-MM>.jsonl, with the space and role it\nis run from and the session. Changes nothing else and asks nobody. In a\ndispatched run it prints the line instead (a warning, exit 0)",
-      "name": "anfs.interaction.note",
+      "description": "Create one candidate: a line appended to\n~/.local/state/anfs/interactions/<YYYY-MM>.jsonl, with the space and role it\nis run from and the session. Changes nothing else and asks nobody. In a\ndispatched run it prints the line instead (a warning, exit 0)",
+      "name": "anfs.interaction.new",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5050,9 +5050,9 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Note one candidate",
+      "summary": "Create one candidate",
       "x-anfs-aliases": [],
-      "x-anfs-command": "interaction note",
+      "x-anfs-command": "interaction new",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5060,7 +5060,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The candidates noted, newest last: INTERACTION (when it was noted) SPACE\nKIND LAYERS ROT WHAT, then N candidates on a terminal. --json: the records\nas written",
+      "description": "The candidates created, newest last: INTERACTION (when it was created) SPACE\nKIND LAYERS ROT WHAT, then N candidates on a terminal. --json: the records\nas written",
       "name": "anfs.interaction.list",
       "paramStructure": "by-name",
       "params": [
@@ -5311,7 +5311,7 @@
           "type": "array"
         }
       },
-      "summary": "The candidates noted, newest last",
+      "summary": "The candidates created, newest last",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -5418,7 +5418,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The events of every space and the host scope (no SPEC, or --all), or the\nspaces SPEC names (resolved by wsm: an id is that space, x/ the subtree), oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm events ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
+      "description": "The events of every space and the machine scope (no SPEC, or --all), or the\nspaces SPEC names (resolved by wsm: an id is that space, x/ the subtree), oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm events ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
       "name": "anfs.events.list",
       "paramStructure": "by-name",
       "params": [
@@ -5478,7 +5478,7 @@
           }
         },
         {
-          "description": "Every space and the host scope (what no SPEC means)",
+          "description": "Every space and the machine scope (what no SPEC means)",
           "name": "all",
           "required": false,
           "schema": {
@@ -5827,12 +5827,12 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Check the event log of every space and the host scope (no\nargument, or --all), of the spaces SPEC names, against the event spec (anfs-io/events:\nSPEC.md), every month file, the recorder's .bus.jsonl included, or the FILEs\ngiven (- is stdin): FILE:LINE RULE message per problem, then a count. Exit 1\nwhen a line is invalid (noncanonical only flags one). Runs anfsd validate:\nthe validator is anfsd's (anfs/anfsd)",
+      "description": "Check the event log of every space and the machine scope (no\nargument, or --all), of the spaces SPEC names, against the event spec (anfs-io/events:\nSPEC.md), every month file, the recorder's .bus.jsonl included, or the FILEs\ngiven (- is stdin): FILE:LINE RULE message per problem, then a count. Exit 1\nwhen a line is invalid (noncanonical only flags one). Runs anfsd validate:\nthe validator is anfsd's (anfs/anfsd)",
       "name": "anfs.events.validate",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every space and the host scope (what no argument means)",
+          "description": "Every space and the machine scope (what no argument means)",
           "name": "all",
           "required": false,
           "schema": {
@@ -8286,7 +8286,7 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "Try a notification through the running anfsd: a notify.test event in\nthe host scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notify, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
+      "description": "Try a notification through the running anfsd: a notify.test event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notify, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
       "name": "anfs.bus.notify-test",
       "paramStructure": "by-name",
       "params": [
@@ -13058,7 +13058,7 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), explicit (only an explicit source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<alias> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. What runs is pcm ps",
+      "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), explicit (only an explicit source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<org> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. What runs is pcm ps",
       "name": "pcm.list",
       "paramStructure": "by-name",
       "params": [
@@ -17783,7 +17783,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Every machine, defined, made or running: MACHINE NAME STATUS IMAGE\nADDRESS FROM. MACHINE is the resource (source/name), NAME the machine\nit makes: a source's is <source>-<name> (lgat/solana is lgat-solana)\nunless its machine.yml sets name:. FROM is source/<alias>, local, or a\nproject's pmm.yml. In a\nproject, its own machines; -a, every one, the project's first. A\nproject's machine whose file is gone, moved or no longer has it is\norphan: pmm remove <project>/<name> removes it; renamed is one made\nunder the project's old name, which its pmm up adopts",
+      "description": "Every machine, defined, made or running: MACHINE NAME STATUS IMAGE\nADDRESS FROM. MACHINE is the resource (source/name), NAME the machine\nit makes: a source's is <source>-<name> (lgat/solana is lgat-solana)\nunless its machine.yml sets name:. FROM is source/<org>, local, or a\nproject's pmm.yml. In a\nproject, its own machines; -a, every one, the project's first. A\nproject's machine whose file is gone, moved or no longer has it is\norphan: pmm remove <project>/<name> removes it; renamed is one made\nunder the project's old name, which its pmm up adopts",
       "name": "pmm.list",
       "paramStructure": "by-name",
       "params": [
@@ -27353,7 +27353,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list), from anywhere",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list), from anywhere",
           "name": "repo",
           "required": false,
           "schema": {
@@ -28220,7 +28220,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -28892,7 +28892,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -29400,7 +29400,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -30068,7 +30068,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -30496,7 +30496,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -30902,7 +30902,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -31433,7 +31433,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -31846,6 +31846,93 @@
       "x-anfs-tool": "dsm"
     },
     {
+      "description": "For each store given (--repo, once per store): the items waiting on the person\n(needs: person, not done or dropped), the open questions and the notices its\nspace owes a response or an action (dsm notice list's owed), each as a count\nand its first --limit rows, with the store's version. The counts are count(*)\non the store's index (brought current first), not its lists: what the ui's rail\nand Home read in place of every store's whole list, dsm list, questions and\nnotice list. --json: an array, a store each, in the order asked: repo, store,\nversion (src_head, then a hash of the working tree's changes and of the\nrepos' branches: it moves whenever the store's records may have), src_head,\ndirty_hash, indexed_at (when the index was last brought current), waiting,\nquestions and notices ({count, rows}: waiting's rows id, title, created,\npriority, unit; questions' item, id, prompt, asked_at, asked_by; notices' id,\ntitle, asker, role, date, posted_at, register), the oldest waiting first. A\nstore that cannot be read is {repo, error}; the others are still counted.",
+      "name": "dsm.counts",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "A store, as a wsm repository id (anfs/docs); once per store",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "type": "array"
+              }
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": true
+          }
+        },
+        {
+          "description": "The first n rows of each list (default 5; 0: counts only)",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "n",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "What waits on the person in many stores, in one call: STORE WAITING QUESTIONS NOTICES",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "counts",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
       "description": "The index (anfs-adru2) is a SQLite database of the source in dsm's cache\n($XDG_CACHE_HOME/dsm/<store id>.sqlite3), never in the repo: its items,\nunits and catalogs, documents, attachments, Q&A questions, the project's\ncommits (and their Dsm-Item trailers) and the event log's lines of its\nspaces; bodies, titles, questions and commit subjects in FTS5. Each row is\nstamped with the git blob (and commit) it came from. Git is the truth: it\nholds nothing that cannot be read again, and deleting it loses nothing. Every\nread (dsm list, the ui's lists) brings it current first, reading only what\nchanged; this does so now and says what it read. --rebuild builds it from\nnothing; --check says whether it is current (exit 1 when not), changing\nnothing; --path prints its file. DSM_INDEX=off: no index, the files are\nread.\ndsm index stats [dir]: per store (the source's and each above it; --here:\nits own), its rows by type, its size, when it was built and how long that\ntook, whether it is current, and one sample query's time (its most common\nword, ranked, the top 20 with snippets); --json.",
       "name": "dsm.index",
       "paramStructure": "by-name",
@@ -31883,7 +31970,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list), from anywhere",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list), from anywhere",
           "name": "repo",
           "required": false,
           "schema": {
@@ -31970,7 +32057,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32288,7 +32375,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32454,7 +32541,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32608,7 +32695,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32697,7 +32784,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32844,7 +32931,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -32966,7 +33053,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33114,7 +33201,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33260,7 +33347,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33447,7 +33534,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33635,7 +33722,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33736,7 +33823,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs; default: the current directory's)",
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -33832,8 +33919,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Written to the register the asking space resolves to (its stores.register,\nup the tree; the top's docs store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.published event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the publisher is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe publisher is it or above it, or its space.yml (or one above it) grants it\n(notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice final; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
-      "name": "dsm.notice.publish",
+      "description": "Written to the register the asking space resolves to (its stores.register,\nup the tree; the top's docs store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.posted event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the poster is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe poster is it or above it, or its space.yml (or one above it) grants it\n(notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice final; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
+      "name": "dsm.notice.post",
       "paramStructure": "by-name",
       "params": [
         {
@@ -34083,9 +34170,9 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Publish a notice to the register: what everyone is expected to know",
+      "summary": "Post a notice to the register: what everyone is expected to know",
       "x-anfs-aliases": [],
-      "x-anfs-command": "notice publish",
+      "x-anfs-command": "notice post",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -34093,7 +34180,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Every notice of the asking space's register as published, oldest first:\nproposals, final notices, withdrawals, supersessions. STATE is proposed,\nfinal, withdrawn, superseded (a final notice supersedes it) or expired (past\nits expires). ROLE and STATUS are the asking space's: responsible (pending,\nacknowledged, commented, acting, done), consulted (pending, acknowledged,\ncommented), informed, accountable (the publisher). --in-force: final, not\nsuperseded or expired, and visible to the asking space (the audience is all,\nor it, a space above it or below it is named): what a newcomer reads first.\n--json adds summary, audience, responsible, consulted, informed, comment_by,\nexpires, supersedes, superseded_by, document, visible, in_force, owed (a\nresponse or action due from the asking space), pending (the addressed\nspaces still pending), written (the state as written), path, url, asker\n(the asking space) and register.",
+      "description": "Every notice of the asking space's register as posted, oldest first:\nproposals, final notices, withdrawals, supersessions. STATE is proposed,\nfinal, withdrawn, superseded (a final notice supersedes it) or expired (past\nits expires). ROLE and STATUS are the asking space's: responsible (pending,\nacknowledged, commented, acting, done), consulted (pending, acknowledged,\ncommented), informed, accountable (the poster). --in-force: final, not\nsuperseded or expired, and visible to the asking space (the audience is all,\nor it, a space above it or below it is named): what a newcomer reads first.\n--json adds summary, audience, responsible, consulted, informed, comment_by,\nexpires, supersedes, superseded_by, document, visible, in_force, owed (a\nresponse or action due from the asking space), pending (the addressed\nspaces still pending), written (the state as written), path, url, asker\n(the asking space) and register.",
       "name": "dsm.notice.list",
       "paramStructure": "by-name",
       "params": [
@@ -34194,8 +34281,8 @@
           }
         },
         {
-          "description": "Only the rows whose publisher matches: globs (--publisher=GLOBS)",
-          "name": "publisher",
+          "description": "Only the rows whose poster matches: globs (--poster=GLOBS)",
+          "name": "poster",
           "required": false,
           "schema": {
             "anyOf": [
@@ -34284,8 +34371,8 @@
           }
         },
         {
-          "description": "Only the rows whose published_at matches: globs (--published_at=GLOBS)",
-          "name": "published_at",
+          "description": "Only the rows whose posted_at matches: globs (--posted_at=GLOBS)",
+          "name": "posted_at",
           "required": false,
           "schema": {
             "anyOf": [
@@ -34761,13 +34848,13 @@
                   "null"
                 ]
               },
-              "published_at": {
+              "posted_at": {
                 "type": [
                   "string",
                   "null"
                 ]
               },
-              "publisher": {
+              "poster": {
                 "type": [
                   "string",
                   "null"
@@ -34851,7 +34938,7 @@
           "type": "array"
         }
       },
-      "summary": "The register, in order: NOTICE STATE DATE PUBLISHER ROLE STATUS TITLE",
+      "summary": "The register, in order: NOTICE STATE DATE POSTED_BY ROLE STATUS TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -35103,7 +35190,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The publisher's (or a space above it). Held while its comment period is open\nand a Consulted space has not responded. One commit, then notice.final.",
+      "description": "The poster's (or a space above it). Held while its comment period is open\nand a Consulted space has not responded. One commit, then notice.final.",
       "name": "dsm.notice.final",
       "paramStructure": "by-name",
       "params": [
@@ -35212,7 +35299,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The publisher's (or a space above it). One commit, then notice.withdrawn.",
+      "description": "The poster's (or a space above it). One commit, then notice.withdrawn.",
       "name": "dsm.notice.withdraw",
       "paramStructure": "by-name",
       "params": [
@@ -35347,7 +35434,7 @@
           }
         },
         {
-          "description": "The source as a wsm repository id (anfs-dev/docs: wsm repo list)",
+          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -35791,7 +35878,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Only the store that is this wsm repository (anfs-dev/docs)",
+          "description": "Only the store that is this wsm repository (anfs/docs)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -36270,7 +36357,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store as a wsm repository (anfs-dev/docs: wsm repo list)",
+          "description": "The store as a wsm repository (anfs/docs: wsm repo list)",
           "name": "repo",
           "required": false,
           "schema": {
@@ -37190,8 +37277,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "join",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37235,8 +37322,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "set",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37317,8 +37404,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37404,8 +37491,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37702,8 +37789,8 @@
       ],
       "x-anfs-command": "serve list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37747,8 +37834,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "serve apply",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37784,8 +37871,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "prereqs",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -37889,8 +37976,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "info",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -38123,8 +38210,8 @@
       ],
       "x-anfs-command": "config list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -38172,8 +38259,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -38235,8 +38322,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config set",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -38298,8 +38385,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config unset",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": "anfs/tailscale",
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     }
@@ -38314,7 +38401,7 @@
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.7"
     },
     "anfs agents": {
       "description": null,
@@ -38335,7 +38422,7 @@
       "package": "anfs/anfs",
       "source": "anfs/kernel",
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.5"
     },
     "anfs inbox": {
       "description": null,
@@ -38349,7 +38436,7 @@
       "package": "anfs/anfs",
       "source": "anfs/kernel",
       "summary": "jobs: one piece of work on the toolkit, in its own git worktrees",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.5"
     },
     "dsm": {
       "description": null,
@@ -38377,19 +38464,19 @@
       "package": null,
       "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.7"
     },
     "psm": {
       "description": null,
       "package": "anfs/psm",
       "source": "anfs/kernel",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.5"
     },
     "tsm": {
       "description": null,
-      "package": "anfs/tsm",
-      "source": "anfs/kernel",
+      "package": "anfs/tailscale",
+      "source": null,
       "summary": "tailscale: this host joined to a tailnet, from config",
       "version": "0.7.1"
     },
@@ -38398,7 +38485,7 @@
       "package": "anfs/wsm",
       "source": "anfs/kernel",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.5"
     }
   }
 }
