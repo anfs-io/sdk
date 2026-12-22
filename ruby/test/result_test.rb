@@ -8,8 +8,8 @@ class ResultTest < Minitest::Test
   Fake = Anfs::SDK::Transport::Fake
   Dsm = Anfs::SDK::Tools::Dsm
 
-  # answers by method, whatever the params
-  def client(answers = {}) = Anfs.client(transport: Fake.new { |method, *| answers.fetch(method) })
+  # results by method, whatever the params
+  def client(results = {}) = Anfs.client(transport: Fake.new { |method, *| results.fetch(method) })
 
   def test_a_list_is_an_array_of_frozen_typed_rows
     rows = client("dsm.list" => [{ "id" => "anfs-x", "priority" => 2, "blocked" => false, "tags" => %w[a] }]).dsm.list
@@ -23,7 +23,7 @@ class ResultTest < Minitest::Test
     assert_predicate row.tags, :frozen?
   end
 
-  def test_a_field_the_answer_lacks_is_nil_an_array_empty_and_an_extra_one_is_tolerated
+  def test_a_field_the_result_lacks_is_nil_an_array_empty_and_an_extra_one_is_tolerated
     row = client("dsm.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).dsm.list.first
 
     assert_nil row.title
@@ -69,14 +69,14 @@ class ResultTest < Minitest::Test
     assert_equal [{ "a" => 1 }], anfs.anfs.report.status(id: "x")
   end
 
-  def test_an_action_answers_its_messages_untyped
+  def test_an_action_returns_its_messages_untyped
     anfs = client("ppm.install" => [{ "item" => "x", "status" => "installed" }])
 
     assert_equal [{ "item" => "x", "status" => "installed" }], anfs.ppm.install(package_spec: "x")
   end
 
-  def test_a_stream_answers_its_exit_not_a_result
-    anfs = client("dsm.show" => Fake.stream(["a line"]))
+  def test_a_streaming_call_returns_its_exit_not_a_result
+    anfs = client("dsm.show" => Fake.streaming(["a line"]))
 
     assert_equal({ "exit" => 0 }, anfs.dsm.show(ref: "x") { nil })
   end
@@ -85,7 +85,7 @@ class ResultTest < Minitest::Test
     assert_instance_of(Anfs::SDK::Request, Anfs::SDK.request { it.dsm.list })
   end
 
-  def test_the_fake_answers_a_result_as_the_wire_would
+  def test_the_fake_returns_a_result_as_the_wire_would
     row = Dsm::ListResult.from("id" => "anfs-x", "state" => "draft")
     anfs = client("dsm.list" => [row],
                   "dsm.show" => Dsm::ShowResult.from("id" => "anfs-x",
@@ -95,7 +95,7 @@ class ResultTest < Minitest::Test
     assert_equal "y", anfs.dsm.show(ref: "x").backlinks.first.id
   end
 
-  def test_a_text_or_odd_answer_is_not_forced_into_a_result
+  def test_a_text_or_odd_result_is_not_forced_into_a_result
     anfs = client("dsm.list" => "no items\n", "dsm.show" => nil)
 
     assert_equal "no items\n", anfs.dsm.list

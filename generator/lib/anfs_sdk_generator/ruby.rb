@@ -8,7 +8,7 @@ module AnfsSdkGenerator
   # command with the params as keywords, its docs from the schema's descriptions, and a result
   # class per method whose result the schema declares (a list's columns, a detail's keys; Data,
   # frozen, built by Anfs::SDK::Result), which the method returns (a list: an Array of them); a
-  # method whose result is open answers the JSON as it is. tools.rb requires them and defines the
+  # method whose result is open returns the JSON as it is. tools.rb requires them and defines the
   # client's accessors (client.dsm), SCHEMA_VERSION and GRANTS.
   module Ruby
     LANGUAGE = "ruby"
@@ -105,7 +105,7 @@ module AnfsSdkGenerator
     end
 
     def signature(method)
-      block = method.streams ? ["&"] : []
+      block = method.streaming? ? ["&"] : []
       return block.empty? ? "" : "(&)" if method.params.empty?
 
       # the required keywords first (Ruby's order), the rest as the schema has them
@@ -170,8 +170,8 @@ module AnfsSdkGenerator
       lines += [*AnfsSdkGenerator.wrap(stability(method), WIDTH), ""]
       method.params.each { lines += param_doc(it) }
       lines += AnfsSdkGenerator.wrap("@return [#{return_type(method)}] #{result_doc(method)}".rstrip, WIDTH)
-      if method.streams
-        lines += ["@yield [Anfs::SDK::Output] with a block: each line of the run as it comes (stream); the result",
+      if method.streaming?
+        lines += ["@yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result",
                   "  is then {\"exit\" => 0}"]
       end
       lines.map { it.empty? ? "#" : "# #{it}" }.join("\n")

@@ -12,8 +12,8 @@ class VersionTest < Minitest::Test
   NEEDS = "anfs-sdk #{Anfs::SDK::VERSION} needs anfs #{LINE}.x".freeze
   MAJOR, MINOR = LINE.split(".").map(&:to_i)
 
-  # A fake whose check is a request: anfs.version answers versions (a Hash), recorded in asked
-  def asking(versions, answers = {}) = Fake.new({ "anfs.version" => versions }.merge(answers), version: nil)
+  # A fake whose check is a request: anfs.version returns versions (a Hash), recorded in asked
+  def asking(versions, results = {}) = Fake.new({ "anfs.version" => versions }.merge(results), version: nil)
 
   def test_the_rule_is_the_same_major_minor_a_pre_release_on_its_base
     assert Compatibility.compatible?("0.51.0", "0.51.0")

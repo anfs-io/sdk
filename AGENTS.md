@@ -35,12 +35,12 @@ cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and gene
 (`ruby/.bundle/config`): `bundle install` there, nothing installed by hand.
 
 - `client_test.rb`, `tools_test.rb`: against `test/support/fake-anfs-rpc`, a fake `anfs rpc`
-  speaking the protocol, over a pipe and over a listener as core's (a connection per process).
+  speaking the protocol, over a pipe and over a socket as core's (a connection per process).
 - `result_test.rb`: typed results (fields, nesting, extras tolerated, open results as they are).
 - `request_test.rb`, `fake_test.rb`: requests built unsent; a client given a transport, and
   `Transport::Fake`.
 - `version_test.rb`: the client's version check (the contract's rule, `Compatibility`; core
-  AGENTS.md, "The toolkit API"), over `Transport::Fake`. The pipe and listener tests run without
+  AGENTS.md, "The toolkit API"), over `Transport::Fake`. The pipe and socket tests run without
   it (`version_check: false`).
 - `drift_test.rb`: the stubs are what the schema generates (always), and the schema is the
   installed anfs's discover output (only with an anfs installed).

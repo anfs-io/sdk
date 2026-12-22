@@ -5,7 +5,7 @@ require_relative "test_helper"
 class ClientTest < Minitest::Test
   include SDKTest
 
-  def test_exec_runs_anfs_rpc_under_the_grant_and_answers_the_result
+  def test_exec_runs_anfs_rpc_under_the_grant_and_returns_the_result
     @client = fake_client(grant: "write")
 
     result = @client.call("dsm.list", state: "draft")
@@ -33,8 +33,8 @@ class ClientTest < Minitest::Test
   end
 
   %i[tcp unix].each do |kind|
-    define_method(:"test_the_listener_over_#{kind}_one_connection_each") do
-      client = Anfs.client(version_check: false, url: fake_listener(kind, "--grant", "read"))
+    define_method(:"test_the_socket_over_#{kind}_one_connection_each") do
+      client = Anfs.client(version_check: false, url: fake_socket(kind, "--grant", "read"))
 
       assert_equal "read", client.call("ppm.list")["grant"]
       assert_equal "ppm.show", client.call("ppm.show", package: "x")["method"]
@@ -42,7 +42,7 @@ class ClientTest < Minitest::Test
   end
 
   def test_the_token_line_goes_first_from_a_token_or_its_file
-    url = fake_listener(:tcp, "--token", "abc")
+    url = fake_socket(:tcp, "--token", "abc")
     File.write(File.join(tmpdir, "token.read"), "abc\n")
 
     assert_equal "x.y", Anfs.client(version_check: false, url:, token: "abc").call("x.y")["method"]
@@ -55,7 +55,7 @@ class ClientTest < Minitest::Test
   end
 
   def test_the_environment_names_the_api_as_pcm_gives_it_a_container
-    url = fake_listener(:tcp, "--token", "abc")
+    url = fake_socket(:tcp, "--token", "abc")
     client = Anfs.client(version_check: false, env: { "ANFS_RPC_URL" => url, "ANFS_RPC_TOKEN" => "abc" })
 
     assert_equal url, client.url
@@ -68,12 +68,12 @@ class ClientTest < Minitest::Test
     assert_equal "exec:/x/anfs rpc --grant write", Anfs.client(url: "exec:/x/anfs", grant: "write").url
   end
 
-  def test_this_hosts_listener_from_the_state_directory
+  def test_this_machines_socket_from_the_state_directory
     FileUtils.mkdir_p(File.join(tmpdir, "rpc"))
     File.write(File.join(tmpdir, "rpc", "port"), "47999\n")
     env = { "ANFS_STATE_HOME" => tmpdir, "XDG_RUNTIME_DIR" => "/run/user/7" }
 
-    client = Anfs.client(listener: true, grant: "write", env:)
+    client = Anfs.client(socket: true, grant: "write", env:)
 
     expected = RUBY_PLATFORM.include?("darwin") ? "tcp://127.0.0.1:47999" : "unix:///run/user/7/anfs/rpc-write.sock"
     assert_equal expected, client.url
@@ -84,8 +84,8 @@ class ClientTest < Minitest::Test
     {
       -32_700 => Anfs::SDK::ParseError, -32_600 => Anfs::SDK::InvalidRequest, -32_601 => Anfs::SDK::MethodNotFound,
       -32_602 => Anfs::SDK::InvalidParams, -32_001 => Anfs::SDK::Unauthorized, -32_002 => Anfs::SDK::Refused,
-      -32_003 => Anfs::SDK::Busy, -32_004 => Anfs::SDK::NoDetachedRun, 1 => Anfs::SDK::RunFailed,
-      3 => Anfs::SDK::RunFailed, 64 => Anfs::SDK::UsedWrongly, 69 => Anfs::SDK::Missing,
+      -32_003 => Anfs::SDK::Busy, -32_004 => Anfs::SDK::NoDetachedCall, 1 => Anfs::SDK::CallFailed,
+      3 => Anfs::SDK::CallFailed, 64 => Anfs::SDK::UsedWrongly, 69 => Anfs::SDK::Missing,
       77 => Anfs::SDK::NeedsTerminal, 124 => Anfs::SDK::TimedOut, -32_099 => Anfs::SDK::RemoteError
     }.each do |code, klass|
       error = assert_raises(klass) { @client.call("fake.fail", code:, message: "m#{code}") }
@@ -101,24 +101,24 @@ class ClientTest < Minitest::Test
     error = assert_raises(Anfs::SDK::NeedsTerminal) { @client.call("fake.fail", code: 77, message: "sudo", data:) }
 
     assert_equal [77, %w[pmm up -y alpha], true], [error.exit_code, error.command, error.needs_terminal?]
-    assert_kind_of Anfs::SDK::RunFailed, error
+    assert_kind_of Anfs::SDK::CallFailed, error
   end
 
-  def test_a_stream_yields_this_requests_lines_then_answers_the_result
+  def test_a_streaming_call_yields_this_requests_lines_then_returns_the_result
     @client = fake_client
     lines = []
 
-    result = @client.call("fake.stream") { lines << it }
+    result = @client.call("fake.streaming") { lines << it }
 
     assert_equal({ "exit" => 0 }, result)
     assert_equal ["one", "  stack/ruby  installed  3.4", "two"], lines.map(&:line)
     assert_equal({ "item" => "stack/ruby", "status" => "installed", "detail" => "3.4" }, lines[1].data)
   end
 
-  def test_a_stream_asks_for_stream
+  def test_a_streaming_call_asks_for_streaming
     @client = fake_client
 
-    assert_equal({ "stream" => true }, @client.call("x.y") { nil }["params"])
+    assert_equal({ "streaming" => true }, @client.call("x.y") { nil }["params"])
   end
 
   def test_output_lines_as_the_tool_prints_them
@@ -138,22 +138,22 @@ class ClientTest < Minitest::Test
     assert_equal "slept", @client.with(timeout: 5).call("fake.sleep", seconds: 0.5)
   end
 
-  def test_a_timeout_over_the_listener
-    client = Anfs.client(version_check: false, url: fake_listener(:tcp), timeout: 0.3)
+  def test_a_timeout_over_the_socket
+    client = Anfs.client(version_check: false, url: fake_socket(:tcp), timeout: 0.3)
 
     assert_raises(Anfs::SDK::Timeout) { client.call("fake.sleep", seconds: 2) }
   end
 
-  def test_an_end_without_an_answer_says_what_the_process_said
+  def test_an_end_without_a_response_says_what_the_process_said
     @client = fake_client
 
     error = assert_raises(Anfs::SDK::ConnectionError) { @client.call("fake.die") }
 
-    assert_match(/ended without an answer \(exit 3\): fake: died/, error.message)
+    assert_match(/ended without a response \(exit 3\): fake: died/, error.message)
     assert_equal "x.y", @client.call("x.y")["method"]
   end
 
-  def test_an_answer_that_is_not_json
+  def test_a_response_that_is_not_json
     assert_raises(Anfs::SDK::ConnectionError) { fake_client.call("fake.garbage") }
   end
 
