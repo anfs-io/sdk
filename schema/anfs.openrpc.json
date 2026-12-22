@@ -1529,6 +1529,12 @@
             },
             "counts": {
               "properties": {
+                "blueprints": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
                 "containers": {
                   "type": [
                     "number",
@@ -1590,6 +1596,12 @@
                   ]
                 },
                 "stacks": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "targets": {
                   "type": [
                     "number",
                     "null"
@@ -6735,8 +6747,8 @@
       ],
       "x-anfs-command": "list",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -6983,8 +6995,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "unhandled",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7033,8 +7045,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7101,8 +7113,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "logs",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent",
       "x-anfs-write-if": "follow"
@@ -7159,8 +7171,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "stop",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7527,8 +7539,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "rules",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7609,8 +7621,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "redispatch",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7659,8 +7671,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "pause",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7696,8 +7708,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "resume",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7765,8 +7777,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -7850,8 +7862,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "match",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs agent"
     },
@@ -8580,8 +8592,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfs",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs hook"
     },
@@ -8643,8 +8655,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "install",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfs",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs hook"
     },
@@ -8706,8 +8718,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "uninstall",
       "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/anfs",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs hook"
     },
@@ -38405,8 +38417,8 @@
     },
     "anfs agent": {
       "description": null,
-      "package": null,
-      "source": null,
+      "package": "anfs/anfsd",
+      "source": "anfs/kernel",
       "summary": "the runs anfsd's dispatch started, and the rules that start them",
       "version": "0.51.0-dev.3"
     },
@@ -38419,8 +38431,8 @@
     },
     "anfs hook": {
       "description": null,
-      "package": null,
-      "source": null,
+      "package": "anfs/anfs",
+      "source": "anfs/kernel",
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
       "version": "0.51.0-dev.5"
     },
