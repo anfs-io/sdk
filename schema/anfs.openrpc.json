@@ -3201,8 +3201,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Who listens to which tool's callbacks (ppm invokes\npackage.installed and package.removed, wsm space.installed\nand space.removed): tool, listener, ok or stale, handler,\nthe events it hears (-: every one)",
-      "name": "anfs.callbacks",
+      "description": "Who listens to which tool's callbacks (ppm invokes\npackage.installed and package.removed, wsm space.installed\nand space.removed): tool, listener, ok or stale, handler,\nthe callbacks it hears (-: every one)",
+      "name": "anfs.callback.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -3417,7 +3417,7 @@
       },
       "summary": "Who listens to which tool's callbacks",
       "x-anfs-aliases": [],
-      "x-anfs-command": "callbacks",
+      "x-anfs-command": "callback list",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -4857,7 +4857,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Wait until the fix is available here (exit 0), or the timeout (1); 2 for\nan unknown id. Waits on events: the state is read again on the report's\nreport.closed and on each source.updated (anfs source update), never on a\ntimer. A GitHub issue closed by hand is seen at the next source.updated.\nThe bare form: wsm events ls -f --once --type report.closed --subject <id>",
+      "description": "Wait until the fix is available here (exit 0), or the timeout (1); 2 for\nan unknown id. Waits on events: the state is read again on the report's\nreport.closed and on each source.updated (anfs source update), never on a\ntimer. A GitHub issue closed by hand is seen at the next source.updated.\nThe bare form: wsm event ls -f --once --type report.closed --subject <id>",
       "name": "anfs.report.wait",
       "paramStructure": "by-name",
       "params": [
@@ -5418,8 +5418,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The events of every space and the machine scope (no SPEC, or --all), or the\nspaces SPEC names (resolved by wsm: an id is that space, x/ the subtree), oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm events ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
-      "name": "anfs.events.list",
+      "description": "The events of every space and the machine scope (no SPEC, or --all), or the\nspaces SPEC names (resolved by wsm: an id is that space, x/ the subtree), oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm event ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
+      "name": "anfs.event.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5819,7 +5819,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "events list",
+      "x-anfs-command": "event list",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5828,7 +5828,7 @@
     },
     {
       "description": "Check the event log of every space and the machine scope (no\nargument, or --all), of the spaces SPEC names, against the event spec (anfs-io/events:\nSPEC.md), every month file, the recorder's .bus.jsonl included, or the FILEs\ngiven (- is stdin): FILE:LINE RULE message per problem, then a count. Exit 1\nwhen a line is invalid (noncanonical only flags one). Runs anfsd validate:\nthe validator is anfsd's (anfs/anfsd)",
-      "name": "anfs.events.validate",
+      "name": "anfs.event.validate",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5890,7 +5890,7 @@
       },
       "summary": "Check the event log against the event spec",
       "x-anfs-aliases": [],
-      "x-anfs-command": "events validate",
+      "x-anfs-command": "event validate",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -6315,8 +6315,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE. Without --all, the\nruns not ended and those that ended in the last day; a held run is held:rate or\nheld:queue (anfs agents unhandled: the events no run took). SPENT is what the\nrun cost in USD (~: estimated, its whole allowance; -: nothing recorded)",
-      "name": "anfs.agents.list",
+      "description": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE. Without --all, the\nruns not ended and those that ended in the last day; a held run is held:rate or\nheld:queue (anfs agent unhandled: the events no run took). SPENT is what the\nrun cost in USD (~: estimated, its whole allowance; -: nothing recorded)",
+      "name": "anfs.agent.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6735,14 +6735,14 @@
       ],
       "x-anfs-command": "list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
-      "description": "The events a rule rejected for its queue or its rate and never ran: EVENT\nSUBJECT RULE (space/rule) REASON AGE (anfs agents redispatch takes them)",
-      "name": "anfs.agents.unhandled",
+      "description": "The events a rule rejected for its queue or its rate and never ran: EVENT\nSUBJECT RULE (space/rule) REASON AGE (anfs agent redispatch takes them)",
+      "name": "anfs.agent.unhandled",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6983,14 +6983,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "unhandled",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "",
-      "name": "anfs.agents.show",
+      "name": "anfs.agent.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7033,14 +7033,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "",
-      "name": "anfs.agents.logs",
+      "name": "anfs.agent.logs",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7101,15 +7101,15 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "logs",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents",
+      "x-anfs-tool": "anfs agent",
       "x-anfs-write-if": "follow"
     },
     {
       "description": "Stop a run: the cancel marker, SIGTERM to its process group (a run that is a\nsystemd unit: to every process of the unit), SIGKILL 30 s later; anfsd says\nrun.canceled. A run that has not started is canceled before it starts",
-      "name": "anfs.agents.stop",
+      "name": "anfs.agent.stop",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7159,14 +7159,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "stop",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON AS HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this host lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or its role's tools:, or the read-only default",
-      "name": "anfs.agents.rules",
+      "name": "anfs.agent.rules",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7527,14 +7527,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "rules",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "A run for an event after all: the event found by its id in the log,\nwhat the rules would do shown, then a request left for anfsd and SIGHUP. The run\nskips stale, rate and loop (it may still wait for its role's queue). Refused by\nanfsd: a disabled rule, a space whose dispatcher is none, an event the rule handled\n(unless --again) or has a run of not ended. With anfsd down the request waits for\nits start",
-      "name": "anfs.agents.redispatch",
+      "name": "anfs.agent.redispatch",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7609,14 +7609,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "redispatch",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
-      "description": "Pause dispatch: anfsd starts no run until anfs agents resume; what is queued\nwaits, nothing is dropped, working runs go on (anfs agents stop for them). The\nflag is ~/.local/state/anfsd/paused; anfsd's breaker writes it too, after\nANFSD_BREAKER runs failing in a row",
-      "name": "anfs.agents.pause",
+      "description": "Pause dispatch: anfsd starts no run until anfs agent resume; what is queued\nwaits, nothing is dropped, working runs go on (anfs agent stop for them). The\nflag is ~/.local/state/anfsd/paused; anfsd's breaker writes it too, after\nANFSD_BREAKER runs failing in a row",
+      "name": "anfs.agent.pause",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7659,14 +7659,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "pause",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "",
-      "name": "anfs.agents.resume",
+      "name": "anfs.agent.resume",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7696,14 +7696,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "resume",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "",
-      "name": "anfs.agents.status",
+      "name": "anfs.agent.status",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7765,14 +7765,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "What each rule would do with an event, starting and writing nothing: an event\nline (--event FILE, - for stdin) or one built from --type, --subject, --data K=V\n(again for more) and --space; the space.yml files to read instead of the installed\nspaces' may follow",
-      "name": "anfs.agents.match",
+      "name": "anfs.agent.match",
       "paramStructure": "by-name",
       "params": [
         {
@@ -7850,10 +7850,10 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "match",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agents"
+      "x-anfs-tool": "anfs agent"
     },
     {
       "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, the\nshipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\nwhen pcm is installed (its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result, its report); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats)",
@@ -8411,7 +8411,7 @@
     },
     {
       "description": "Without names: ANFS_HOOKS_REPOS's. HOOKS is wired, not wired, the old\nhooks (anfs-dev/dev's: install moves it) or the repo's own core.hooksPath.",
-      "name": "anfs.hooks.status",
+      "name": "anfs.hook.status",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8580,14 +8580,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfs",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs hooks"
+      "x-anfs-tool": "anfs hook"
     },
     {
       "description": "A repo is a source's alias or a path; without names, ANFS_HOOKS_REPOS's.\nA repo with a core.hooksPath of its own is left alone. Never global.",
-      "name": "anfs.hooks.install",
+      "name": "anfs.hook.install",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8643,14 +8643,14 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "install",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfs",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs hooks"
+      "x-anfs-tool": "anfs hook"
     },
     {
       "description": "",
-      "name": "anfs.hooks.uninstall",
+      "name": "anfs.hook.uninstall",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8706,10 +8706,10 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "uninstall",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfs",
-      "x-anfs-source": "anfs/kernel",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs hooks"
+      "x-anfs-tool": "anfs hook"
     },
     {
       "description": "What waits on you: ITEM STEP SPACE WHAT RUN AGE STATUS. Approvals (merge,\ninstall, push, policy) and unhandled dispatch work (STEP dispatch: an event a rule\nrejected for stale, loop, its queue or rate, or still holds; a run whose verify:\nfailed again, or that needs your decision). --all: the last 30 days, answered and\ndismissed too. On a terminal a count follows (3 waiting)",
@@ -9079,7 +9079,7 @@
           }
         },
         {
-          "description": "The run's log (anfs agents logs)",
+          "description": "The run's log (anfs agent logs)",
           "name": "log",
           "required": false,
           "schema": {
@@ -9323,7 +9323,7 @@
     },
     {
       "description": "Ask for a step of a job worked in by hand (no run, no verify:): merge, install\nor push, the person's to answer. Asked in a space (at or below its directory), it is\nthat space's: its events are in the space's log, where its coordinator listens",
-      "name": "anfs.inbox.request",
+      "name": "anfs.inbox.ask",
       "paramStructure": "by-name",
       "params": [
         {
@@ -9402,7 +9402,7 @@
       },
       "summary": "Ask for a step of a job worked in by hand",
       "x-anfs-aliases": [],
-      "x-anfs-command": "request",
+      "x-anfs-command": "ask",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/anfsd",
       "x-anfs-source": "anfs/kernel",
@@ -9410,7 +9410,7 @@
       "x-anfs-tool": "anfs inbox"
     },
     {
-      "description": "Unhandled work: a run of the event after all (anfs agents redispatch: stale,\nrate and loop skipped; a run held for the rate leaves that hold; after a failed\nverify: or a decision, it continues in the job)",
+      "description": "Unhandled work: a run of the event after all (anfs agent redispatch: stale,\nrate and loop skipped; a run held for the rate leaves that hold; after a failed\nverify: or a decision, it continues in the job)",
       "name": "anfs.inbox.redispatch",
       "paramStructure": "by-name",
       "params": [
@@ -25316,7 +25316,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/wsm/space.schema.yml): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. anfsd's keys are anfsd's (anfs agents rules). Exit 1 on\nan error",
+      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/wsm/space.schema.yml): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. anfsd's keys are anfsd's (anfs agent rules). Exit 1 on\nan error",
       "name": "wsm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -25526,8 +25526,8 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "The events of the space around . (no SPEC), or the spaces SPEC names: an id\nis that space, x/ the subtree, oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm events ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
-      "name": "wsm.events.list",
+      "description": "The events of the space around . (no SPEC), or the spaces SPEC names: an id\nis that space, x/ the subtree, oldest first: EVENT (time, type), SUBJECT,\nSPACE, BY, and HOST (where it was written) when the events shown come\nfrom more than one host (a bus joining hosts). -f keeps printing new ones; -f --once ends at the\nfirst match (how an agent waits: wsm event ls -f --once\n--type report.closed --subject <report id>). The list flags filter\nthem: --type (short, report.*, or full, io.anfs.report.*), --domain\n(the type without its verb: package, report), --severity (debug,\ninfo, warn, error; warn+ is warn and above), --subject, --space,\n--source, --by (the actor and its role), --actor, --host; --json is\nthe lines as stored. An event with no severity has its verb's:\nfailed, refused and denied are error, the rest info",
+      "name": "wsm.event.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -25919,7 +25919,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "events list",
+      "x-anfs-command": "event list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -38403,10 +38403,10 @@
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
       "version": "0.51.0-dev.7"
     },
-    "anfs agents": {
+    "anfs agent": {
       "description": null,
-      "package": "anfs/anfsd",
-      "source": "anfs/kernel",
+      "package": null,
+      "source": null,
       "summary": "the runs anfsd's dispatch started, and the rules that start them",
       "version": "0.51.0-dev.3"
     },
@@ -38417,10 +38417,10 @@
       "summary": "the bus: NATS with JetStream and anfsd, as services of yours",
       "version": "0.51.0-dev.3"
     },
-    "anfs hooks": {
+    "anfs hook": {
       "description": null,
-      "package": "anfs/anfs",
-      "source": "anfs/kernel",
+      "package": null,
+      "source": null,
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
       "version": "0.51.0-dev.5"
     },
