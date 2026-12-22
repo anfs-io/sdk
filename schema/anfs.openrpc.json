@@ -103,7 +103,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.51.0-dev.3"
+    "version": "0.51.0-dev.5"
   },
   "methods": [
     {
@@ -277,7 +277,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The sources in priority order, yours first: each one's state, branch,\ncommits ahead of and behind its upstream, and when it last fetched (as\nof that fetch: --fetch makes it current, pulling nothing). The URL,\nthe list, what it provides and its path are --json's (or --columns);\nanfs src show has everything about one",
+      "description": "The sources in priority order, the three layers merged (the tool's own\nlist, the organisations' declarations, this machine's sources.yml):\neach one's state, branch, commits ahead of and behind its upstream,\nwhen it last fetched (as of that fetch: --fetch makes it current,\npulling nothing), how a bare name reaches it (RESOLVE) and its\npriority. The URL, its layer and organisation, its ui: map, what it\nprovides and its path are --json's (or --columns); anfs src show has\neverything about one",
       "name": "anfs.src.list",
       "paramStructure": "by-name",
       "params": [
@@ -406,8 +406,26 @@
           }
         },
         {
-          "description": "Only the rows whose active matches: globs (--active=GLOBS)",
-          "name": "active",
+          "description": "Only the rows whose resolve matches: globs (--resolve=GLOBS)",
+          "name": "resolve",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose priority matches: globs (--priority=GLOBS)",
+          "name": "priority",
           "required": false,
           "schema": {
             "anyOf": [
@@ -442,8 +460,44 @@
           }
         },
         {
-          "description": "Only the rows whose list matches: globs (--list=GLOBS)",
-          "name": "list",
+          "description": "Only the rows whose layer matches: globs (--layer=GLOBS)",
+          "name": "layer",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose org matches: globs (--org=GLOBS)",
+          "name": "org",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose ui matches: globs (--ui=GLOBS)",
+          "name": "ui",
           "required": false,
           "schema": {
             "anyOf": [
@@ -625,12 +679,6 @@
         "schema": {
           "items": {
             "properties": {
-              "active": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
-              },
               "ahead": {
                 "type": [
                   "number",
@@ -661,7 +709,13 @@
                   "null"
                 ]
               },
-              "list": {
+              "layer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "org": {
                 "type": [
                   "string",
                   "null"
@@ -670,6 +724,12 @@
               "path": {
                 "type": [
                   "string",
+                  "null"
+                ]
+              },
+              "priority": {
+                "type": [
+                  "number",
                   "null"
                 ]
               },
@@ -685,6 +745,12 @@
                   "null"
                 ]
               },
+              "resolve": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "source": {
                 "type": [
                   "string",
@@ -694,6 +760,12 @@
               "status": {
                 "type": [
                   "string",
+                  "null"
+                ]
+              },
+              "ui": {
+                "type": [
+                  "object",
                   "null"
                 ]
               },
@@ -727,7 +799,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "One source: its list, URL and path (and whether it is a link to a\ncheckout elsewhere), branch and upstream, commits ahead and behind,\nwhen it last fetched, uncommitted changes, the last commit, what it\nprovides and how many of each. --fetch fetches it first (nothing is\npulled)",
+      "description": "One source: its layer, URL and path (and whether it is a link to a\ncheckout elsewhere), branch and upstream, commits ahead and behind,\nwhen it last fetched, uncommitted changes, the last commit, what it\nprovides and how many of each. --fetch fetches it first (nothing is\npulled)",
       "name": "anfs.src.show",
       "paramStructure": "by-name",
       "params": [
@@ -772,12 +844,6 @@
         "name": "result",
         "schema": {
           "properties": {
-            "active": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "ahead": {
               "type": [
                 "number",
@@ -908,6 +974,12 @@
                 "null"
               ]
             },
+            "layer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "link": {
               "type": [
                 "string",
@@ -920,7 +992,7 @@
                 "null"
               ]
             },
-            "list": {
+            "org": {
               "type": [
                 "string",
                 "null"
@@ -929,6 +1001,12 @@
             "path": {
               "type": [
                 "string",
+                "null"
+              ]
+            },
+            "priority": {
+              "type": [
+                "number",
                 "null"
               ]
             },
@@ -944,6 +1022,12 @@
                 "null"
               ]
             },
+            "resolve": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "source": {
               "type": [
                 "string",
@@ -951,6 +1035,12 @@
               ]
             },
             "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ui": {
               "type": [
                 "string",
                 "null"
@@ -988,12 +1078,12 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "A git URL is cloned by the next src update; a directory is linked into\nthe sources at once (and listed whole, never pulled). An inactive source\nis cloned and updated too, but a bare name never reaches what it defines\n(nor installs its package layers): only its full name, <alias>/<name>.",
+      "description": "A git URL is cloned by the next src update; a directory is linked into\nthe sources at once (and listed whole, never pulled). A single word (no\nscheme, host, : or /) that is no directory here is a GitHub owner: its\norganisation's anfs record, https://github.com/<owner>/.anfs, aliased\n<owner> unless [alias] says otherwise; once cloned, its declaration\n(sources.yml at its top) is linked as ~/.config/anfs/sources/<owner>.yml\nand the repos it names are sources too. An explicit source is cloned\nand updated too, but a bare name never reaches what it defines (nor\ninstalls its package layers): only its full name, <alias>/<name>.",
       "name": "anfs.src.add",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Before your other sources (highest priority)",
+          "description": "Before the other sources of this machine's list (among those of no priority)",
           "name": "top",
           "required": false,
           "schema": {
@@ -1001,8 +1091,8 @@
           }
         },
         {
-          "description": "Listed with active: false (reached only by full name)",
-          "name": "inactive",
+          "description": "Listed with resolve: explicit (reached only by full name)",
+          "name": "explicit",
           "required": false,
           "schema": {
             "type": "boolean"
@@ -1022,6 +1112,19 @@
           }
         },
         {
+          "description": "Its priority, a plain number (1 wins over 2)",
+          "name": "priority",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "N",
+            "x-anfs-repeat": false
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -1030,7 +1133,7 @@
           }
         },
         {
-          "description": "",
+          "description": "A git URL, a directory, or a GitHub owner (its <owner>/.anfs)",
           "name": "url",
           "required": true,
           "schema": {
@@ -1042,7 +1145,7 @@
           }
         },
         {
-          "description": "",
+          "description": "The source's name (default: the owner, or the repo's name)",
           "name": "alias",
           "required": false,
           "schema": {
@@ -1068,7 +1171,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Add a source to your list (a directory is linked at once)",
+      "summary": "Add a source to this machine's list (a directory is linked at once)",
       "x-anfs-aliases": [],
       "x-anfs-command": "src add",
       "x-anfs-grant": "write",
@@ -1117,7 +1220,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Take a source off your list",
+      "summary": "Take a source (or an override) off this machine's list",
       "x-anfs-aliases": [
         "rm"
       ],
@@ -1129,7 +1232,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Your list's entry for the source takes the URL, in one write: its\nplace (priority) and active: stay. A clone's origin follows a git URL;\na source that is a link to a checkout elsewhere keeps its origin; a\ndirectory is linked, as src add links one. An old-format user.list is\nrefused (convert it first); a source only system.yml lists is not\nedited (src add lists it in yours).",
+      "description": "This machine's list takes the URL for the source, in one write (its\nentry, or one over the tool's or an organisation's source): its place,\npriority and resolve: stay. A clone's origin follows a git URL; a\nsource that is a link to a checkout elsewhere keeps its origin; a\ndirectory is linked, as src add links one.",
       "name": "anfs.src.set-url",
       "paramStructure": "by-name",
       "params": [
@@ -1180,7 +1283,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Give a source of your list another URL; its place stays",
+      "summary": "Give a source another URL; its place stays",
       "x-anfs-aliases": [],
       "x-anfs-command": "src set-url",
       "x-anfs-grant": "write",
@@ -1190,7 +1293,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The ref a source follows: a tag (src update fetches the tags, pruning\nthose its remote deleted, and checks it out detached at it) or a branch\n(checked out, tracking origin's, and pulled as any branch is). Written\nin your list, in one write; checked out by the next src update. A\nsource only system.yml lists gets a ref-only entry in yours\n(<alias>: {ref: REF}), keeping its place. --unset takes the ref off:\nthe next src update puts the source back on its default branch.\nsrc list's BRANCH shows the tag a source is at, src show its ref.",
+      "description": "The ref a source follows: a tag (src update fetches the tags, pruning\nthose its remote deleted, and checks it out detached at it) or a branch\n(checked out, tracking origin's, and pulled as any branch is). Written\nin this machine's list, in one write; checked out by the next src\nupdate. A source of a lower layer (the tool's, an organisation's) gets\na ref-only entry there (<alias>: {ref: REF}), keeping its place.\n--unset takes the ref off:\nthe next src update puts the source back on its default branch.\nsrc list's BRANCH shows the tag a source is at, src show its ref.",
       "name": "anfs.src.set-ref",
       "paramStructure": "by-name",
       "params": [
@@ -1252,6 +1355,242 @@
       "summary": "Make a source follow a tag or a branch (--unset: its default branch)",
       "x-anfs-aliases": [],
       "x-anfs-command": "src set-ref",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "A plain number, lower wins (1 over 2): the sources with one come\nfirst, lowest number first; the rest after them, by layer (this\nmachine's list, the organisations', the tool's) and listed order.\nWritten in this machine's list only (an override entry for a source of\na lower layer).",
+      "name": "anfs.src.set-priority",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "No priority: after every numbered source",
+          "name": "unset",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "source"
+          }
+        },
+        {
+          "description": "",
+          "name": "n",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[n]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Give a source a priority (--unset: none)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "src set-priority",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "auto (the default): a bare name, and a dependency, may resolve to the\nsource; explicit: only its full name (<alias>/<name>) reaches what it\ndefines, and none of its package layers is installed by a bare name.\nWritten in this machine's list (an override entry for a source of a\nlower layer).",
+      "name": "anfs.src.set-resolve",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "source"
+          }
+        },
+        {
+          "description": "auto or explicit",
+          "name": "mode",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "mode"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Whether a bare name may resolve to a source",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "src set-resolve",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "The source's ui: map (YAML or JSON), carried as it is: src list\n--json's ui, for the ui to read. Written in this machine's list (an\noverride entry for a source of a lower layer).",
+      "name": "anfs.src.set-ui",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Take the ui: map off",
+          "name": "unset",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "source"
+          }
+        },
+        {
+          "description": "",
+          "name": "map",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[map]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Give a source a ui: map (--unset: none)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "src set-ui",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Once, on a machine set up before the layered sources.yml: user.yml's\nentries become ~/.config/anfs/sources.yml's, in their order as\npriorities 1..n, with their aliases, URLs, refs (active: false is\nresolve: explicit); system.yml's sources are the tool's own list now.\nBoth files go (a link is taken away, a plain file kept under\n~/.local/state/anfs/migrated/). Refused when sources.yml lists sources\nalready; nothing to do without the old files. Neither is read any\nmore: until this runs, every tool says so.",
+      "name": "anfs.src.migrate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a run.output notification, then the response",
+          "name": "stream",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Turn the old user.yml and system.yml into this machine's sources.yml",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "src migrate",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -2879,7 +3218,7 @@
           }
         },
         {
-          "description": "--repo's alias, whatever its user.yml says",
+          "description": "--repo's alias, whatever its sources.yml says",
           "name": "as",
           "required": false,
           "schema": {
@@ -22353,6 +22692,12 @@
                       "null"
                     ]
                   },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "status": {
                     "type": [
                       "string",
@@ -22979,6 +23324,42 @@
           }
         },
         {
+          "description": "Only the rows whose source matches: globs (--source=GLOBS)",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose source_dir matches: globs (--source_dir=GLOBS)",
+          "name": "source_dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -23076,6 +23457,18 @@
                   "null"
                 ]
               },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_dir": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "space": {
                 "type": [
                   "string",
@@ -23112,7 +23505,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Clone what the installed spaces under SPEC declare and is missing, or\nthe one REPOSITORY (as repo list names it); nothing is linked, nothing is pulled",
+      "description": "Clone what the installed spaces under SPEC declare and is missing, or\nthe one REPOSITORY (as repo list names it); nothing is pulled. A source:\nentry's source is cloned where anfs keeps it, and linked",
       "name": "wsm.repo.install",
       "paramStructure": "by-name",
       "params": [
@@ -24628,7 +25021,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, from the old shape to the new (anfs-pvkbg:\nthe top-level keys are the space's resources): a repository's role: docs or\nregister becomes stores: {docs:, register:} by its name, role: reference the\nguard's except: of the space whose docs store reads it; policy: becomes\nguard: {level:, also:} (guard, governs), notices: and approvals: at the top;\nguard.also is copied to stores.also (the repos dsm counts) where there is none;\ndispatch: becomes rules: (as: is wake:); a file of two YAML documents (an id:\nabove a ---) one. Comments are kept where yq keeps them; nothing is\ncommitted. A space already in the new shape is left as it is",
+      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, from the old shape to the new (anfs-pvkbg:\nthe top-level keys are the space's resources): a repository's role: docs or\nregister becomes stores: {docs:, register:} by its name, role: reference the\nguard's except: of the space whose docs store reads it; policy: becomes\nguard: {level:} (guard), notices: and approvals: at the top; the sources\nstores.also, guard.also (and policy's governs) and links: name become\nrepositories entries with source: (linked into the space; the rest is\ndropped and said), and those keys go;\ndispatch: becomes rules: (as: is wake:); a file of two YAML documents (an id:\nabove a ---) one. Comments are kept where yq keeps them; nothing is\ncommitted. A space already in the new shape is left as it is",
       "name": "wsm.migrate",
       "paramStructure": "by-name",
       "params": [
@@ -26701,7 +27094,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree and stores.also, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs and needs_line, after and blocks, merged,\nunmerged, branches, commits, tasks_done, tasks_total, url (its page in the\nanfs ui: DSM_UI_URL; empty when that is), store (the docs store's label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID.",
+      "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree, its sources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs and needs_line, after and blocks, merged,\nunmerged, branches, commits, tasks_done, tasks_total, url (its page in the\nanfs ui: DSM_UI_URL; empty when that is), store (the docs store's label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID.",
       "name": "dsm.list",
       "paramStructure": "by-name",
       "params": [
@@ -35017,7 +35410,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "With no --to: the store onto dsm's own files (FORMAT.md 2.6, 7). Its\n.anfs/store.yml (prefix, docs, planned, priorities, format) made from its old\nsettings file, whose other keys (another tool's, as report:) stay there; its\nREADME's old format line into store.yml; its units' generated lists given\ndsm's markers; .anfs/commits-map.tsv, the commits for its items whose old\ntrailer names them (every branch here, in its repos and itself), so their\nprogress is kept: from then commits carry Dsm-Item: <id>; and its space's\nstores.also (the repos beyond the tree) from guard.also, where it has none,\nwritten into the space.yml (commit that in its source). Run it again to map\nwhat came with the old trailer since (another host, not updated yet).\n\nA source still in format 1, or --to 2: plans' directories moved with git mv\nto items/<id>-<slug>.md (and .log.md, and their other files), BACKLOG.md's\nentries split into items, statuses mapped to state, links rewritten, units\ngiven their front matter and lists, MIGRATION.md written (old path → id, and\nwhat to review). It is idempotent: what MIGRATION.md maps keeps its id.\n\n--to 2.1 (FORMAT.md 2.9): front matter written in place on every document\nthat lacks it: type (its place: the directory, the part name), title (its #\nheading), date (a date in its heading or first lines, a **Date:** line, else\nits first commit), an ADR's status, date, decision-makers and supersedes\n(from its MADR or Nygard lines, left in the body), legacy status words\nmapped (a snapshot has none), objective made description; format: 2.1 in\n.anfs/store.yml. Nothing moves but with --move: a document whose type has a\nhome elsewhere (a standard to standards/), links to it rewritten. -n says\nwhat it would do.",
+      "description": "With no --to: the store onto dsm's own files (FORMAT.md 2.6, 7). Its\n.anfs/store.yml (prefix, docs, planned, priorities, format) made from its old\nsettings file, whose other keys (another tool's, as report:) stay there; its\nREADME's old format line into store.yml; its units' generated lists given\ndsm's markers; .anfs/commits-map.tsv, the commits for its items whose old\ntrailer names them (every branch here, in its repos and itself), so their\nprogress is kept: from then commits carry Dsm-Item: <id>; and, where its\nspace.yml still has stores.also, guard.also or links:, wsm migrate makes\ntheir sources repositories entries with source: (commit that in its source). Run it again to map\nwhat came with the old trailer since (another host, not updated yet).\n\nA source still in format 1, or --to 2: plans' directories moved with git mv\nto items/<id>-<slug>.md (and .log.md, and their other files), BACKLOG.md's\nentries split into items, statuses mapped to state, links rewritten, units\ngiven their front matter and lists, MIGRATION.md written (old path → id, and\nwhat to review). It is idempotent: what MIGRATION.md maps keeps its id.\n\n--to 2.1 (FORMAT.md 2.9): front matter written in place on every document\nthat lacks it: type (its place: the directory, the part name), title (its #\nheading), date (a date in its heading or first lines, a **Date:** line, else\nits first commit), an ADR's status, date, decision-makers and supersedes\n(from its MADR or Nygard lines, left in the body), legacy status words\nmapped (a snapshot has none), objective made description; format: 2.1 in\n.anfs/store.yml. Nothing moves but with --move: a document whose type has a\nhome elsewhere (a standard to standards/), links to it rewritten. -n says\nwhat it would do.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [
@@ -35155,7 +35548,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in stores: (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree) and its space's stores.also. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\ndeprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm lint).",
+      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in stores: (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree), its source: entries among them. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\ndeprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm lint).",
       "name": "dsm.store.list",
       "paramStructure": "by-name",
       "params": [
@@ -36530,7 +36923,7 @@
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.4"
     },
     "anfs agents": {
       "description": null,
@@ -36551,7 +36944,7 @@
       "package": "core/anfs",
       "source": "core",
       "summary": "git hooks: core's hook runner wired into repos, one repo at a time",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.5"
     },
     "anfs inbox": {
       "description": null,
@@ -36565,49 +36958,49 @@
       "package": "core/anfs",
       "source": "core",
       "summary": "jobs: one piece of work on the toolkit, in its own git worktrees",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.5"
     },
     "dsm": {
       "description": null,
       "package": "core/dsm",
       "source": "core",
       "summary": "the document store manager: a space's items, units, documents, questions and register",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.4"
     },
     "pcm": {
       "description": null,
       "package": "core/pcm",
       "source": "core",
       "summary": "containers: podman compose services, with their config and dependencies",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.4"
     },
     "pmm": {
       "description": null,
       "package": "core/pmm",
       "source": "core",
       "summary": "machines: VMs built from images, run on qemu or tart",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.4"
     },
     "ppm": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.4"
     },
     "psm": {
       "description": null,
       "package": "core/psm",
       "source": "core",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.5"
     },
     "wsm": {
       "description": null,
       "package": "core/wsm",
       "source": "core",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.51.0-dev.3"
+      "version": "0.51.0-dev.5"
     }
   }
 }
