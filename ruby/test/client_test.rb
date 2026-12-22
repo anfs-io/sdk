@@ -33,12 +33,78 @@ class ClientTest < Minitest::Test
   end
 
   %i[tcp unix].each do |kind|
-    define_method(:"test_the_socket_over_#{kind}_one_connection_each") do
-      client = Anfs.client(version_check: false, url: fake_socket(kind, "--grant", "read"))
+    define_method(:"test_the_socket_over_#{kind}_keeps_one_connection") do
+      @client = Anfs.client(version_check: false, url: fake_socket(kind, "--grant", "read"))
 
-      assert_equal "read", client.call("ppm.list")["grant"]
-      assert_equal "ppm.show", client.call("ppm.show", package: "x")["method"]
+      assert_equal "read", @client.call("ppm.list")["grant"]
+      assert_equal "ppm.show", @client.call("ppm.show", package: "x")["method"]
+      assert_equal 1, @accepts
     end
+  end
+
+  def test_the_token_line_goes_once_per_connection
+    log = File.join(tmpdir, "log")
+    url = with_env("FAKE_RPC_LOG" => log) { fake_socket(:tcp, "--token", "abc") }
+    @client = Anfs.client(version_check: false, url:, token: "abc")
+    with_env("FAKE_RPC_LOG" => log) { 3.times { @client.call("x.y") } }
+
+    lines = File.readlines(log).map { JSON.parse(it) }
+
+    assert_equal [{ "token" => "abc" }, 1, 2, 3], [lines.first, *lines.drop(1).map { it["id"] }]
+    assert_equal 1, @accepts
+  end
+
+  def test_several_requests_in_flight_on_one_connection_each_answered_as_it_is_ready
+    @client = Anfs.client(version_check: false, url: concurrent_socket)
+    done = Queue.new
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    threads = [1, 1].map { |s| Thread.new { done << [:slow, @client.call("fake.sleep", seconds: s)] } }
+    sleep 0.1
+    threads << Thread.new { done << [:quick, @client.call("x.y")] }
+
+    first = done.pop
+    threads.each(&:join)
+    took = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+
+    assert_equal [:quick, { "method" => "x.y", "conn" => 1 }], first
+    assert_operator took, :<, 1.8, "two 1 s requests were not in flight at once"
+    assert_equal 1, @accepts
+  end
+
+  def test_a_streaming_calls_lines_while_another_request_is_answered
+    @client = Anfs.client(version_check: false, url: concurrent_socket)
+    lines = []
+    stream = Thread.new { @client.call("fake.stream") { lines << it.line } }
+    sleep 0.05
+
+    assert_equal "x.y", @client.call("x.y")["method"]
+    assert_equal({ "exit" => 0 }, stream.value)
+    assert_equal %w[one two], lines
+  end
+
+  def test_a_dropped_connection_fails_what_was_in_flight_and_the_next_request_connects_again
+    @client = Anfs.client(version_check: false, url: concurrent_socket)
+    slow = Thread.new do
+      @client.call("fake.sleep", seconds: 1)
+    rescue Anfs::SDK::Error => e
+      e
+    end
+    sleep 0.1
+
+    assert_raises(Anfs::SDK::ConnectionError) { @client.call("fake.drop") }
+    assert_kind_of Anfs::SDK::ConnectionError, slow.value
+    assert_equal 2, @client.call("x.y")["conn"]
+  end
+
+  def test_an_idle_connection_is_opened_again
+    transport = Anfs::SDK::Transport::Socket.new(concurrent_socket, idle: 0.2)
+    @client = Anfs::SDK::Client.new(version_check: false, transport:)
+
+    assert_equal 1, @client.call("x.y")["conn"]
+    assert_equal 1, @client.call("x.y")["conn"]
+    sleep 0.3
+
+    assert_equal 2, @client.call("x.y")["conn"]
   end
 
   def test_the_token_line_goes_first_from_a_token_or_its_file

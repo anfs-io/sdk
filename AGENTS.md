@@ -35,7 +35,9 @@ cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and gene
 (`ruby/.bundle/config`): `bundle install` there, nothing installed by hand.
 
 - `client_test.rb`, `tools_test.rb`: against `test/support/fake-anfs-rpc`, a fake `anfs rpc`
-  speaking the protocol, over a pipe and over a socket as core's (a connection per process).
+  speaking the protocol, over a pipe and over a socket as core's per-connection one (a process
+  per connection), and a concurrent fake server as anfsd's (`concurrent_socket`: requests in
+  flight at once on one kept connection).
 - `result_test.rb`: typed results (fields, nesting, extras tolerated, open results as they are).
 - `request_test.rb`, `fake_test.rb`: requests built unsent; a client given a transport, and
   `Transport::Fake`.
