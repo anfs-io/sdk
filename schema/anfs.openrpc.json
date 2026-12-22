@@ -859,7 +859,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every resource of <kind> (blueprints, targets) in each organisation's\nsources, in priority order (--organization=<org>: one's only): its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its file cannot be read), the source it comes from\nand what it says of itself. --json has its file as JSON (spec), its\ndirectory, why it is refused, and its implementations (each folder of\nit that holds files, with them). Read only: applying them is another\ntool's",
+      "description": "Every resource of <kind> (blueprints, targets, agents) in each\norganisation's sources, in priority order (--organization=<org>: one's only): its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its file cannot be read), the source it comes from\nand what it says of itself. --json has its file as JSON (spec), its\ndirectory, why it is refused, and its implementations (each folder of\nit that holds files, with them). Read only: applying them is another\ntool's (agents: agm ls checks them)",
       "name": "anfs.catalog.list",
       "paramStructure": "by-name",
       "params": [
@@ -1124,7 +1124,7 @@
           }
         },
         {
-          "description": "blueprints or targets",
+          "description": "blueprints, targets or agents",
           "name": "kind",
           "required": true,
           "schema": {
@@ -1227,7 +1227,7 @@
           "type": "array"
         }
       },
-      "summary": "Every blueprint or target, read from the sources",
+      "summary": "Every blueprint, target or agent, read from the sources",
       "x-anfs-aliases": [],
       "x-anfs-command": "catalog list",
       "x-anfs-grant": "read",
@@ -1907,6 +1907,12 @@
             },
             "counts": {
               "properties": {
+                "agents": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
                 "blueprints": {
                   "type": [
                     "number",
@@ -6705,1547 +6711,6 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE. Without --all, the\nruns not ended and those that ended in the last day; a held run is held:rate or\nheld:queue (anfs agent unhandled: the events no run took). SPENT is what the\nrun cost in USD (~: estimated, its whole allowance; -: nothing recorded)",
-      "name": "anfs.agent.list",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Every run",
-          "name": "all",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Only the rows whose run matches: globs (--run=GLOBS)",
-          "name": "run",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
-          "name": "status",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose role matches: globs (--role=GLOBS)",
-          "name": "role",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
-          "name": "harness",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
-          "name": "job",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose spent matches: globs (--spent=GLOBS)",
-          "name": "spent",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
-          "name": "age",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
-          "name": "id",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose state matches: globs (--state=GLOBS)",
-          "name": "state",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose spent_usd matches: globs (--spent_usd=GLOBS)",
-          "name": "spent_usd",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "items": {
-            "properties": {
-              "age": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "harness": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "job": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "reason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "role": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "rule": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "run": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "space": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "spent": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "spent_usd": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "state": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "status": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "summary": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE",
-      "x-anfs-aliases": [
-        "ls"
-      ],
-      "x-anfs-command": "list",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "The events a rule rejected for its queue or its rate and never ran: EVENT\nSUBJECT RULE (space/rule) REASON AGE (anfs agent redispatch takes them)",
-      "name": "anfs.agent.unhandled",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Only the rows whose event matches: globs (--event=GLOBS)",
-          "name": "event",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose subject matches: globs (--subject=GLOBS)",
-          "name": "subject",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
-          "name": "age",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "items": {
-            "properties": {
-              "age": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "event": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "reason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "rule": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "space": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "subject": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "summary": "The events a rule rejected for its queue or rate, never run",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "unhandled",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "",
-      "name": "anfs.agent.show",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "run"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "description": "Its own record, as written",
-          "type": "object"
-        }
-      },
-      "summary": "A run: its record, the event that started it, its command line, its job",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "show",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "",
-      "name": "anfs.agent.logs",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Keep printing",
-          "name": "follow",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "run"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "type": "object"
-            },
-            {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
-            }
-          ],
-          "description": "Its own JSON, as written"
-        }
-      },
-      "summary": "A run's output as text (claude's stream rendered; --json: as written)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "logs",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent",
-      "x-anfs-write-if": "follow"
-    },
-    {
-      "description": "Stop a run: the cancel marker, SIGTERM to its process group (a run that is a\nsystemd unit: to every process of the unit), SIGKILL 30 s later; anfsd says\nrun.canceled. A run that has not started is canceled before it starts",
-      "name": "anfs.agent.stop",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Every run not ended",
-          "name": "all",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Do not ask",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[run]"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Stop a run",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "stop",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON AS HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this machine lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or its role's tools:, or the read-only default",
-      "name": "anfs.agent.rules",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
-          "name": "status",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose on matches: globs (--on=GLOBS)",
-          "name": "on",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose as matches: globs (--as=GLOBS)",
-          "name": "as",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
-          "name": "harness",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose tools matches: globs (--tools=GLOBS)",
-          "name": "tools",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
-          "name": "job",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
-          "name": "space_id",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only the rows whose tools_from matches: globs (--tools_from=GLOBS)",
-          "name": "tools_from",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "items": {
-            "properties": {
-              "as": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "harness": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "job": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "on": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "reason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "rule": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "space": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "space_id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "status": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "tools": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "tools_from": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "summary": "The dispatch rules of the installed spaces",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "rules",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "A run for an event after all: the event found by its id in the log,\nwhat the rules would do shown, then a request left for anfsd and SIGHUP. The run\nskips stale, rate and loop (it may still wait for its role's queue). Refused by\nanfsd: a disabled rule, a space whose dispatcher is none, an event the rule handled\n(unless --again) or has a run of not ended. With anfsd down the request waits for\nits start",
-      "name": "anfs.agent.redispatch",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Also when the rule already handled the event (a failed run's second try)",
-          "name": "again",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "Appended to the run's prompt",
-          "name": "note",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TEXT",
-            "x-anfs-repeat": false
-          }
-        },
-        {
-          "description": "Do not ask",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "",
-          "name": "event",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "event"
-          }
-        },
-        {
-          "description": "",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[rule]"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "A run for an event after all, found by its id in the log",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "redispatch",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "Pause dispatch: anfsd starts no run until anfs agent resume; what is queued\nwaits, nothing is dropped, working runs go on (anfs agent stop for them). The\nflag is ~/.local/state/anfsd/paused; anfsd's breaker writes it too, after\nANFSD_BREAKER runs failing in a row",
-      "name": "anfs.agent.pause",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Why (said by anfs bus status and anfsd's log)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TEXT",
-            "x-anfs-repeat": false
-          }
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Start no run until resume (queued runs wait; working ones go on)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "pause",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "",
-      "name": "anfs.agent.resume",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Start runs again after a pause (or the breaker)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "resume",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "",
-      "name": "anfs.agent.status",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "properties": {
-            "by": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "paused": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "reason": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "since": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "status": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      },
-      "summary": "Whether dispatch is paused, and why",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "status",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
-      "description": "What each rule would do with an event, starting and writing nothing: an event\nline (--event FILE, - for stdin) or one built from --type, --subject, --data K=V\n(again for more) and --space; the space.yml files to read instead of the installed\nspaces' may follow",
-      "name": "anfs.agent.match",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        },
-        {
-          "description": "",
-          "name": "args",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[args...]"
-          }
-        },
-        {
-          "description": "Words the command passes on, appended as given",
-          "name": "passthrough",
-          "required": false,
-          "schema": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "type": "object"
-            },
-            {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
-            }
-          ],
-          "description": "Its own JSON, as written"
-        }
-      },
-      "summary": "What each rule would do with an event, writing nothing",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "match",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/anfsd",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs agent"
-    },
-    {
       "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, the\nshipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\nwhen pcm is installed (its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result, its report); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats)",
       "name": "anfs.bus.status",
       "paramStructure": "by-name",
@@ -9469,7 +7934,7 @@
           }
         },
         {
-          "description": "The run's log (anfs agent logs)",
+          "description": "The run's log (agm run logs)",
           "name": "log",
           "required": false,
           "schema": {
@@ -9800,7 +8265,7 @@
       "x-anfs-tool": "anfs inbox"
     },
     {
-      "description": "Unhandled work: a run of the event after all (anfs agent redispatch: stale,\nrate and loop skipped; a run held for the rate leaves that hold; after a failed\nverify: or a decision, it continues in the job)",
+      "description": "Unhandled work: a run of the event after all (agm redispatch: stale,\nrate and loop skipped; a run held for the rate leaves that hold; after a failed\nverify: or a decision, it continues in the job)",
       "name": "anfs.inbox.redispatch",
       "paramStructure": "by-name",
       "params": [
@@ -10807,12 +9272,12 @@
       "x-anfs-tool": "anfs work"
     },
     {
-      "description": "Available packages, and the version installed; an installed package no\nsource has any more too (gone). --status=installed,outdated,gone: what is\ninstalled; --categories=ai: a category's (ppm category list: the\ncategories). --json has who asked for each (by)\n\nWhat is installed (and outdated, and gone) by default; --all adds what the\nsources have that is not installed. --json is every package, always.",
+      "description": "Available packages, and the version installed; an installed package no\nsource has any more too (gone). --status=installed,outdated,gone: what is\ninstalled; --categories=ai: a category's (ppm category list: the\ncategories). --json has who asked for each (by)\n\nWhat is installed (and outdated, and gone) by default; --all adds what the\nsources have that is not installed. --json is every package, always. Inside\nan organisation's folder with ANFS_SCOPE=directory, only its packages; --all,\nevery one's.",
       "name": "ppm.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every package the sources have, installed or not",
+          "description": "Every package the sources have, installed or not; every organisation's",
           "name": "all",
           "required": false,
           "schema": {
@@ -13448,12 +11913,12 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), explicit (only an explicit source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<org> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. What runs is pcm ps",
+      "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), explicit (only an explicit source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<org> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. Inside an organisation's folder with ANFS_SCOPE=directory,\nonly its sources' containers; -a, every one's. What runs is pcm ps",
       "name": "pcm.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The catalog too, in a project",
+          "description": "The catalog too, in a project; every organisation's",
           "name": "all",
           "required": false,
           "schema": {
@@ -21930,7 +20395,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every source's skill too, recorded or not",
+          "description": "Every source's skill too, recorded or not; every organisation's",
           "name": "all",
           "required": false,
           "schema": {
@@ -22791,6 +21256,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -23551,7 +22024,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. Installed too when the space around it is",
+      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in ~/spaces/anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is",
       "name": "wsm.new",
       "paramStructure": "by-name",
       "params": [
@@ -23781,6 +22254,14 @@
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -25031,6 +23512,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -25414,6 +23903,307 @@
       "x-anfs-tool": "wsm"
     },
     {
+      "description": "Each MCP server an installed space declares in its space.yml's mcp: SERVER\nSPACE KIND (stdio: a command; http: a url, its headers from a command). wsm\nhands them to each harness's adapter at wsm install and wsm mcp sync; what\neach harness has is agm check's",
+      "name": "wsm.mcp.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose server matches: globs (--server=GLOBS)",
+          "name": "server",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose entry matches: globs (--entry=GLOBS)",
+          "name": "entry",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "",
+          "name": "spec",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[spec]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "dir": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "server": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Each MCP server an installed space declares (mcp:)",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "mcp list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Hand each installed space's MCP servers (mcp:) to every harness adapter\n(~/.local/lib/wsm.d/<package>/mcp), which writes them where its harness reads\na project's (wsm install does this too)",
+      "name": "wsm.mcp.sync",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Say what would be done",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "spec",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[spec]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Hand the spaces' MCP servers to every harness's adapter",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "mcp sync",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
       "description": "Remove a space's declared skills from it (a SPEC), or one of them\n(<space id>/<name>); skills it does not declare stay",
       "name": "wsm.skill.remove",
       "paramStructure": "by-name",
@@ -25706,7 +24496,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/wsm/space.schema.yml): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. anfsd's keys are anfsd's (anfs agent rules). Exit 1 on\nan error",
+      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/wsm/space.schema.yml): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. anfsd's keys are anfsd's (agm rules). Exit 1 on\nan error",
       "name": "wsm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -27720,6 +26510,4286 @@
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "The agents the sources define (agents/<name>/agent.yml, the catalog kind\nagents/): AGENT STATUS HARNESS RUN DESCRIPTION. STATUS is ok, invalid (it\nbreaks its schema: agm show says where) or refused (two of an organisation's\nsources define it). RUN is always (kept running by anfsd) or event (started\nby a rule). Inside an organisation's folder with ANFS_SCOPE=directory, only\nits agents; --all, every one's",
+      "name": "agm.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every organisation's, wherever you are",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose agent matches: globs (--agent=GLOBS)",
+          "name": "agent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose run matches: globs (--run=GLOBS)",
+          "name": "run",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose organization matches: globs (--organization=GLOBS)",
+          "name": "organization",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose source matches: globs (--source=GLOBS)",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose role matches: globs (--role=GLOBS)",
+          "name": "role",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose model matches: globs (--model=GLOBS)",
+          "name": "model",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose budget_usd matches: globs (--budget_usd=GLOBS)",
+          "name": "budget_usd",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose error matches: globs (--error=GLOBS)",
+          "name": "error",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose spec matches: globs (--spec=GLOBS)",
+          "name": "spec",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "agent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "budget_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "organization": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "run": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spec": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The agents the sources define, and whether each is valid",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "agent",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "agent"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "agent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "budget_usd": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "findings": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "harness": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "instructions": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mcp": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "run": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skills": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spaces": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "toolkit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tools": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "wake": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "where": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One agent: its definition, what it gets, the spaces that run it",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The harnesses: each installed package whose package.yml says it is one\n(meta.harness): HARNESS STATUS PACKAGE VERSION. STATUS is ok, no-adapter (agm\ncan sync what it reads, not run its agents: its package ships no\n~/.local/lib/agm.d/<package>/adapter), missing (its command is not on PATH) or,\nwith --all, available (a source has it, not installed)",
+      "name": "agm.harness.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Also those the sources have, not installed",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
+          "name": "version",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose title matches: globs (--title=GLOBS)",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose command matches: globs (--command=GLOBS)",
+          "name": "command",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose adapter matches: globs (--adapter=GLOBS)",
+          "name": "adapter",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose skills matches: globs (--skills=GLOBS)",
+          "name": "skills",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose instructions matches: globs (--instructions=GLOBS)",
+          "name": "instructions",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose mcp matches: globs (--mcp=GLOBS)",
+          "name": "mcp",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose hooks matches: globs (--hooks=GLOBS)",
+          "name": "hooks",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "adapter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "command": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hooks": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "instructions": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "mcp": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "package": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "skills": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The harnesses installed, and whether agm can run each",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "harness list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.harness.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "harness",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "harness"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "adapter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "agents": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "command": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "harness": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hooks": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "instructions": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "mcp": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "package": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skills": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One harness: its package, its adapter, what it reads where",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "harness show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The session hosts: each installed package whose package.yml says it is one\n(meta.session_host): HOST STATUS PACKAGE. STATUS is ok, no-adapter (no\n~/.local/lib/agm.d/<package>/session-host) or, with --all, available.\nCURRENT is the one agm uses: AGM_SESSION_HOST's, else the highest priority\n(meta.session_host.priority, 0 when absent)",
+      "name": "agm.host.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Also those the sources have, not installed",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose host matches: globs (--host=GLOBS)",
+          "name": "host",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose current matches: globs (--current=GLOBS)",
+          "name": "current",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose priority matches: globs (--priority=GLOBS)",
+          "name": "priority",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose adapter matches: globs (--adapter=GLOBS)",
+          "name": "adapter",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "adapter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "current": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "host": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "package": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "priority": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The session hosts installed, and whether agm can use each",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "host list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Give every installed harness what is declared for it: your instructions file\n(AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm sync: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks. -n says what it\nwould do (agm check's rows)",
+      "name": "agm.sync",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Say what would be done (agm check)",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Give every harness the instructions, skills and MCP servers declared",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "sync",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "What is declared against what each harness has: HARNESS PART SCOPE STATUS\nDETAIL, a row per harness and part (instructions, skills, mcp, hooks) and\nscope (user, or a space). STATUS is ok, missing (agm sync puts it there),\npartial, replaced (something else is there: yours, left as it is) or skipped\n(the harness cannot say). Exit 1 when anything is not ok",
+      "name": "agm.check",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose part matches: globs (--part=GLOBS)",
+          "name": "part",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose scope matches: globs (--scope=GLOBS)",
+          "name": "scope",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "part": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scope": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Drift: what is declared against what each harness has",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "check",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
+      "name": "agm.config.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "As export lines for eval (what is from the environment left out)",
+          "name": "export",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose value matches: globs (--value=GLOBS)",
+          "name": "value",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Every setting: its value and where it is from",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "config list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.config.get",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "setting"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Print a setting's value; exit 1 when it has none",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config get",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.config.set",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "assignment",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "assignment..."
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Set settings in agm.local.env (NAME=VALUE)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config set",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.config.unset",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "setting..."
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Take settings out of agm.local.env",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config unset",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Start a space's long-running agents (its agents: entries with run: always):\nanfsd starts each and keeps it running, restarting one that ends (a backoff;\nfive ends in ten minutes: crashed, until agm up again), within its\nbudget_usd per 24 h, and never while dispatch is paused. With anfsd down\nthe wish waits for its start. SPACE: a wsm space; none, the one at .",
+      "name": "agm.up",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Only this one",
+          "name": "agent",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "NAME",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Start a space's long-running agents (anfsd keeps them running)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "up",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.down",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Only this one",
+          "name": "agent",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "NAME",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Stop a space's long-running agents, and keep them stopped",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "down",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The long-running agents the spaces declare (one space's, given one): AGENT\nSTATUS HARNESS SPENT SINCE. STATUS is anfsd's: running, starting, backoff,\ncrashed, budget (its budget_usd spent in 24 h: stopped until older spend\nleaves the window), paused (dispatch is paused), down (agm down), off\n(ANFSD_AGENTS=off, or the space's dispatcher: none), invalid, or not started\n(anfsd has not seen it). SPENT: USD in the last 24 h, of its budget",
+      "name": "agm.status",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose agent matches: globs (--agent=GLOBS)",
+          "name": "agent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose spent matches: globs (--spent=GLOBS)",
+          "name": "spent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose since matches: globs (--since=GLOBS)",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
+          "name": "space_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose role matches: globs (--role=GLOBS)",
+          "name": "role",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose definition matches: globs (--definition=GLOBS)",
+          "name": "definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose session matches: globs (--session=GLOBS)",
+          "name": "session",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose pid matches: globs (--pid=GLOBS)",
+          "name": "pid",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose restarts matches: globs (--restarts=GLOBS)",
+          "name": "restarts",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose spent_usd matches: globs (--spent_usd=GLOBS)",
+          "name": "spent_usd",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose budget_usd matches: globs (--budget_usd=GLOBS)",
+          "name": "budget_usd",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose updated matches: globs (--updated=GLOBS)",
+          "name": "updated",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "",
+          "name": "space_arg",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "agent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "budget_usd": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "definition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dir": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pid": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "restarts": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spent_usd": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "A space's long-running agents: running, stopped, and their spend",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "status",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Join a long-running agent's session at your terminal, as its harness allows\n(its adapter says how): agm stops it (down), runs the harness on its session\nhere, and starts it again when you leave (up). AGENT is <space>/<role>",
+      "name": "agm.attach",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "agent",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "agent"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Join a running agent's session at your terminal",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "attach",
+      "x-anfs-grant": "terminal",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE. Without --all, the\nruns not ended and those that ended in the last day; a held run is held:rate or\nheld:queue (agm unhandled: the events no run took). SPENT is what the\nrun cost in USD (~: estimated, its whole allowance; -: nothing recorded)",
+      "name": "agm.run.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every run",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose run matches: globs (--run=GLOBS)",
+          "name": "run",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose role matches: globs (--role=GLOBS)",
+          "name": "role",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose spent matches: globs (--spent=GLOBS)",
+          "name": "spent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
+          "name": "age",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose state matches: globs (--state=GLOBS)",
+          "name": "state",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose spent_usd matches: globs (--spent_usd=GLOBS)",
+          "name": "spent_usd",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "age": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "job": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "run": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spent_usd": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The runs: RUN STATUS RULE ROLE SPACE HARNESS JOB SPENT AGE",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "run list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The events a rule rejected for its queue or its rate and never ran: EVENT\nSUBJECT RULE (space/rule) REASON AGE (agm redispatch takes them)",
+      "name": "agm.unhandled",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose event matches: globs (--event=GLOBS)",
+          "name": "event",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose subject matches: globs (--subject=GLOBS)",
+          "name": "subject",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
+          "name": "age",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "age": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "event": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The events a rule rejected for its queue or rate, never run",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "unhandled",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.run.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "run",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "run"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "description": "Its own record, as written",
+          "type": "object"
+        }
+      },
+      "summary": "A run: its record, the event that started it, its command line, its job",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "run show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.run.logs",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Keep printing",
+          "name": "follow",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "run",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "run"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "A run's output, or a long-running agent's session (<space>/<role>)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "run logs",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm",
+      "x-anfs-write-if": "follow"
+    },
+    {
+      "description": "Stop a run: the cancel marker, SIGTERM to its process group (a run that is a\nsystemd unit: to every process of the unit), SIGKILL 30 s later; anfsd says\nrun.canceled. A run that has not started is canceled before it starts",
+      "name": "agm.run.stop",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every run not ended",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "run",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[run]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Stop a run",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "run stop",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON AS HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this machine lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or its role's tools:, or the read-only default",
+      "name": "agm.rules",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose on matches: globs (--on=GLOBS)",
+          "name": "on",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose as matches: globs (--as=GLOBS)",
+          "name": "as",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose tools matches: globs (--tools=GLOBS)",
+          "name": "tools",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
+          "name": "space_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose tools_from matches: globs (--tools_from=GLOBS)",
+          "name": "tools_from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "as": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "job": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tools": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tools_from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The dispatch rules of the installed spaces",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "rules",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "A run for an event after all: the event found by its id in the log,\nwhat the rules would do shown, then a request left for anfsd and SIGHUP. The run\nskips stale, rate and loop (it may still wait for its role's queue). Refused by\nanfsd: a disabled rule, a space whose dispatcher is none, an event the rule handled\n(unless --again) or has a run of not ended. With anfsd down the request waits for\nits start",
+      "name": "agm.redispatch",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Also when the rule already handled the event (a failed run's second try)",
+          "name": "again",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Appended to the run's prompt",
+          "name": "note",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TEXT",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "event",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "event"
+          }
+        },
+        {
+          "description": "",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[rule]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "A run for an event after all, found by its id in the log",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "redispatch",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Pause dispatch: anfsd starts no run until agm resume; what is queued\nwaits, nothing is dropped, working runs go on (agm run stop for them). The\nlong-running agents stop, and start again on resume. The flag is\n~/.local/state/anfsd/paused; anfsd's breaker writes it too, after\nANFSD_BREAKER runs failing in a row",
+      "name": "agm.pause",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Why (said by anfs bus status and anfsd's log)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TEXT",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Start no run and run no long-running agent until resume",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "pause",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.resume",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Start runs again after a pause (or the breaker)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "resume",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.paused",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paused": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "Whether dispatch is paused, and why",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "paused",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "What each rule would do with an event, starting and writing nothing: an event\nline (--event FILE, - for stdin) or one built from --type, --subject, --data K=V\n(again for more) and --space; the space.yml files to read instead of the installed\nspaces' may follow",
+      "name": "agm.match",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "args",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[args...]"
+          }
+        },
+        {
+          "description": "Words the command passes on, appended as given",
+          "name": "passthrough",
+          "required": false,
+          "schema": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "What each rule would do with an event, writing nothing",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "match",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
     },
     {
       "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree, its sources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs and needs_line, after and blocks, merged,\nunmerged, branches, commits, tasks_done, tasks_total, url (its page in the\nanfs ui: DSM_UI_URL; empty when that is), store (the docs store's label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID.",
@@ -38786,19 +41856,19 @@
     "anfs/kernel"
   ],
   "x-anfs-tools": {
+    "agm": {
+      "description": null,
+      "package": "anfs/agm",
+      "source": "anfs/kernel",
+      "summary": "the agent manager: agents, harnesses, and what each runs",
+      "version": "0.51.0-dev.7"
+    },
     "anfs": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
       "version": "0.51.0-dev.7"
-    },
-    "anfs agent": {
-      "description": null,
-      "package": "anfs/anfsd",
-      "source": "anfs/kernel",
-      "summary": "the runs anfsd's dispatch started, and the rules that start them",
-      "version": "0.51.0-dev.3"
     },
     "anfs bus": {
       "description": null,
