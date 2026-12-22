@@ -4045,7 +4045,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Write a new tool into a source's packages/<name>/ (the package\n<org>/<name>): package.yml, the\ncommand on core's libraries (a list, show, the config group; with\n--records install and remove that record who asked, --by), its\n<name>.env, completion, tests/<name>.bats and a README. It installs and\npasses its tests as written; replace its example items with what it\nmanages. The anfs-tool skill has the rules. Refuses a package that is\nthere (73).",
+      "description": "Write a new tool into a source's packages/<name>/ (the package\n<org>/<name>): package.yml, the\ncommand on core's libraries (a list, show, the config group; with\n--records install and remove that record who asked, --by), its\n<name>.env, completion, tests/<name>.bats and a README. It installs and\npasses its tests as written; replace its example items with what it\nmanages. The anfs-tool skill has the rules. Refuses a package that is\nthere (73). --commit commits it in the source.",
       "name": "anfs.tool.new",
       "paramStructure": "by-name",
       "params": [
@@ -4078,6 +4078,22 @@
         {
           "description": "With install and remove that record who asked (record.sh, --by)",
           "name": "records",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
           "required": false,
           "schema": {
             "type": "boolean"
@@ -11079,6 +11095,22 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -11180,6 +11212,22 @@
           }
         },
         {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -11245,6 +11293,22 @@
         {
           "description": "Do not ask before deleting the claimed copies",
           "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
           "required": false,
           "schema": {
             "type": "boolean"
@@ -18246,7 +18310,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "A new resource, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy)",
+      "description": "A new resource, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy).\nWith --source, --commit commits it there",
       "name": "pmm.image.new",
       "paramStructure": "by-name",
       "params": [
@@ -18287,6 +18351,22 @@
             ],
             "x-anfs-kind": "SOURCE",
             "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
           }
         },
         {
@@ -21615,7 +21695,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), the coordinator policy wsm\ninstall recorded beside what space.yml asks now, and its space.yml as\nwritten. Its stores and its guard are not wsm's (stores:, guard:)",
+      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy (coordinator:\nand anfs:, each value's layer named: space.yml, WSM_ANFS or wsm's default;\n--json merged: values, provenance, layers), the policy wsm install recorded beside\nthat policy, and its space.yml as written. Its stores and its guard are not wsm's (stores:, guard:)",
       "name": "wsm.show",
       "paramStructure": "by-name",
       "params": [
@@ -21727,6 +21807,12 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "merged": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "note": {
               "type": [
@@ -22024,10 +22110,26 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in ~/spaces/anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is",
+      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in ~/spaces/anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source",
       "name": "wsm.new",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -22077,6 +22179,22 @@
       "name": "wsm.add",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -22977,6 +23095,107 @@
       "summary": "Push the current branch of each clone to its upstream",
       "x-anfs-aliases": [],
       "x-anfs-command": "repo push",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Move REPOSITORY (as repo list names it, or a bare name from the directory)\nto SPACE: its entry leaves its space's space.yml for SPACE's, comments and\nkeys kept, and its clone moves in one rename, so its uncommitted changes,\nstashes, branches and worktrees go with it (the worktrees elsewhere are\nrepaired). A source: entry's link moves; the source stays where anfs keeps\nit. Refused when something is at the new place, or it is on another\nfilesystem. As mv: silent when it is done, -v says each step as it is\ndone, -n each step it would take; it asks first only with -i. --commit\ncommits the two space.yml in their sources",
+      "name": "wsm.repo.move",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Say every step, change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Say each step as it is done",
+          "name": "verbose",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Ask before moving (as mv -i)",
+          "name": "interactive",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "repository",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "repository"
+          }
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "space"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Move a repository to another space, its clone with it",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "repo move",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -24282,6 +24501,22 @@
           }
         },
         {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -24439,13 +24674,29 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, from the old shape to the new (anfs-pvkbg:\nthe top-level keys are the space's resources): a repository's role: docs or\nregister becomes stores: {docs:, register:} by its name, role: reference the\nguard's except: of the space whose docs store reads it; policy: becomes\nguard: {level:} (guard), notices: and approvals: at the top; the sources\nstores.also, guard.also (and policy's governs) and links: name become\nrepositories entries with source: (linked into the space; the rest is\ndropped and said), and those keys go;\ndispatch: becomes rules: (as: is wake:); a file of two YAML documents (an id:\nabove a ---) one. Comments are kept where yq keeps them; nothing is\ncommitted. A space already in the new shape is left as it is",
+      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, from the old shape to the new (anfs-pvkbg:\nthe top-level keys are the space's resources): a repository's role: docs or\nregister becomes stores: {docs:, register:} by its name, role: reference the\nguard's except: of the space whose docs store reads it; policy: becomes\nguard: {level:} (guard), notices: and approvals: at the top; the sources\nstores.also, guard.also (and policy's governs) and links: name become\nrepositories entries with source: (linked into the space; the rest is\ndropped and said), and those keys go;\ndispatch: becomes rules: (as: is wake:); a file of two YAML documents (an id:\nabove a ---) one. Comments are kept where yq keeps them; --commit commits\nthem in their sources. A space already in the new shape is left as it is",
       "name": "wsm.migrate",
       "paramStructure": "by-name",
       "params": [
         {
           "description": "Print each file's diff, write nothing",
           "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
           "required": false,
           "schema": {
             "type": "boolean"
