@@ -7,7 +7,7 @@ require "anfs/sdk/fake"
 class FakeTest < Minitest::Test
   Fake = Anfs::SDK::Transport::Fake
 
-  def client(answers = {}, &) = Anfs.client(transport: Fake.new(answers, &))
+  def client(results = {}, &) = Anfs.client(transport: Fake.new(results, &))
 
   def test_a_client_uses_the_transport_it_is_given
     fake = Fake.new("dsm.list" => [{ "id" => "anfs-x" }])
@@ -22,21 +22,21 @@ class FakeTest < Minitest::Test
   def test_a_transport_must_have_the_interface
     error = assert_raises(ArgumentError) { Anfs.client(transport: Object.new) }
 
-    assert_match(/answers request, url, close; Object has no request, url, close/, error.message)
+    assert_match(/has request, url, close; Object has no request, url, close/, error.message)
   end
 
-  def test_answers_by_method_and_params_a_method_alone_with_none
+  def test_results_by_method_and_params_a_method_alone_with_none
     anfs = client(["psm.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.list" => [])
 
     assert_equal "stack/hi", anfs.psm.show(skill: "stack/hi").skill
     assert_empty anfs.pmm.list
     error = assert_raises(Anfs::SDK::MethodNotFound) { anfs.psm.show(skill: "stack/other") }
-    assert_equal 'the fake has no answer for psm.show {"skill":"stack/other"}', error.message
+    assert_equal 'the fake has no result for psm.show {"skill":"stack/other"}', error.message
   end
 
-  def test_a_block_gets_the_method_the_wire_params_and_whether_it_streams
+  def test_a_block_gets_the_method_the_wire_params_and_whether_it_is_streaming
     seen = []
-    anfs = client { |method, params, stream| seen << [method, params, stream] and nil }
+    anfs = client { |method, params, streaming| seen << [method, params, streaming] and nil }
 
     anfs.call("x.y", key: :value, n: 1)
     anfs.call("x.z") { nil }
@@ -50,8 +50,8 @@ class FakeTest < Minitest::Test
     anfs.dsm.list(state: "draft")
     anfs.ppm.install(package_spec: "stack/ruby") { nil }
 
-    assert_equal [Fake::Asked.new(method: "dsm.list", params: { "state" => "draft" }, stream: false),
-                  Fake::Asked.new(method: "ppm.install", params: { "package_spec" => "stack/ruby" }, stream: true)],
+    assert_equal [Fake::Asked.new(method: "dsm.list", params: { "state" => "draft" }, streaming: false),
+                  Fake::Asked.new(method: "ppm.install", params: { "package_spec" => "stack/ruby" }, streaming: true)],
                  fake.asked
     assert_equal Anfs::SDK::Request.of("dsm.list", state: "draft"), fake.asked.first.request
   end
@@ -67,14 +67,15 @@ class FakeTest < Minitest::Test
     assert_raises(Anfs::SDK::ConnectionError) { anfs.call("a.down") }
   end
 
-  def test_a_stream_yields_its_lines_then_exit_0_or_its_error
-    anfs = client("a.ok" => %w[one two], "a.item" => Fake.stream([{ "item" => "stack/ruby", "status" => "installed" }]),
-                  "a.bad" => Fake.stream(["booting"], error: Fake.failed("pmm: alpha: no image", exit: 2)))
+  def test_a_streaming_call_yields_its_lines_then_exit_0_or_its_error
+    anfs = client("a.ok" => %w[one two],
+                  "a.item" => Fake.streaming([{ "item" => "stack/ruby", "status" => "installed" }]),
+                  "a.bad" => Fake.streaming(["booting"], error: Fake.failed("pmm: alpha: no image", exit: 2)))
     lines = []
 
     assert_equal({ "exit" => 0 }, anfs.call("a.ok") { lines << it.line })
     anfs.call("a.item") { lines << it.line }
-    error = assert_raises(Anfs::SDK::RunFailed) { anfs.call("a.bad") { lines << it.line } }
+    error = assert_raises(Anfs::SDK::CallFailed) { anfs.call("a.bad") { lines << it.line } }
 
     assert_equal ["one", "two", "  stack/ruby  installed", "booting"], lines
     assert_equal [2, "pmm: alpha: no image"], [error.exit_code, error.message]

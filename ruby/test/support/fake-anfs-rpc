@@ -3,14 +3,14 @@
 
 # A fake `anfs rpc` for the SDK's tests: JSON-RPC 2.0, a request per line until EOF, as core's.
 #   fake-anfs-rpc rpc [--grant read|write] [--token TOKEN]
-# Any method answers {"method", "params", "grant"}, but:
-#   fake.stream   run.output: two lines, an action's object, one for another id; then {"exit":0}
+# Any method returns {"method", "params", "grant"}, but:
+#   fake.streaming   call.output: two lines, an action's object, one for another id; then {"exit":0}
 #   fake.fail     the error of params code (and message, data)
-#   fake.sleep    sleeps params seconds, then answers
-#   fake.die      exits 3 without an answer, "fake: died" on stderr
+#   fake.sleep    sleeps params seconds, then responds
+#   fake.die      exits 3 without a response, "fake: died" on stderr
 #   fake.garbage  a line that is not JSON
-# A request without an id is not answered. --token: the first line must be {"token":TOKEN}, else
-# -32001 (id null) and exit 1 (the listener's TCP mode). FAKE_RPC_LOG: each line read, appended.
+# A request without an id gets no response. --token: the first line must be {"token":TOKEN}, else
+# -32001 (id null) and exit 1 (the socket's TCP mode). FAKE_RPC_LOG: each line read, appended.
 
 require "json"
 
@@ -20,13 +20,13 @@ token = args[args.index("--token") + 1] if args.include?("--token")
 log = ENV.fetch("FAKE_RPC_LOG", nil)
 $stdout.sync = true
 
-def answer(id, result) = puts(JSON.generate(jsonrpc: "2.0", id:, result:))
+def respond(id, result) = puts(JSON.generate(jsonrpc: "2.0", id:, result:))
 
 def failure(id, code, message, data = nil)
   puts(JSON.generate(jsonrpc: "2.0", id:, error: { code:, message:, data: }.compact))
 end
 
-def output(id, **out) = puts(JSON.generate(jsonrpc: "2.0", method: "run.output", params: { id:, **out }))
+def output(id, **out) = puts(JSON.generate(jsonrpc: "2.0", method: "call.output", params: { id:, **out }))
 
 first = true
 $stdin.each_line do |line|
@@ -49,21 +49,21 @@ $stdin.each_line do |line|
   id = request["id"]
   params = request["params"] || {}
   case request["method"]
-  when "fake.stream"
+  when "fake.streaming"
     output(id, out: "one")
     output(id + 1, out: "another request's")
     output(id, data: { "item" => "stack/ruby", "status" => "installed", "detail" => "3.4" })
     output(id, out: "two")
-    answer(id, { "exit" => 0 })
+    respond(id, { "exit" => 0 })
   when "fake.fail" then failure(id, params["code"], params["message"].to_s, params["data"])
   when "fake.sleep"
     sleep params["seconds"].to_f
-    answer(id, "slept")
+    respond(id, "slept")
   when "fake.die"
     warn "fake: died"
     exit 3
   when "fake.garbage" then puts "not json"
-  else answer(id, { "method" => request["method"], "params" => params, "grant" => grant })
+  else respond(id, { "method" => request["method"], "params" => params, "grant" => grant })
   end
 rescue JSON::ParserError
   failure(nil, -32_700, "not JSON")

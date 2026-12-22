@@ -47,19 +47,19 @@ class LiveTest < Minitest::Test
     assert_match(/under --grant read/, error.message)
   end
 
-  def test_a_read_streams
+  def test_a_read_is_a_streaming_call
     lines = []
 
     assert_equal({ "exit" => 0 }, @client.ppm.list { lines << it.line })
     refute_empty lines
   end
 
-  def test_the_listener_when_there_is_one
-    client = Anfs.client(listener: true, grant: "read")
+  def test_the_socket_when_there_is_one
+    client = Anfs.client(socket: true, grant: "read")
     begin
       versions = client.anfs.version
     rescue Anfs::SDK::ConnectionError => e
-      skip "no listener: #{e.message}"
+      skip "no socket: #{e.message}"
     end
 
     assert_equal Anfs::SDK::SCHEMA_VERSION, versions.release

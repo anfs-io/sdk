@@ -46,10 +46,10 @@ class ToolsTest < Minitest::Test
     assert_equal({ "name" => "web" }, @client.pmm.run(name: "web")["params"])
   end
 
-  def test_a_tools_method_streams_with_a_block
+  def test_a_tools_method_is_a_streaming_call_with_a_block
     sent = @client.ppm.install(package_spec: "x") { nil }
 
-    assert_equal({ "package_spec" => "x", "stream" => true }, sent["params"])
+    assert_equal({ "package_spec" => "x", "streaming" => true }, sent["params"])
   end
 
   def test_the_apis_own_methods

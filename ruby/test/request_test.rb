@@ -16,7 +16,7 @@ class RequestTest < Minitest::Test
     assert_equal(request, Anfs::SDK.request { it.dsm.state(id: "anfs-x", state: "done", repo: "anfs-dev/docs") })
   end
 
-  def test_a_group_and_a_stream_method_build_too
+  def test_a_group_and_a_streaming_method_build_too
     assert_equal(Anfs::SDK::Request.of("pmm.image.list"), Anfs::SDK.request { it.pmm.image.list })
     assert_equal(Anfs::SDK::Request.of("ppm.install", package_spec: "stack/ruby"),
                  Anfs::SDK.request { it.ppm.install(package_spec: "stack/ruby") { nil } })
