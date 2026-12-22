@@ -28174,7 +28174,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "What is declared against what each harness has: HARNESS PART SCOPE STATUS\nDETAIL, a row per harness and part (instructions, skills, mcp, hooks) and\nscope (user, or a space). STATUS is ok, missing (agm sync puts it there),\npartial, replaced (something else is there: yours, left as it is) or skipped\n(the harness cannot say). Exit 1 when anything is not ok (through the\ntoolkit API 0: the rows say it)",
+      "description": "What is declared against what each harness has: HARNESS PART SCOPE STATUS\nDETAIL, a row per harness and part (instructions, skills, mcp, hooks, guard) and\nscope (user, or a space). STATUS is ok, missing (agm sync puts it there),\npartial, replaced (something else is there: yours, left as it is) or skipped\n(the harness cannot say). Exit 1 when anything is not ok (through the\ntoolkit API 0: the rows say it)",
       "name": "agm.check",
       "paramStructure": "by-name",
       "params": [
@@ -28416,6 +28416,874 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "check",
       "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The guard in effect on each installed space (its space.yml's guard:, in the\ncascade organisation, ancestors, space, then AGM_GUARD_LEVEL): LEVEL block,\nwarn or off (- when no layer states one: not governed), FROM the layer that\nsays it (a space, or AGM_GUARD_LEVEL), REPOS the repositories it covers (the\nspace's own, but its docs stores and guard.except). agm help guard",
+      "name": "agm.guard.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose level matches: globs (--level=GLOBS)",
+          "name": "level",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose repos matches: globs (--repos=GLOBS)",
+          "name": "repos",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose errors matches: globs (--errors=GLOBS)",
+          "name": "errors",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose unresolved matches: globs (--unresolved=GLOBS)",
+          "name": "unresolved",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "dir": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "errors": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "level": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "repos": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unresolved": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Each installed space's guard: SPACE LEVEL FROM REPOS",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "guard list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "SPACE: a wsm space; none, the one at the current directory. Layers: what\neach of the cascade's space.yml files states (organisation first). Errors:\nwhat is wrong with the space's guard: (the guard is skipped there);\nUnresolved: except's names that are no repository",
+      "name": "agm.guard.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "errors": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "layers": {
+              "items": {
+                "properties": {
+                  "guard": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "level": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "level_from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "repos": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "skip": {
+              "properties": {
+                "by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "space": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "space": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unresolved": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One space's guard: its level, each layer, the repos covered, a live skip",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "guard show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "One line per finding (nothing when it is not governed or allowed on a\nbranch); --json: {path, space, repo, branch, default, level, verdict, reason,\nskip}. verdict is \"not governed\", \"allowed\", \"warn\" or \"block\". Exit 1\nfor block, else 0. A path that does not exist yet is checked by where it\nwill go. The harnesses' adapters run it before an agent's edit",
+      "name": "agm.guard.check",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "path"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "Whether <path> may be changed now, by its space's guard",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "guard check",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The person's to run, at a terminal, never an agent's: refused over the API,\nand when AGM_AGENT or DSM_AGENT is set (77). `agm skip <reason>` is this.\nIt covers the space (default: the current directory's) and the spaces below\nit that inherit its guard",
+      "name": "agm.skip.new",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The space (default: the current directory's)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "space",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "How long: 30m, 2h, 1h30m (default 1h, at most 24h)",
+          "name": "for",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "duration",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "",
+          "name": "reason",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "reason..."
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Let changes through for a while (default 1h, at most 24h), recorded",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "skip new",
+      "x-anfs-grant": "terminal",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "STATUS is live, ended (agm skip end) or expired",
+      "name": "agm.skip.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose until matches: globs (--until=GLOBS)",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose by matches: globs (--by=GLOBS)",
+          "name": "by",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only the rows whose at matches: globs (--at=GLOBS)",
+          "name": "at",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "until": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The live skips and the last 20: SPACE STATUS UNTIL REASON BY",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "skip list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.skip.end",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The space (default: the current directory's)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "space",
+            "x-anfs-repeat": false
+          }
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "End a space's live skip now",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "skip end",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -40988,8 +41856,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "join",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41033,8 +41901,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "set",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41115,8 +41983,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "status",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41202,8 +42070,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41500,8 +42368,8 @@
       ],
       "x-anfs-command": "serve list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41545,8 +42413,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "serve apply",
       "x-anfs-grant": "terminal",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41582,8 +42450,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "prereqs",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41687,8 +42555,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "info",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41921,8 +42789,8 @@
       ],
       "x-anfs-command": "config list",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -41970,8 +42838,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -42033,8 +42901,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config set",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     },
@@ -42096,8 +42964,8 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "config unset",
       "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/tailscale",
-      "x-anfs-source": null,
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "tsm"
     }
@@ -42186,8 +43054,8 @@
     },
     "tsm": {
       "description": null,
-      "package": "anfs/tailscale",
-      "source": null,
+      "package": "anfs/tsm",
+      "source": "anfs/kernel",
       "summary": "tailscale: this machine joined to a tailnet, from config",
       "version": "0.7.1"
     },
