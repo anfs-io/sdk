@@ -37,10 +37,11 @@ Metrics/ClassLength:
     - "lib/anfs/plugin.rb"
     - "lib/views/shell.rb"
 
-# Views are HTML; the Roda plugin's configure a list; the test support is the tests'.
+# Views are HTML; the Roda plugin's configure a list; core's kinds data; the test support the tests'.
 Metrics/MethodLength:
   Exclude:
     - "lib/views/**/*"
+    - "lib/anfs/core_kinds.rb"
     - "lib/anfs/ui_kit/roda.rb"
     - "lib/anfs/ui_kit/testing/**/*"
     - "test/**/*"

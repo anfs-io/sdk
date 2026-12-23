@@ -6,7 +6,17 @@ require "test_helper"
 class PluginKindsTest < UiTest
   GREET = File.expand_path("../fixtures/plugins/greet", __dir__)
 
-  def teardown = Anfs::KINDS.unregister("greetings")
+  # The register is the process's: another test's app may hold greet's kind; put it back after
+  def setup
+    @held = [Anfs::KINDS["greetings"], Anfs::KINDS.owner("greetings")]
+    Anfs::KINDS.unregister("greetings")
+  end
+
+  def teardown
+    Anfs::KINDS.unregister("greetings")
+    kind, owner = @held
+    Anfs::KINDS.register(kind, owner:) if kind
+  end
 
   test "registers the plugin's kinds as it loads, the plugin their owner" do
     plugins = Anfs::Plugins.new([GREET], rpc: FakeTools.new)

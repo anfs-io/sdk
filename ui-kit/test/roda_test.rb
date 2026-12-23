@@ -24,7 +24,7 @@ class RodaPluginTest < UiTest
     get "/admin/greet"
 
     assert_equal "hello from greet", last_response.body
-    assert Anfs::KINDS.key?("greetings")
+    assert_equal %w[greetings], MiniApp.opts[:plugins]["greet"].kinds.map(&:key)
   end
 
   test "serves the app's static files over the toolkit's, and both" do
