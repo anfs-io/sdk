@@ -896,7 +896,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every resource of <kind> (blueprints, targets, agents) in each\norganisation's sources, in priority order (--organization=<org>: one's only): its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its file cannot be read), the source it comes from\nand what it says of itself. --json has its file as JSON (spec), its\ndirectory, why it is refused, and its implementations (each folder of\nit that holds files, with them). Read only: applying them is another\ntool's (agents: agm ls checks them)",
+      "description": "Every resource of each kind named (none: every resource kind of the\nkinds register, anfs catalog kinds) in each organisation's sources, in\npriority order (--organization=<org>: one's only): its kind, its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its manifest cannot be read), the source it comes\nfrom and what it says of itself. --json has its manifest as JSON (spec),\nits directory, why it is refused, and its implementations (each folder\nof it that holds files, with them). What the sources hold: installed,\nrunning or deployed is the kind's tool's list (ppm list, pcm list)",
       "name": "anfs.catalog.list",
       "paramStructure": "by-name",
       "params": [
@@ -908,6 +908,26 @@
             "type": "boolean"
           },
           "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "filter"
         },
         {
           "description": "Only the rows whose id matches: globs (--id=GLOBS)",
@@ -1190,15 +1210,29 @@
           "x-anfs-param": "list"
         },
         {
-          "description": "blueprints, targets or agents",
-          "name": "kind",
-          "required": true,
+          "description": "Resource kinds (anfs catalog kinds); none: every one",
+          "name": "kind_arg",
+          "required": false,
           "schema": {
-            "type": [
-              "string",
-              "number"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
             ],
-            "x-anfs-arg": "kind"
+            "x-anfs-arg": "[kind...]"
           },
           "x-anfs-param": "arg"
         },
@@ -1243,6 +1277,12 @@
               "implementations": {
                 "type": [
                   "object",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": [
+                  "string",
                   "null"
                 ]
               },
@@ -1294,9 +1334,301 @@
           "type": "array"
         }
       },
-      "summary": "Every blueprint, target or agent, read from the sources",
+      "summary": "Every resource of every kind, or of the kinds named",
       "x-anfs-aliases": [],
       "x-anfs-command": "catalog list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Every kind anfs keeps, core's (lib/anfs/kinds) then those the installed\npackages declare (package.yml meta: kinds): its name (a source's folder,\nor a docs store's word), its class (resource: a definition in a source,\none folder each holding its manifest; record: a dsm type in a space's\ndocs store), the noun of one, the tool that owns it, its manifest, its\nflags (installed, nested, entries) and the package that declares it.\nEvery name is a space's resource in the ui's URLs: no space may be\ncalled one",
+      "name": "anfs.catalog.kinds",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose type matches: globs (--type=GLOBS)",
+          "name": "type",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--type",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose noun matches: globs (--noun=GLOBS)",
+          "name": "noun",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--noun",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose manifest matches: globs (--manifest=GLOBS)",
+          "name": "manifest",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--manifest",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose flags matches: globs (--flags=GLOBS)",
+          "name": "flags",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--flags",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "flags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "manifest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "noun": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "package": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The kinds register: every kind, its class, tool and manifest",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "catalog kinds",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -2042,12 +2374,6 @@
                     "null"
                   ]
                 },
-                "devices": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
                 "images": {
                   "type": [
                     "number",
@@ -2067,6 +2393,12 @@
                   ]
                 },
                 "packages": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "people": {
                   "type": [
                     "number",
                     "null"
@@ -2896,647 +3228,6 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every stack in every source: STACK STATUS VERSION (installed, partial, -)",
-      "name": "anfs.list",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose stack matches: globs (--stack=GLOBS)",
-          "name": "stack",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--stack",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
-          "name": "status",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--status",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
-          "name": "version",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--version",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "items": {
-            "properties": {
-              "stack": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "status": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "version": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "summary": "Every stack in every source: STACK STATUS VERSION",
-      "x-anfs-aliases": [
-        "ls"
-      ],
-      "x-anfs-command": "list",
-      "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
-      "description": "A stack's resources through the stacks it depends on, in install\norder: declared and actual status, and the stack that brought each in",
-      "name": "anfs.show",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose resource matches: globs (--resource=GLOBS)",
-          "name": "resource",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--resource",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
-          "name": "kind",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--kind",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose declared matches: globs (--declared=GLOBS)",
-          "name": "declared",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--declared",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose actual matches: globs (--actual=GLOBS)",
-          "name": "actual",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--actual",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
-          "name": "from",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--from",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "",
-          "name": "stack",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "stack"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "items": {
-            "properties": {
-              "actual": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "declared": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "from": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "kind": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "resource": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array"
-        }
-      },
-      "summary": "A stack's resources, in install order, and their status",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "show",
-      "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
-      "description": "Install stacks: the stacks they depend on, then packages, skills,\nspaces, containers and machines, each kind by its tool,\nthen the status: entries. Recorded, for remove.",
-      "name": "anfs.install",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask before installing the plan",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Where: host (the default; the only one for now)",
-          "name": "target",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TARGET",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--target",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Only what belongs in an image: packages and skills",
-          "name": "build",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--build",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "",
-          "name": "stack",
-          "required": true,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "stack..."
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Install stacks, and the stacks they depend on",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "install",
-      "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
-      "description": "Undo stacks: what their install put here that was not here before\nand no other installed stack holds, in reverse order",
-      "name": "anfs.remove",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask before removing",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Where: host (the default; the only one for now)",
-          "name": "target",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TARGET",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--target",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "",
-          "name": "stack",
-          "required": true,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "stack..."
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Undo stacks: what their install added",
-      "x-anfs-aliases": [
-        "rm"
-      ],
-      "x-anfs-command": "remove",
-      "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
-      "description": "",
-      "name": "anfs.path",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "stack",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "stack"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "type": "string"
-        }
-      },
-      "summary": "Print a stack's directory",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "path",
-      "x-anfs-grant": "read",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
       "description": "Make a fresh install yours, step by step: the steps of the profile\nonboard-full's packages (your name, an ssh key, GitHub, your repo, a\npassword manager) unless --profile names another (ask: pick one), and\nof what is installed. Each looks at the machine first, so a rerun does\nonly what is missing. No step named means all of them.\n\n--collect asks the questions and writes the answers, acting on nothing;\n--answers FILE applies them (-y: unattended; -n: says what it would do).",
       "name": "anfs.onboard",
       "paramStructure": "by-name",
@@ -4055,14 +3746,14 @@
       "summary": "Who listens to which tool's callbacks",
       "x-anfs-aliases": [],
       "x-anfs-command": "callback list",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Make the installed anfs yours (install.sh runs it after brew install\nanfs-io/tap/anfs; again is safe): GitHub's host keys, the source core\n(cloned at the tag of this anfs's release, so the packages and anfs are\nin step; a pre-release follows main), core's base packages (anfs/ppm,\nanfs/anfs), your repo (--repo), the other sources, then the toolkit\n(anfs install system) and any packages named. --dev makes this a\ndeveloper's machine: ~/.local/bin/{anfs,ppm} and ANFS_LIB are the core\ncheckout's distro/, so a pull of core is live (an installed formula is\nthen ignored). Writes nothing into your shell's config.",
+      "description": "Make the installed anfs yours (install.sh runs it after brew install\nanfs-io/tap/anfs; again is safe): GitHub's host keys, the source core\n(cloned at the tag of this anfs's release, so the packages and anfs are\nin step; a pre-release follows main), core's base packages (anfs/ppm,\nanfs/anfs), your repo (--repo), the other sources, then the toolkit\n(stm install system) and any packages named. --dev makes this a\ndeveloper's machine: ~/.local/bin/{anfs,ppm} and ANFS_LIB are the core\ncheckout's distro/, so a pull of core is live (an installed formula is\nthen ignored). Writes nothing into your shell's config.",
       "name": "anfs.setup",
       "paramStructure": "by-name",
       "params": [
@@ -4291,13 +3982,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print the log every tool writes; of one tool when named",
       "x-anfs-aliases": [],
       "x-anfs-command": "log",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -4648,7 +4339,7 @@
       "summary": "Check tools against the standard: CHECK STATUS DETAIL",
       "x-anfs-aliases": [],
       "x-anfs-command": "tool check",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -4819,13 +4510,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print the diagnostics block only",
       "x-anfs-aliases": [],
       "x-anfs-command": "report diag",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -5013,7 +4704,7 @@
       "summary": "Can this machine create a report",
       "x-anfs-aliases": [],
       "x-anfs-command": "report check",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -7054,13 +6745,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -11661,7 +11352,7 @@
       "summary": "Verify every installed package's links on this machine; read-only",
       "x-anfs-aliases": [],
       "x-anfs-command": "check",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -11719,14 +11410,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
+        "schema": {}
       },
       "summary": "A package's dependency tree",
       "x-anfs-aliases": [],
       "x-anfs-command": "deps",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -12648,13 +12337,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -14625,7 +14314,7 @@
       "summary": "Running containers: CONTAINER STATUS SERVICE IMAGE PORTS FROM",
       "x-anfs-aliases": [],
       "x-anfs-command": "ps",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -15883,7 +15572,7 @@
       "summary": "Services whose image has a newer tag in its registry",
       "x-anfs-aliases": [],
       "x-anfs-command": "outdated",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -16205,13 +15894,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Whether containers can run here (exit 69 when not)",
       "x-anfs-aliases": [],
       "x-anfs-command": "machine supported",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -16508,13 +16197,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -17820,7 +17509,7 @@
       "summary": "Running machines: MACHINE ARCH BACKEND PID SSH FROM",
       "x-anfs-aliases": [],
       "x-anfs-command": "ps",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -21615,13 +21304,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -22751,6 +22440,123 @@
       "x-anfs-tool": "psm"
     },
     {
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its section; the ui's wizard calls it over RPC. --questions prints\nwhat it asks and the section its defaults make; otherwise it prints the\nsection from --answers, or asked at the terminal with -i. It writes\nnothing.",
+      "name": "psm.section",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The new space's id",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ID",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The default in force, the cascade's (null: the tool's own)",
+          "name": "defaults",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--defaults",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The answers, by question id (a JSON object)",
+          "name": "answers",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--answers",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the questions and the defaults' section",
+          "name": "questions",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--questions",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "key",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "key"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "This tool's section of a new space's space.yml (skills)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "section",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/psm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "psm"
+    },
+    {
       "description": "",
       "name": "wsm.list",
       "paramStructure": "by-name",
@@ -23572,10 +23378,25 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in ~/spaces/anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source",
+      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in ~/spaces/anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source.\n\nEvery tool that owns a section of space.yml (package.yml meta:\nsections:) gives its part: with -i each asks its questions at the\nterminal; without, each takes its defaults, from the machine's,\nthe organisation's and the ancestors' sections: maps. wsm merges them,\nchecks the result against the schema and writes the file once, silent\nbut for what comes next (-v says which tool wrote what). wsm sections\nshows what would be asked; --answers gives the answers, by section",
       "name": "wsm.new",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "The answers, a JSON object by section: {\"stores\": {\"store\": \"own\"}}",
+          "name": "answers",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--answers",
+          "x-anfs-param": "value"
+        },
         {
           "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
           "name": "commit",
@@ -23637,6 +23458,310 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "new",
       "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Each tool's section of a new space's space.yml: KEY TOOL FROM DEFAULT\nQUESTIONS, how many it asks (--json: them, for a form) and the default\nin force, with the layer it comes from (machine.yml, the organisation,\nan ancestor's sections:) or the tool's own. Nothing is written",
+      "name": "wsm.sections",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose key matches: globs (--key=GLOBS)",
+          "name": "key",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--key",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--from",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose default matches: globs (--default=GLOBS)",
+          "name": "default",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--default",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose questions matches: globs (--questions=GLOBS)",
+          "name": "questions",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--questions",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose section matches: globs (--section=GLOBS)",
+          "name": "section",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--section",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "space_arg",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "space"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "default": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "key": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "package": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "questions": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "section": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "What wsm new would ask for a space: each tool's section",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "sections",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -24959,11 +25084,12 @@
       "summary": "A repository's id: .anfs/id on its default branch",
       "x-anfs-aliases": [],
       "x-anfs-command": "repo id",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
+      "x-anfs-tool": "wsm",
+      "x-anfs-write-if": "new"
     },
     {
       "description": "Each space under SPEC (none: every space the sources define), and the\nrepository each role resolves to for it: FROM own (it declares it), the\nancestor it came from, or default (register: the top's docs). --json adds\ndir (its clone here) and parent (the space's parent; null at the top), by\nwhich a reader walks the tree up",
@@ -26326,11 +26452,12 @@
       "summary": "Print a space's id",
       "x-anfs-aliases": [],
       "x-anfs-command": "id",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
+      "x-anfs-tool": "wsm",
+      "x-anfs-write-if": "new"
     },
     {
       "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, from the old shape to the new (anfs-pvkbg:\nthe top-level keys are the space's resources): a repository's role: docs or\nregister becomes stores: {docs:, register:} by its name, role: reference the\nguard's except: of the space whose docs store reads it; policy: becomes\nguard: {level:} (guard), notices: and approvals: at the top; the sources\nstores.also, guard.also (and policy's governs) and links: name become\nrepositories entries with source: (linked into the space; the rest is\ndropped and said), and those keys go;\ndispatch: becomes rules: (as: is wake:); guard: (with what the steps above\nput there) becomes the before-edit hook's guard, agents.hooks.before-edit.guard\n{level, except} (agm help hooks); a file of two YAML documents (an id:\nabove a ---) one. Comments are kept where yq keeps them; --commit commits\nthem in their sources. A space already in the new shape is left as it is",
@@ -27644,13 +27771,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print the role's holder in the space at .",
       "x-anfs-aliases": [],
       "x-anfs-command": "lease holder",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -28448,13 +28575,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -28589,6 +28716,764 @@
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its section; the ui's wizard calls it over RPC. --questions prints\nwhat it asks and the section its defaults make; otherwise it prints the\nsection from --answers, or asked at the terminal with -i. It writes\nnothing.",
+      "name": "wsm.section",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The new space's id",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ID",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The default in force, the cascade's (null: the tool's own)",
+          "name": "defaults",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--defaults",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The answers, by question id (a JSON object)",
+          "name": "answers",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--answers",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the questions and the defaults' section",
+          "name": "questions",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--questions",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "key",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "key"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "This tool's section of a new space's space.yml (mcp)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "section",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Every stack in every source: STACK STATUS VERSION (installed, partial, -)",
+      "name": "stm.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose stack matches: globs (--stack=GLOBS)",
+          "name": "stack",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--stack",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
+          "name": "version",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--version",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "stack": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Every stack in every source: STACK STATUS VERSION",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "stm"
+    },
+    {
+      "description": "A stack's resources through the stacks it depends on, in install\norder: declared and actual status, and the stack that brought each in",
+      "name": "stm.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose resource matches: globs (--resource=GLOBS)",
+          "name": "resource",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--resource",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose declared matches: globs (--declared=GLOBS)",
+          "name": "declared",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--declared",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose actual matches: globs (--actual=GLOBS)",
+          "name": "actual",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--actual",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--from",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "stack",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "stack"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "actual": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "declared": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "resource": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "A stack's resources, in install order, and their status",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "stm"
+    },
+    {
+      "description": "Install stacks: the stacks they depend on, then packages, skills,\ncontainers and machines, each kind by its tool, then the status:\nentries. Recorded, for remove.",
+      "name": "stm.install",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask before installing the plan",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Where: host (the default; the only one for now)",
+          "name": "target",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TARGET",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--target",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Only what belongs in an image: packages and skills",
+          "name": "build",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--build",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "",
+          "name": "stack",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "stack..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Install stacks, and the stacks they depend on",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "install",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "stm"
+    },
+    {
+      "description": "Undo stacks: what their install put here that was not here before\nand no other installed stack holds, in reverse order",
+      "name": "stm.remove",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask before removing",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Where: host (the default; the only one for now)",
+          "name": "target",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TARGET",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--target",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "",
+          "name": "stack",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "stack..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Undo stacks: what their install added",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "remove",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "stm"
+    },
+    {
+      "description": "",
+      "name": "stm.path",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "stack",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "stack"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "Print a stack's directory",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "path",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "stm"
     },
     {
       "description": "The agents the sources define (agents/<name>/agent.yml, the catalog kind\nagents/): AGENT STATUS HARNESS RUN DESCRIPTION. STATUS is ok, invalid (it\nbreaks its schema: agm show says where) or refused (two of an organisation's\nsources define it). RUN is always (kept running by anfsd) or event (started\nby a rule). Inside an organisation's folder with ANFS_SCOPE=directory, only\nits agents; --all, every one's",
@@ -31683,6 +32568,123 @@
       "x-anfs-tool": "agm"
     },
     {
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its section; the ui's wizard calls it over RPC. --questions prints\nwhat it asks and the section its defaults make; otherwise it prints the\nsection from --answers, or asked at the terminal with -i. It writes\nnothing.",
+      "name": "agm.section",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The new space's id",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ID",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The default in force, the cascade's (null: the tool's own)",
+          "name": "defaults",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--defaults",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The answers, by question id (a JSON object)",
+          "name": "answers",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--answers",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the questions and the defaults' section",
+          "name": "questions",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--questions",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "key",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "key"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "This tool's section of a new space's space.yml (agents)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "section",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
       "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
       "name": "agm.config.list",
       "paramStructure": "by-name",
@@ -31973,13 +32975,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -33558,7 +34560,7 @@
       "summary": "The events a rule rejected for its queue or rate, never run",
       "x-anfs-aliases": [],
       "x-anfs-command": "unhandled",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -34485,6 +35487,1731 @@
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Every installed space whose space.yml says context:. LAST is its last run\nhere (-: never), DUE whether its schedule says it is due now (cxm gather\n--due runs those), RECORD its latest record in its docs store.",
+      "name": "cxm.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose schedule matches: globs (--schedule=GLOBS)",
+          "name": "schedule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--schedule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose last matches: globs (--last=GLOBS)",
+          "name": "last",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--last",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose due matches: globs (--due=GLOBS)",
+          "name": "due",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--due",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose record matches: globs (--record=GLOBS)",
+          "name": "record",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--record",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--dir",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose context matches: globs (--context=GLOBS)",
+          "name": "context",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--context",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "context": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dir": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "due": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "schedule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "store": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "The spaces with a context: SPACE SCHEDULE LAST DUE RECORD",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "description": "Its own record, as written",
+          "type": "object"
+        }
+      },
+      "summary": "A space's context: its definition, its latest record, CONTEXT.md",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.path",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The latest record in the docs store instead",
+          "name": "record",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--record",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "The path of a space's CONTEXT.md (--record: its latest record)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "path",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.validate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every space with a context:",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "space_arg",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "space": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Check a space's context: against what cxm reads: SPACE STATUS DETAIL",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "validate",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "Written into the space's source (where its space.yml is). It says the line\nto add to the space's AGENTS.md, and never adds it: people write AGENTS.md.",
+      "name": "cxm.new",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "none (default), every 6h, daily 06:00, weekly mon 06:00",
+          "name": "schedule",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--schedule",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--no-commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Give a space a context: in its space.yml, with the defaults",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "new",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "The facts of the window (since: before now): the docs store's items and\ndecisions, the repos' commits and composition, the events, the reports.\nA record is written in the store (and committed there) only when its\ndigest differs from the latest's; CONTEXT.md is rendered from it. Every\nrun is an event: context.gathered, changed true or false. --due: only the\nspaces whose schedule says so (what anfsd runs); -a: every space.",
+      "name": "cxm.gather",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every space with a context:",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Only the spaces whose schedule is due",
+          "name": "due",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--due",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Gather and say what would be written; write nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--no-commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[space...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Gather a space's facts; a record and CONTEXT.md when they changed",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "gather",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.render",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print it; write nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--no-commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Write CONTEXT.md from the latest record, when it differs",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "render",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.summary.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "record": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "space": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "The latest record's summary: who wrote it and its text",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "summary show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "The agent's (agm's, woken by context.gathered), or a person's. The record\nis rewritten and committed in the store, then CONTEXT.md is rendered.",
+      "name": "cxm.summary.set",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Leave what it writes uncommitted, though ANFS_COMMIT=auto",
+          "name": "no_commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--no-commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "file",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "file"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Write the latest record's summary (a file, or - for stdin)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "summary set",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "Oldest first: each is context/<record>.md in its docs store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph).",
+      "name": "cxm.history",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose record matches: globs (--record=GLOBS)",
+          "name": "record",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--record",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose date matches: globs (--date=GLOBS)",
+          "name": "date",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--date",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose summary matches: globs (--summary=GLOBS)",
+          "name": "summary",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--summary",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose digest matches: globs (--digest=GLOBS)",
+          "name": "digest",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--digest",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "A space's records: RECORD DATE SUMMARY",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "history",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
+      "name": "cxm.config.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "As export lines for eval (what is from the environment left out)",
+          "name": "export",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--export",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--name",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose value matches: globs (--value=GLOBS)",
+          "name": "value",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--value",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--from",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "items": {
+            "properties": {
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "summary": "Every setting: its value and where it is from",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "config list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.config.get",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "setting"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "Print a setting's value; exit 1 when it has none",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config get",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.config.set",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "assignment",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "assignment..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Set settings in cxm.local.env (NAME=VALUE)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config set",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
+    },
+    {
+      "description": "",
+      "name": "cxm.config.unset",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "setting..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Take settings out of cxm.local.env",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config unset",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/cxm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "cxm"
     },
     {
       "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree, its sources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs and needs_line, after and blocks, merged,\nunmerged, branches, commits, tasks_done, tasks_total, url (its page in the\nanfs ui: DSM_UI_URL; empty when that is), store (the docs store's label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID.",
@@ -40198,12 +42925,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), note\n(notes/), or one of the project's types (docs.types, at docs.<type>.dir).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url).",
+      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root, one a store: FORMAT.md 2.13), note (notes/), or one\nof the project's types (docs.types, at docs.<type>.dir).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url).",
       "name": "dsm.new.doc",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "adr, standard, guide, note (or the project's)",
+          "description": "adr, standard, guide, glossary, note (or the project's)",
           "name": "type",
           "required": false,
           "schema": {
@@ -43273,7 +46000,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "FILE LINE RULE SEVERITY MESSAGE, a row per finding. Exit 0 clean, 1 an\nerror, 2 warnings only (0 with --warn-ok). With the project's repos (the\nsource is a project's): done items whose commits are not merged.",
+      "description": "FILE LINE RULE SEVERITY MESSAGE, a row per finding. Exit 0 clean, 1 an\nerror, 2 warnings only (0 with --warn-ok). With the project's repos (the\nsource is a project's): done items whose commits are not merged. The\nglossaries (GLOSSARY.md, the tree's docs/concepts/glossary.md): their shape,\nand each word they avoid in an open item, a unit, a standard, a guide or a\nconsumers' page (vocabulary; info where glossary.vocabulary says so: counted,\nlisted with --info, never an exit).",
       "name": "dsm.lint",
       "paramStructure": "by-name",
       "params": [
@@ -43285,6 +46012,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--warn-ok",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "List the info findings too",
+          "name": "info",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--info",
           "x-anfs-param": "flag"
         },
         {
@@ -43532,7 +46269,7 @@
       "summary": "Check the source against format 2 (FORMAT.md)",
       "x-anfs-aliases": [],
       "x-anfs-command": "lint",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -44781,6 +47518,123 @@
       "x-anfs-tool": "dsm"
     },
     {
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its section; the ui's wizard calls it over RPC. --questions prints\nwhat it asks and the section its defaults make; otherwise it prints the\nsection from --answers, or asked at the terminal with -i. It writes\nnothing.",
+      "name": "dsm.section",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The new space's id",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ID",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The default in force, the cascade's (null: the tool's own)",
+          "name": "defaults",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--defaults",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The answers, by question id (a JSON object)",
+          "name": "answers",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JSON",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--answers",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the questions and the defaults' section",
+          "name": "questions",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--questions",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "key",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "key"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "This tool's section of a new space's space.yml (stores)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "section",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
       "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
       "name": "dsm.config.list",
       "paramStructure": "by-name",
@@ -45071,13 +47925,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -45878,13 +48732,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "The manual tailnet setup, plus what can be checked from here",
       "x-anfs-aliases": [],
       "x-anfs-command": "prereqs",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -45990,7 +48844,7 @@
       "summary": "Paths, binary, daemon state, credential and key-handoff mode",
       "x-anfs-aliases": [],
       "x-anfs-command": "info",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -46287,13 +49141,13 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "type": "string"
         }
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
       "x-anfs-command": "config get",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -46477,12 +49331,19 @@
       "summary": "jobs: one piece of work on the toolkit, in its own git worktrees",
       "version": "0.51.0-dev.5"
     },
+    "cxm": {
+      "description": null,
+      "package": "anfs/cxm",
+      "source": "anfs/kernel",
+      "summary": "the context manager: a space's context, from its records and repos",
+      "version": "0.1.0"
+    },
     "dsm": {
       "description": null,
       "package": "anfs/dsm",
       "source": "anfs/kernel",
       "summary": "the document store manager: a space's items, units, documents, questions and register",
-      "version": "0.51.0-dev.4"
+      "version": "0.51.0-dev.5"
     },
     "pcm": {
       "description": null,
@@ -46511,6 +49372,13 @@
       "source": "anfs/kernel",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
       "version": "0.51.0-dev.5"
+    },
+    "stm": {
+      "description": null,
+      "package": null,
+      "source": null,
+      "summary": "stacks: manifests of packages, skills, containers and machines, applied together",
+      "version": "0.51.0-dev.7"
     },
     "tsm": {
       "description": null,
