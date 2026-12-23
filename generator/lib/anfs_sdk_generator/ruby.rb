@@ -87,11 +87,11 @@ module AnfsSdkGenerator
       id
     end
 
+    # A command named as one of the runtime's methods (agm send) takes a trailing _ (agm.send_):
+    # Tool's own (Ruby's send) stays what it is, and the command is still a method
     def method_name(method)
       id = identifier(method.leaf)
-      raise ArgumentError, "#{method.name}: #{id} is the runtime's" if RESERVED.include?(id)
-
-      id
+      RESERVED.include?(id) ? "#{id}_" : id
     end
 
     def param_name(param) = identifier(param.name)
