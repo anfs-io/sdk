@@ -101,4 +101,38 @@ class ReadCacheTest < UiTest
     rpc.cached { it.wsm.show(space: "anfs") }
     assert_equal 3, rpc.calls.size
   end
+
+  # After `fleet leave` in a terminal the fleet's ui showed the fleet for STALE_TTL: the read again
+  # failed (in no fleet) and was never stored, so the old value stayed served
+  test "a read again that the tool answers with its error forgets the value served meanwhile" do
+    answers = [{ "owner" => "demo" }, FakeTools.failure("fleet: in no fleet"), FakeTools.failure("fleet: in no fleet")]
+    rpc = FakeTools.new { answers.shift }
+    cache = Anfs::ReadCache.new(clock: @clock)
+    show = Anfs::RPC.request("fleet.show")
+
+    assert cache.read(rpc, show).ok?
+    @clock.advance(Anfs::ReadCache::READ_TTL)
+
+    assert_equal({ "owner" => "demo" }, cache.read(rpc, show).rows, "served while read again")
+    @clock.settle
+    result = cache.read(rpc, show)
+
+    assert_equal "fleet: in no fleet", result.error
+    assert_equal 3, rpc.calls.size
+  end
+
+  test "a read again that does not reach the API keeps the old value served" do
+    answers = [{ "owner" => "demo" }, FakeTools.failure("connection refused", exit: nil)]
+    rpc = FakeTools.new { answers.shift }
+    cache = Anfs::ReadCache.new(clock: @clock)
+    show = Anfs::RPC.request("fleet.show")
+
+    cache.read(rpc, show)
+    @clock.advance(Anfs::ReadCache::READ_TTL)
+    cache.read(rpc, show)
+    @clock.settle
+
+    assert_equal({ "owner" => "demo" }, cache.read(rpc, show).rows)
+    assert_equal 2, rpc.calls.size
+  end
 end
