@@ -34,7 +34,7 @@ class ShellTest < UiTest
   test "draws the app's places in the top bar and the tab bar, and its rail" do
     html = page(WithRail)
 
-    assert_has html, 'class="md:pl-14"', 'aria-label="Places (rail)"', 'href="/nodes"', ">Fleet<"
+    assert_has html, 'class="md:pl-14 lg:pl-60"', 'aria-label="Places (rail)"', 'href="/nodes"', ">Fleet<"
   end
 
   test "has no page updates when told" do

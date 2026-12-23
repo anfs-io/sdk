@@ -53,4 +53,25 @@ class RodaPluginTest < UiTest
 
     assert_equal 404, last_response.status
   end
+
+  test "lets this computer's browser change things, and no other address" do
+    get "/may-act"
+    assert_equal "true", last_response.body
+
+    get "/may-act", {}, "REMOTE_ADDR" => "192.168.1.20"
+    assert_equal "false", last_response.body
+  end
+
+  test "lets a tailnet login change things through the serve only when it is a writer (anfs-0ha10)" do
+    get "/may-act", {}, "HTTP_TAILSCALE_USER_LOGIN" => "me@example.com"
+    assert_equal "true", last_response.body
+    get "/may-act", {}, "HTTP_TAILSCALE_USER_LOGIN" => "partner@example.com"
+    assert_equal "true", last_response.body, "a login is compared case aside"
+
+    get "/may-act", {}, "HTTP_TAILSCALE_USER_LOGIN" => "someone@example.com"
+    assert_equal "false", last_response.body, "a login not listed may look, never change"
+
+    get "/may-act", {}, "HTTP_TAILSCALE_USER_LOGIN" => "me@example.com", "REMOTE_ADDR" => "192.168.1.20"
+    assert_equal "false", last_response.body, "the header from anywhere but the serve here is not the serve's"
+  end
 end

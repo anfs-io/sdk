@@ -16,10 +16,14 @@ class MiniApp < Roda
   opts[:jobs] = FakeJobs.new
   opts[:plugins] = Anfs::Plugins.new([File.expand_path("../fixtures/plugins/greet", __dir__)], rpc: FakeTools.new)
   opts[:plugins].mount(self)
+  # the tailnet's writers: a setting's (no tsm policy to read)
+  opts[:writers] = Anfs::Writers.new(env: { "ANFS_UI_WRITERS" => "me@example.com, Partner@Example.com" })
 
   route do |r|
     check_host_authorization!
     kit_routes(r)
+    # whether this request may change things (the guard), for its tests
+    r.get("may-act") { may_act?.to_s }
     r.on "admin" do
       r.is { layout("Home", "home", Views::Markdown.new("# Home")) }
       r.on(String) { |name| (found = plugins.at(name)) && plugin_route(r, *found) }
