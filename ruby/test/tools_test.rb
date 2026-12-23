@@ -73,7 +73,8 @@ class ToolsTest < Minitest::Test
 
     # core's own tools, the distro's anfs and ppm, are in no package: no source
     assert_equal([nil, "anfs/kernel"], doc["methods"].map { it["x-anfs-source"] }.uniq.sort_by(&:to_s))
-    assert_equal "anfs work", doc["methods"].find { it["name"] == "anfs.work.list" }["x-anfs-tool"]
+    # a package's anfs-<name> is its own tool, "anfs <name>" (anfs/anfsd's anfs inbox)
+    assert_equal "anfs inbox", doc["methods"].find { it["name"] == "anfs.inbox.list" }["x-anfs-tool"]
     assert_equal "anfs/dsm", doc["methods"].find { it["name"] == "dsm.list" }["x-anfs-package"]
     assert_equal doc["methods"].map { it["x-anfs-tool"] }.uniq.sort, doc["x-anfs-tools"].keys.sort
     assert(doc["x-anfs-tools"].values.all? { !it["summary"].to_s.empty? }, "every tool has its summary")
