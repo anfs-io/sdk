@@ -1,0 +1,60 @@
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "public/vendor/**/*"
+    - "vendor/**/*"
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/BlockLength:
+  Exclude:
+    - "test/**/*"
+
+# The Roda plugin is what every app shares: its configure is the list of Roda's plugins it loads
+# (read whole), its instance methods one module, and it opens Roda's plugin namespace (Roda's way).
+Metrics/ModuleLength:
+  Exclude:
+    - "lib/anfs/ui_kit/roda.rb"
+
+Style/OneClassPerFile:
+  Exclude:
+    - "lib/anfs/ui_kit/roda.rb"
+    - "test/**/*"
+
+# The plugin host (Plugins: load, check, reload, register) and the Shell (every page's frame) read
+# better whole.
+Metrics/ClassLength:
+  Exclude:
+    - "lib/anfs/plugin.rb"
+    - "lib/views/shell.rb"
+
+# Views are HTML; the Roda plugin's configure a list; the test support is the tests'.
+Metrics/MethodLength:
+  Exclude:
+    - "lib/views/**/*"
+    - "lib/anfs/ui_kit/roda.rb"
+    - "lib/anfs/ui_kit/testing/**/*"
+    - "test/**/*"
+
+Metrics/AbcSize:
+  Exclude:
+    - "lib/views/**/*"
+    - "lib/anfs/ui_kit/roda.rb"
+    - "lib/anfs/ui_kit/testing/**/*"
+    - "test/**/*"
+
+
+# Phlex components take their own arguments; Phlex::HTML#initialize takes none.
+Lint/MissingSuper:
+  Exclude:
+    - "lib/views/**/*"
+    - "test/fixtures/**/views/**/*"

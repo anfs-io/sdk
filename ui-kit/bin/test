@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The toolkit's tests (Minitest, then RuboCop), in anfs's ui's dev image (anfs-ui:dev, which has
+# every gem the toolkit needs), the SDK beside it at ../ruby.
+#   bin/test [--host] [rake task...]   --host: with this machine's ruby and bundle instead
+set -euo pipefail
+here=$(cd -P -- "$(dirname -- "$0")/.." && pwd -P)
+image=${ANFS_UI_KIT_IMAGE:-localhost/anfs-ui:dev}
+if [[ ${1:-} == --host ]]; then
+  shift
+  cd "$here" && exec bundle exec rake "${@:-default}"
+fi
+exec podman run --rm -v "$here/..:/sdk:ro" -w /sdk/ui-kit -e HOME=/tmp -e RACK_ENV=test -e BUNDLE_GEMFILE=/app/Gemfile \
+  "$image" bundle exec rake "${@:-default}"

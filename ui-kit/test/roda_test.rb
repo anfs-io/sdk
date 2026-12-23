@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require_relative "support/mini_app"
+
+# The toolkit's Roda plugin in the smallest app on it: the guards, the static files, a plugin's
+# pages under the top, Telemetry, the error pages
+class RodaPluginTest < UiTest
+  include Rack::Test::Methods
+
+  def app = MiniApp.app
+  def setup = header("Host", "localhost")
+
+  test "renders a page in the app's layout on the Shell, its title with the brand" do
+    get "/admin"
+
+    assert last_response.ok?, last_response.status.to_s
+    assert_has last_response.body, "<title>Home · kit</title>", '<main id="main"'
+    assert_has last_response.headers["content-security-policy"], "default-src 'self'", "frame-ancestors 'none'"
+    refute_has last_response.body, "md:pl-14" # no rail: the app gave none
+  end
+
+  test "serves a plugin's page under the top, its kind registered" do
+    get "/admin/greet"
+
+    assert_equal "hello from greet", last_response.body
+    assert Anfs::KINDS.key?("greetings")
+  end
+
+  test "serves the app's static files over the toolkit's, and both" do
+    get "/app.css"
+    assert_equal "/* the app's own */\n", last_response.body
+    get "/app.js"
+    assert last_response.ok?
+  end
+
+  test "refuses a host it does not serve" do
+    header("Host", "evil.example")
+    get "/admin"
+
+    assert_equal 403, last_response.status
+  end
+
+  test "has Telemetry under the top, saying the service it is" do
+    get "/admin/telemetry"
+
+    assert last_response.ok?, last_response.status.to_s
+    assert_has last_response.body, "Telemetry · kit", "kit"
+  end
+
+  test "answers a page that is not there with the not-found page" do
+    get "/admin/nothing-here"
+
+    assert_equal 404, last_response.status
+  end
+end

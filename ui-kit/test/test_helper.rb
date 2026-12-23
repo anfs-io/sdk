@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+# The toolkit's own tests (Minitest): bin/test runs them in an app's dev image (anfs-ui:dev), the
+# SDK beside it (../ruby). An app's tests require "anfs/ui_kit/testing" the same way.
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__), File.expand_path("../../ruby/lib", __dir__))
+require "anfs/ui_kit"
+Anfs::UIKit.configure(name: "kit-test", brand: "kit", service: "kit", top: "/admin",
+                      root: File.expand_path("fixtures/app", __dir__))
+require "anfs/ui_kit/testing"

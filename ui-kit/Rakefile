@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+require "minitest/test_task"
+require "rubocop/rake_task"
+
+# The toolkit's tests (test/**/*_test.rb: Minitest), test/js under node among them (js_test.rb).
+# bin/test runs them in anfs's ui's dev image, which has every gem (README: Tests).
+Minitest::TestTask.create(:test) do |t|
+  t.libs = %w[test lib .]
+  t.warning = false
+  t.test_globs = ["test/**/*_test.rb"]
+end
+
+RuboCop::RakeTask.new(:rubocop) { it.options = %w[--cache false] }
+
+task default: %i[test rubocop]
