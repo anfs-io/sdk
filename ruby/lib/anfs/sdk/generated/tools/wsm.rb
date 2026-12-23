@@ -8,8 +8,8 @@ module Anfs
     module Tools
       # spaces: directories of your sources, linked into place with their repositories
       #
-      # The tool wsm (anfs/wsm). wsm: 15 methods, the groups repo, role, skill, mcp, event, lease,
-      # config, home.
+      # The tool wsm (anfs/wsm). wsm: 16 methods, the groups repo, role, skill, mcp, event, policy,
+      # lease, config, home.
       class Wsm < ::Anfs::SDK::Tool
         # The wsm repo commands
         def repo
@@ -36,6 +36,11 @@ module Anfs
           @event ||= Event.new(@client)
         end
 
+        # The wsm policy commands
+        def policy
+          @policy ||= Policy.new(@client)
+        end
+
         # The wsm lease commands
         def lease
           @lease ||= Lease.new(@client)
@@ -55,8 +60,8 @@ module Anfs
         # nil), coordinator_kind (String, nil), dir (String, nil), file (String, nil), harness (String, nil),
         # id (String, nil), in_the_way (String, nil), lease (Hash, nil), lease_summary (String, nil), leftover
         # (String, nil), missing (String, nil), next (String, nil), next_summary (String, nil), note (String,
-        # nil), reason (String, nil), space (String, nil), state (String, nil), status (String, nil), wrong
-        # (String, nil).
+        # nil), parent (String, nil), reason (String, nil), sections (Hash, nil), space (String, nil), stamp
+        # (String, nil), state (String, nil), status (String, nil), wrong (String, nil).
         ListResult = ::Anfs::SDK::Result.define(
           coordinator: nil,
           coordinator_holder: nil,
@@ -73,8 +78,11 @@ module Anfs
           next: nil,
           next_summary: nil,
           note: nil,
+          parent: nil,
           reason: nil,
+          sections: nil,
           space: nil,
+          stamp: nil,
           state: nil,
           status: nil,
           wrong: nil
@@ -82,9 +90,10 @@ module Anfs
 
         # The result of wsm.show: the object with the fields containers (Array<String>), coordinator (String,
         # nil), dir (String, nil), files (Array<Hash>), id (String, nil), links (Array<Hash>), machines
-        # (Array<String>), merged (String, nil), next (String, nil), note (String, nil), reason (String, nil),
-        # recorded (Array<Hash>), repos (Array<Hash>), skills (Array<Hash>), space (String, nil), space_yml
-        # (String, nil), state (String, nil), status (String, nil).
+        # (Array<String>), merged (String, nil), next (String, nil), note (String, nil), parent (String, nil),
+        # reason (String, nil), recorded (Array<Hash>), repos (Array<Hash>), sections (String, nil), settings
+        # (String, nil), skills (Array<Hash>), space (String, nil), space_yml (String, nil), stamp (String,
+        # nil), state (String, nil), status (String, nil).
         #
         # ShowResult::FilesItem: file (String, nil), status (String, nil).
         #
@@ -95,8 +104,8 @@ module Anfs
         # ShowResult::ReposItem: ahead (String, nil), dir (String, nil), name (String, nil), path (String,
         # nil), repository (String, nil), source (String, nil), status (String, nil), url (String, nil).
         #
-        # ShowResult::SkillsItem: name (String, nil), repo (String, nil), skill (String, nil), status (String,
-        # nil).
+        # ShowResult::SkillsItem: from (String, nil), name (String, nil), repo (String, nil), skill (String,
+        # nil), status (String, nil).
         ShowResult = ::Anfs::SDK::Result.define(
           containers: :array,
           coordinator: nil,
@@ -115,6 +124,7 @@ module Anfs
           merged: nil,
           next: nil,
           note: nil,
+          parent: nil,
           reason: nil,
           recorded: ::Anfs::SDK::Result.many(
             recorded: nil,
@@ -131,7 +141,10 @@ module Anfs
             status: nil,
             url: nil
           ),
+          sections: nil,
+          settings: nil,
           skills: ::Anfs::SDK::Result.many(
+            from: nil,
             name: nil,
             repo: nil,
             skill: nil,
@@ -139,6 +152,7 @@ module Anfs
           ),
           space: nil,
           space_yml: nil,
+          stamp: nil,
           state: nil,
           status: nil
         )
@@ -193,7 +207,7 @@ module Anfs
         #                  beside it (coordinator policy, anfs:) differs: wsm install
         #   invalid        space.yml does not validate: wsm validate SPACE says why
         #   not in the source  installed, its source dropped it: wsm remove SPACE
-        # Incomplete and stale: incomplete, NEXT naming both (wsm help spaces)
+        # Incomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)
         #
         # Method wsm.list (wsm list; aliases: ls). Grant: read. Package: anfs/wsm.
         # Experimental: it may change or go in any release.
@@ -227,6 +241,10 @@ module Anfs
         # @param lease [String, Array<String>] Only the rows whose lease matches: globs (--lease=GLOBS)
         # @param next [String, Array<String>] Only the rows whose next matches: globs (--next=GLOBS)
         # @param reason [String, Array<String>] Only the rows whose reason matches: globs (--reason=GLOBS)
+        # @param parent [String, Array<String>] Only the rows whose parent matches: globs (--parent=GLOBS)
+        # @param stamp [String, Array<String>] Only the rows whose stamp matches: globs (--stamp=GLOBS)
+        # @param sections [String, Array<String>] Only the rows whose sections matches: globs
+        #   (--sections=GLOBS)
         # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
         # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
         # @param spec [String, Numeric] A space, a prefix (lgat/), or a directory (., ../lgat) as ls takes one
@@ -257,6 +275,9 @@ module Anfs
           lease: nil,
           next: nil,
           reason: nil,
+          parent: nil,
+          stamp: nil,
+          sections: nil,
           sort: nil,
           columns: nil,
           spec: nil,
@@ -285,6 +306,9 @@ module Anfs
             "lease" => lease,
             "next" => binding.local_variable_get(:next),
             "reason" => reason,
+            "parent" => parent,
+            "stamp" => stamp,
+            "sections" => sections,
             "sort" => sort,
             "columns" => columns,
             "spec" => spec
@@ -298,8 +322,11 @@ module Anfs
         # its files and links, then each skill and repository it declares (as skill ls
         # and repo ls list them, a repository by its name), its policy (coordinator:
         # and anfs:, each value's layer named: space.yml, WSM_ANFS or wsm's default;
-        # --json merged: values, provenance, layers), the policy wsm install recorded beside
-        # that policy, and its space.yml as written. Its stores and its guard are not wsm's (stores:, guard:)
+        # --json merged: values, provenance, layers), its settings (wsm:, inherited
+        # down the spaces, each value's layer named; --json settings), the policy wsm
+        # install recorded beside that policy, and its space.yml as written. Its stores and its guard are not
+        # wsm's (stores:, guard:);
+        # parent, stamp and sections are wsm ls --json's
         #
         # Method wsm.show (wsm show). Grant: read. Package: anfs/wsm.
         # Experimental: it may change or go in any release.
@@ -532,6 +559,37 @@ module Anfs
           call("wsm.cd", params, &)
         end
 
+        # Complete the space you are in, as its on_enter says
+        #
+        # What entering a space does (wsm cd runs it, as an agent session's start
+        # does): what wsm ls calls incomplete or stale is completed by wsm install's
+        # own steps, as the space's wsm.on_enter says: auto, all of it; ask, the links,
+        # and at a terminal it asks before a clone or the coordinator's setup; off,
+        # nothing. No SPACE: the installed space containing . (wsm help enter)
+        #
+        # Method wsm.enter (wsm enter). Grant: write. Package: anfs/wsm.
+        # Experimental: it may change or go in any release.
+        #
+        # @param dry_run [Boolean] Say what it would do
+        # @param yes [Boolean] Do not ask (-y): every command takes it
+        # @param space [String, Numeric] (the argument [space])
+        # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
+        # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+        #   is then {"exit" => 0}
+        def enter(
+          dry_run: nil,
+          yes: nil,
+          space: nil,
+          &
+        )
+          params = {
+            "dry_run" => dry_run,
+            "yes" => yes,
+            "space" => space
+          }
+          call("wsm.enter", params, &)
+        end
+
         # Print that path; no QUERY means the installed space containing .
         #
         # Method wsm.path (wsm path). Grant: read. Package: anfs/wsm.
@@ -668,8 +726,8 @@ module Anfs
         # repositories (another space's is an error: its own space.yml states it, wsm
         # migrate moves it), and a policy (lib/anfs/policies: the guard's level,
         # approvals) a subspace tightens only: a looser value than a space above
-        # states is a warning where it is not applied, an error where its reader takes
-        # each space's own yet (approvals, anfsd's). Exit 1 on an error
+        # states is a warning (not applied: the stricter stands, wsm policy ls), an
+        # error where its reader takes each space's own yet. Exit 1 on an error
         #
         # Method wsm.validate (wsm validate). Grant: read. Package: anfs/wsm.
         # Experimental: it may change or go in any release.
@@ -1275,9 +1333,10 @@ module Anfs
 
         # wsm skill: 4 methods
         class Skill < ::Anfs::SDK::Tool
-          # The result of wsm.skill.list: a row with the fields name (String, nil), repo (String, nil), skill
-          # (String, nil), space (String, nil), status (String, nil).
+          # The result of wsm.skill.list: a row with the fields from (String, nil), name (String, nil), repo
+          # (String, nil), skill (String, nil), space (String, nil), status (String, nil).
           ListResult = ::Anfs::SDK::Result.define(
+            from: nil,
             name: nil,
             repo: nil,
             skill: nil,
@@ -1305,7 +1364,11 @@ module Anfs
             status: nil
           )
 
-          # Each skill an installed space declares, and its state there
+          # Each skill an installed space has, and its state there
+          #
+          # Each skill a space has, its own and those of the spaces above it while it
+          # inherits them (wsm.inherit_skills, a setting: true unless a space says
+          # false), and its state there; --json from names the space that states it
           #
           # Method wsm.skill.list (wsm skill list; aliases: ls). Grant: read. Package: anfs/wsm.
           # Experimental: it may change or go in any release.
@@ -1317,6 +1380,7 @@ module Anfs
           # @param repo [String, Array<String>] Only the rows whose repo matches: globs (--repo=GLOBS)
           # @param space [String, Array<String>] Only the rows whose space matches: globs (--space=GLOBS)
           # @param name [String, Array<String>] Only the rows whose name matches: globs (--name=GLOBS)
+          # @param from [String, Array<String>] Only the rows whose from matches: globs (--from=GLOBS)
           # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
           # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
           # @param spec [String, Numeric] (the argument [spec])
@@ -1331,6 +1395,7 @@ module Anfs
             repo: nil,
             space: nil,
             name: nil,
+            from: nil,
             sort: nil,
             columns: nil,
             spec: nil,
@@ -1344,6 +1409,7 @@ module Anfs
               "repo" => repo,
               "space" => space,
               "name" => name,
+              "from" => from,
               "sort" => sort,
               "columns" => columns,
               "spec" => spec
@@ -1637,6 +1703,79 @@ module Anfs
               "spec" => spec
             }
             call("wsm.event.list", params, &)
+          end
+        end
+
+        # wsm policy: 1 method
+        class Policy < ::Anfs::SDK::Tool
+          # The result of wsm.policy.list: a row with the fields by (String, nil), declared (String, nil), field
+          # (String, nil), from (String, nil), id (String, nil), space (String, nil), value (String, nil).
+          ListResult = ::Anfs::SDK::Result.define(
+            by: nil,
+            declared: nil,
+            field: nil,
+            from: nil,
+            id: nil,
+            space: nil,
+            value: nil
+          )
+
+          # Each space's policies, as the spaces above it merge them
+          #
+          # Each policy of each space under SPEC (none: every space the sources define),
+          # merged down the spaces from the root space: FIELD its path in space.yml, VALUE
+          # the one in force (none: no space states it, its reader's default), FROM the
+          # space that states it, DECLARED the space's own (one that differs from VALUE is
+          # looser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with
+          # its machine's defaults and
+          # overrides on top, agm guard show; anfsd: approvals:, from here)
+          #
+          # Method wsm.policy.list (wsm policy list; aliases: ls). Grant: read. Package: anfs/wsm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @param space [String, Array<String>] Only the rows whose space matches: globs (--space=GLOBS)
+          # @param field [String, Array<String>] Only the rows whose field matches: globs (--field=GLOBS)
+          # @param value [String, Array<String>] Only the rows whose value matches: globs (--value=GLOBS)
+          # @param from [String, Array<String>] Only the rows whose from matches: globs (--from=GLOBS)
+          # @param declared [String, Array<String>] Only the rows whose declared matches: globs
+          #   (--declared=GLOBS)
+          # @param by [String, Array<String>] Only the rows whose by matches: globs (--by=GLOBS)
+          # @param id [String, Array<String>] Only the rows whose id matches: globs (--id=GLOBS)
+          # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
+          # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
+          # @param spec [String, Numeric] (the argument [spec])
+          # @return [Array<ListResult>] a row each: the fields are ListResult's
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def list(
+            yes: nil,
+            space: nil,
+            field: nil,
+            value: nil,
+            from: nil,
+            declared: nil,
+            by: nil,
+            id: nil,
+            sort: nil,
+            columns: nil,
+            spec: nil,
+            &
+          )
+            params = {
+              "yes" => yes,
+              "space" => space,
+              "field" => field,
+              "value" => value,
+              "from" => from,
+              "declared" => declared,
+              "by" => by,
+              "id" => id,
+              "sort" => sort,
+              "columns" => columns,
+              "spec" => spec
+            }
+            call("wsm.policy.list", params, &)
           end
         end
 
