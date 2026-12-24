@@ -2849,7 +2849,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Clone missing sources and bring the others up to their upstream,\nnever dropping a commit: a branch the upstream is ahead of is\nfast-forwarded; one with commits of its own is rebased onto it only\nwhen that applies cleanly, else left as it is, its commits named,\nwith how to keep them (nothing in anfs resets a source). A source\nwith uncommitted changes is skipped, one with clone: false too. It\nends with a line per source that has unpushed commits. Local paths are\nlinked, never pulled. A source with a ref is brought to it. An\norganisation's default source links its organization.yml, and the\nsources it declares are cloned in the same run; one whose name: is not\nthe organisation's label on this machine is refused",
+      "description": "Clone missing sources and bring the others up to their upstream,\nnever dropping a commit: a branch the upstream is ahead of is\nfast-forwarded; one with commits of its own is rebased onto it only\nwhen that applies cleanly, else left as it is, its commits named,\nwith how to keep them (nothing in anfs resets a source). A source\nwith uncommitted changes is skipped, one with clone: false too. It\nends with a line per source that has unpushed commits. Local paths are\nlinked, never pulled. A source with a ref is brought to it. An\norganisation's default source links its organization.yml, and the\nsources it declares are cloned in the same run; one whose name: is not\nthe organisation's label on this machine is refused. Each source runs\ncore's git hooks: one with no core.hooksPath is pointed at the runner,\none on a runner core left is moved to it, a path of its own is left",
       "name": "anfs.source.update",
       "paramStructure": "by-name",
       "params": [
@@ -2914,7 +2914,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Push the current branch of each source to its upstream (plain git\npush: never forced, no --set-upstream); a source with uncommitted\nchanges still pushes its commits. Name sources, or --all. A push the\npre-push hook refused with \"bumped: push again\" (it committed the\nversion bumps) is pushed once more, once",
+      "description": "Push the current branch of each source to its upstream (plain git\npush: never forced, no --set-upstream); a source with uncommitted\nchanges still pushes its commits. Name sources, or --all.",
       "name": "anfs.source.push",
       "paramStructure": "by-name",
       "params": [
@@ -35852,7 +35852,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all.\nA push the pre-push hook refused with \"bumped: push again\" (it\ncommitted the version bumps) is pushed once more, once",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
@@ -40505,58 +40505,6 @@
       "summary": "This tool's section of a new space's space.yml (mcp)",
       "x-anfs-aliases": [],
       "x-anfs-command": "section",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/wsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
-    },
-    {
-      "description": "spaces is where wsm installs the spaces, work where agm makes its jobs:\n$XDG_DATA_HOME/anfs/spaces and $XDG_DATA_HOME/anfs/work (~/.local/share/anfs/),\na standard. Wanted elsewhere, that path is your own link",
-      "name": "wsm.home.show",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "properties": {
-            "spaces": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "work": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      },
-      "summary": "Where the spaces and the jobs are",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "home show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
