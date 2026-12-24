@@ -28273,7 +28273,7 @@
     },
     {
       "description": "Every resource and its state: CONTAINER STATUS VERSION. STATUS is\nrunning, stopped (its containers exist), shadowed (a higher-priority source\ndefines the name), explicit (only an explicit source defines it: pcm up\n<source>/<name>), undefined (the host has its data or containers, no source\ndefines it), or none (never started). FROM (source/<org> or local)\nis --columns or --json only: CONTAINER says it. In a project (a\ncompose.yml here or above, or -f) only its services, <project>/<service>;\n-a, the catalog too. Inside an organisation's folder with ANFS_SCOPE=directory,\nonly its sources' containers; -a, every one's. What runs is pcm ps",
-      "name": "pcm.list",
+      "name": "pcm.container.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -28722,7 +28722,7 @@
     },
     {
       "description": "Resource (container.yml), images, env names, dependencies, data,\ncontainers, ports and mounts (declared ones when nothing is created)",
-      "name": "pcm.show",
+      "name": "pcm.container.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -28736,14 +28736,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -29178,7 +29178,7 @@
     },
     {
       "description": "",
-      "name": "pcm.path",
+      "name": "pcm.container.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29192,14 +29192,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -29229,7 +29229,7 @@
     },
     {
       "description": "",
-      "name": "pcm.cd",
+      "name": "pcm.container.cd",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29243,14 +29243,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "[service]"
+            "x-anfs-arg": "[container]"
           },
           "x-anfs-param": "arg"
         },
@@ -29280,7 +29280,7 @@
     },
     {
       "description": "Validate (pcm validate container) and start services; <org>/ is every\nservice that organisation defines (`anfs source install` uses this).\n-n prints up's plan for them and changes nothing; a whole source/ asks\nafter it",
-      "name": "pcm.install",
+      "name": "pcm.container.install",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29305,7 +29305,7 @@
         },
         {
           "description": "",
-          "name": "service_spec",
+          "name": "container_spec",
           "required": true,
           "schema": {
             "anyOf": [
@@ -29326,7 +29326,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "service-spec..."
+            "x-anfs-arg": "container-spec..."
           },
           "x-anfs-param": "arg"
         },
@@ -29356,7 +29356,7 @@
     },
     {
       "description": "Start services (detached) and what they depend on: a line for each, and\nnext: what to run. In a project, none named is the project; a name of its\nfile's is that compose service. What podman compose, varlock and the hooks\nprint goes to the run's log; -v shows it. -n prints the plan (the podman\nmachine, packages, networks, directories, edges, each service started and\neach bind hook) and changes nothing. Other options go on to podman\ncompose",
-      "name": "pcm.up",
+      "name": "pcm.container.up",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29380,7 +29380,7 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29401,7 +29401,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[service...]"
+            "x-anfs-arg": "[container...]"
           },
           "x-anfs-param": "arg"
         },
@@ -29443,7 +29443,7 @@
     },
     {
       "description": "Build the images of services whose compose.yml has build: (podman compose\nbuild), with pcm's env and override as up gives them; nothing is started. In\na project, none named is the project; a name of its file's is that compose\nservice. up and run build an image only when it is not there: build is how a\nchanged Containerfile reaches them. What podman compose prints goes to the\nrun's log; -v shows it. -n prints each image it would build and changes\nnothing. Other options go on to podman compose build",
-      "name": "pcm.build",
+      "name": "pcm.container.build",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29467,7 +29467,7 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29488,7 +29488,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[service...]"
+            "x-anfs-arg": "[container...]"
           },
           "x-anfs-param": "arg"
         },
@@ -29530,7 +29530,7 @@
     },
     {
       "description": "Stop services; refuses if running services depend on them; in a\nproject, none named is the project. -n prints what stops (dependents\nfirst) and changes nothing; other options go on to podman compose",
-      "name": "pcm.down",
+      "name": "pcm.container.down",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29564,7 +29564,7 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": false,
           "schema": {
             "anyOf": [
@@ -29585,7 +29585,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[service...]"
+            "x-anfs-arg": "[container...]"
           },
           "x-anfs-param": "arg"
         },
@@ -29617,9 +29617,7 @@
         }
       },
       "summary": "Stop services",
-      "x-anfs-aliases": [
-        "stop"
-      ],
+      "x-anfs-aliases": [],
       "x-anfs-command": "down",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pcm",
@@ -29629,7 +29627,7 @@
     },
     {
       "description": "Down, then delete everything pcm created for it: containers,\nnetworks, built images, its data under ${PCM_VOLUMES_HOME}/<name>/;\nruns dependencies' unbind hooks; lets go of the packages its\ncontainer.yml depends: on (each removed once nobody else asks for it).\nThe resource is kept. The plan comes first; -n prints only it, with\nppm's plan for the packages it lets go of (ppm remove -n).",
-      "name": "pcm.remove",
+      "name": "pcm.container.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29664,7 +29662,7 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "anyOf": [
@@ -29685,7 +29683,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "service..."
+            "x-anfs-arg": "container..."
           },
           "x-anfs-param": "arg"
         },
@@ -29717,7 +29715,7 @@
     },
     {
       "description": "Run the service's bind hook for a consumer that is not a pcm\nresource (a host-run app), as up runs it for a dependent: starts the service\nif it is not running, waits for it to be healthy; settings are key=value args.\nPrints the hook's KEY=VALUE lines (secrets: never logged); --json, an object.\n-n prints the plan (up's, when it is not running) and runs no hook",
-      "name": "pcm.bind",
+      "name": "pcm.container.bind",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29756,14 +29754,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -29820,7 +29818,7 @@
     },
     {
       "description": "Run the service's unbind hook for that consumer, with the\nsame settings; a service that is not running is not started (what\nit bound is left in place, exit 1). -n prints the hook it would run",
-      "name": "pcm.unbind",
+      "name": "pcm.container.unbind",
       "paramStructure": "by-name",
       "params": [
         {
@@ -29859,14 +29857,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -29923,7 +29921,7 @@
     },
     {
       "description": "Running containers, a row each: CONTAINER (the service's) STATUS (podman's)\nSERVICE (the compose service; a one-off's own name, which logs -s takes)\nIMAGE PORTS FROM (as pcm list's). A project's are <project>/<service>; in a\nproject only its own, -a every one. Every resource, running or not, is\npcm list; podman's own view is podman ps --filter label=io.pcm.id",
-      "name": "pcm.ps",
+      "name": "pcm.container.ps",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30318,7 +30316,7 @@
     },
     {
       "description": "Run a command in a running service's container: <service> -- <cmd>...",
-      "name": "pcm.exec",
+      "name": "pcm.container.exec",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30362,14 +30360,14 @@
         },
         {
           "description": "",
-          "name": "service_arg",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -30438,7 +30436,7 @@
     },
     {
       "description": "A service's logs (podman compose logs): every compose service's\ncontainers, or -s NAME's; one-offs only when -s names one (pcm ps). Other\noptions, or any after --, go on to compose logs",
-      "name": "pcm.logs",
+      "name": "pcm.container.logs",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30507,14 +30505,14 @@
         },
         {
           "description": "",
-          "name": "service_arg",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -30557,7 +30555,7 @@
     },
     {
       "description": "A one-off container of a service (compose run): its image, env,\nnetwork, mounts and labels; removed on exit. No command runs what the service\nruns. Starts what it requires (x-pcm.depends_on, compose depends_on) as up\ndoes. For a stock image, plain podman run --rm <image> is the tool",
-      "name": "pcm.run",
+      "name": "pcm.container.run",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30611,14 +30609,14 @@
         },
         {
           "description": "",
-          "name": "service_arg",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -30687,7 +30685,7 @@
     },
     {
       "description": "A login shell in a running service's container, the user's own;\nwith -- <cmd>... it is exec",
-      "name": "pcm.shell",
+      "name": "pcm.container.shell",
       "paramStructure": "by-name",
       "params": [
         {
@@ -30731,14 +30729,14 @@
         },
         {
           "description": "",
-          "name": "service_arg",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -30806,7 +30804,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "A service's snapshots: SNAPSHOT STATUS. active is the one it runs from,\nuntil a plain pcm reset <service>",
+      "description": "A service's snapshots: SNAPSHOT STATUS. active is the one it runs from,\nuntil a plain pcm reset <container>",
       "name": "pcm.snapshot.list",
       "paramStructure": "by-name",
       "params": [
@@ -30961,14 +30959,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -31049,14 +31047,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -31126,14 +31124,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -31178,7 +31176,7 @@
     },
     {
       "description": "Recreate the service from a snapshot, or from its resource\nwith fresh data; replaces its data. -n prints the plan (its stop, the data\nreplaced, up's plan) and changes nothing; without -y the same plan comes\nbefore the question",
-      "name": "pcm.reset",
+      "name": "pcm.container.reset",
       "paramStructure": "by-name",
       "params": [
         {
@@ -31203,14 +31201,14 @@
         },
         {
           "description": "",
-          "name": "service",
+          "name": "container",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "service"
+            "x-anfs-arg": "container"
           },
           "x-anfs-param": "arg"
         },
@@ -31252,18 +31250,74 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "A row per image tag variable (image: ${X_IMAGE}:${X_TAG}), from the\nregistry's tags (podman search --list-tags; nothing pulled): STATUS is\ncurrent, minor (a newer tag in the same major), major (a newer major every\ndependent allows), blocked (the newest major is outside a dependent's\ncontainer.yml requires: range) or unknown (the registry could not be\nasked). PINNED is what runs (local.env over the schema), TARGET what pcm\nupgrade installs, NEXT the newest major, SOURCE the source's own pin (the\nschema's default; a note says when it is behind). SUPPORT is the pin's\nrelease line from endoflife.date (container.yml lifecycle.product, else\nits name): supported, ended (past its end of life) or unknown; empty when\nendoflife.date has no such product. What it learned is kept in\n$PCM_STATE_HOME/outdated.json, which pcm validate warns from",
-      "name": "pcm.outdated",
+      "description": "Upgrade a container to a newer image tag: the newest its dependents'\ncontainer.yml requires: allows (--to: that one). Pulls it, stops the\nservice, backs up its volume ($PCM_DATA_HOME/upgrades/<name>/), pins the\ntag in its local.env, runs its upgrade hook (the data migration; a new\nmajor needs one), starts it and waits healthy; on a failure, restores the\nbackup and the old pin. Refused while a dependent runs. One container.\n-n changes nothing: a row per image tag of each named (none: every one),\nfrom its registry: STATUS current, minor, major, blocked or unknown;\nSUPPORT its release line's at endoflife.date (supported, ended, unknown),\nkept in $PCM_STATE_HOME/outdated.json for pcm validate; with one\ncontainer, its upgrade_check's steps too",
+      "name": "pcm.container.upgrade",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Do not ask (-y): every command takes it",
+          "description": "Print the plan: each image tag's row (and one container's steps); change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask before stopping and upgrading it",
           "name": "yes",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-param": "yes"
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "This tag, not the newest allowed",
+          "name": "to",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TAG",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--to",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The old data is DIR, moved aside (the volume does not hold it); with --from-tag",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "DIR",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--from",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The version that left --from's data (17-alpine)",
+          "name": "from_tag",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TAG",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--from-tag",
+          "x-anfs-param": "value"
         },
         {
           "description": "Only the rows whose service matches: globs (--service=GLOBS)",
@@ -31687,7 +31741,7 @@
         },
         {
           "description": "",
-          "name": "service_arg",
+          "name": "container",
           "required": false,
           "schema": {
             "anyOf": [
@@ -31708,7 +31762,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[service...]"
+            "x-anfs-arg": "[container...]"
           },
           "x-anfs-param": "arg"
         },
@@ -31835,114 +31889,7 @@
           ]
         }
       },
-      "summary": "Services whose image has a newer tag in its registry",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "outdated",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/pcm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "pcm"
-    },
-    {
-      "description": "Upgrade a service to a newer image tag: the newest its dependents'\ncontainer.yml requires: allows (--to: that one). Pulls it, stops the\nservice, backs up its volume ($PCM_DATA_HOME/upgrades/<name>/), pins the\ntag in its local.env, runs its upgrade hook (the data migration; a new\nmajor needs one), starts it and waits healthy; on a failure, restores the\nbackup and the old pin. Refused while a dependent runs. -n prints the plan\n(pcm outdated's row and the hook's upgrade_check) and changes nothing;\n--json is one object, {services, steps}",
-      "name": "pcm.upgrade",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Print the plan; change nothing",
-          "name": "dry_run",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--dry-run",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask before stopping and upgrading it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "This tag, not the newest allowed",
-          "name": "to",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TAG",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--to",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The old data is DIR, moved aside (the volume does not hold it); with --from-tag",
-          "name": "from",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "DIR",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--from",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The version that left --from's data (17-alpine)",
-          "name": "from_tag",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TAG",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--from-tag",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "",
-          "name": "service",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "service"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Upgrade a service's image, carrying its data over",
+      "summary": "Upgrade a container's image, carrying its data over",
       "x-anfs-aliases": [],
       "x-anfs-command": "upgrade",
       "x-anfs-grant": "write",
@@ -31970,6 +31917,16 @@
           },
           "x-anfs-option": "--name",
           "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the file it would write; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -32081,7 +32038,7 @@
     },
     {
       "description": "Exit 0 when containers can run on this machine; 69, saying why,\non a Mac without hardware virtualization (a VM), where podman's\nmachine can't start. Linux: always 0",
-      "name": "pcm.machine.supported",
+      "name": "pcm.machine.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -32105,12 +32062,20 @@
       "result": {
         "name": "result",
         "schema": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
         }
       },
       "summary": "Whether containers can run here (exit 69 when not)",
       "x-anfs-aliases": [],
-      "x-anfs-command": "machine supported",
+      "x-anfs-command": "machine show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",

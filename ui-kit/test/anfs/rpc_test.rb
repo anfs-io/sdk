@@ -9,12 +9,12 @@ class RPCTest < UiTest
   def tools(results = {}) = FakeTools.new(results)
 
   test "returns a list as its rows, and anything else from a list as a failure" do
-    rpc = tools({ "pmm.list" => [{ "machine" => "web1" }], "pcm.list" => { "not" => "a list" } })
+    rpc = tools({ "pmm.list" => [{ "machine" => "web1" }], "pcm.container.list" => { "not" => "a list" } })
 
     web = Anfs::SDK::Tools::Pmm::ListResult.from("machine" => "web1")
 
     assert_attributes rpc.list { it.pmm.list }, ok?: true, rows: [web], exit_code: 0
-    assert_attributes rpc.list("pcm.list"), ok?: false, error: "pcm: expected a JSON list", exit_code: 0
+    assert_attributes rpc.list("pcm.container.list"), ok?: false, error: "pcm: expected a JSON list", exit_code: 0
   end
 
   test "reads any shape but a text result, and calls any method by name (a stack tool's) as it returns" do
