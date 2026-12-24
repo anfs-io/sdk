@@ -88066,7 +88066,7 @@
     },
     {
       "description": "",
-      "name": "tsm.join",
+      "name": "tsm.node.join",
       "paramStructure": "by-name",
       "params": [
         {
@@ -88115,7 +88115,7 @@
     },
     {
       "description": "",
-      "name": "tsm.set",
+      "name": "tsm.node.apply",
       "paramStructure": "by-name",
       "params": [
         {
@@ -88155,7 +88155,7 @@
       },
       "summary": "Reconcile an already-joined node with the config (no re-auth)",
       "x-anfs-aliases": [],
-      "x-anfs-command": "set",
+      "x-anfs-command": "apply",
       "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
@@ -88164,7 +88164,7 @@
     },
     {
       "description": "",
-      "name": "tsm.status",
+      "name": "tsm.node.status",
       "paramStructure": "by-name",
       "params": [
         {
@@ -88248,10 +88248,20 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "",
-      "name": "tsm.show",
+      "description": "Printed only: render writes no file, so -n prints the same.",
+      "name": "tsm.node.render",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "The same: render writes nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -88274,6 +88284,18 @@
         "name": "result",
         "schema": {
           "properties": {
+            "apply": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "apply_flags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "config": {
               "type": [
                 "string",
@@ -88304,18 +88326,6 @@
                 "null"
               ]
             },
-            "set": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "set_flags": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
             "tags": {
               "items": {
                 "type": "string"
@@ -88328,8 +88338,8 @@
       },
       "summary": "Render the flags the config produces, secret masked",
       "x-anfs-aliases": [],
-      "x-anfs-command": "show",
-      "x-anfs-grant": "read",
+      "x-anfs-command": "render",
+      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -88772,45 +88782,7 @@
     },
     {
       "description": "",
-      "name": "tsm.prereqs",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "type": "string"
-        }
-      },
-      "summary": "The manual tailnet setup, plus what can be checked from here",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "prereqs",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/tsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "tsm"
-    },
-    {
-      "description": "",
-      "name": "tsm.info",
+      "name": "tsm.node.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -88905,9 +88877,9 @@
           "type": "object"
         }
       },
-      "summary": "Paths, binary, daemon state, credential and key-handoff mode",
+      "summary": "This node: paths, binary, daemon state, credential and key-handoff mode",
       "x-anfs-aliases": [],
-      "x-anfs-command": "info",
+      "x-anfs-command": "show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
@@ -91135,6 +91107,437 @@
       "summary": "Its settings: each one declared; what the environment overrides",
       "x-anfs-aliases": [],
       "x-anfs-command": "validate config",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/tsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "tsm"
+    },
+    {
+      "description": "What it put on this machine (links, files, records), against what it\nrecorded, read-only: those of the names given, or all.",
+      "name": "tsm.validate.installed",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every row, the ok ones too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "A warning fails too (exit 1)",
+          "name": "strict",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--strict",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose thing matches: globs (--thing=GLOBS)",
+          "name": "thing",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--thing",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose line matches: globs (--line=GLOBS)",
+          "name": "line",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--line",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose field matches: globs (--field=GLOBS)",
+          "name": "field",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--field",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[name...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "field": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "What it put on this machine, against its records",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "validate installed",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
