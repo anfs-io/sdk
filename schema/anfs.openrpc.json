@@ -69288,7 +69288,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree, its sources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs, needs_line and needs_at (its line in the\nfile), after and blocks, merged, unmerged, branches, commits, tasks_done,\ntasks_total, url (its page in the anfs ui: DSM_UI_URL), store (its label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). ALIAS is the word it is said by (FORMAT.md 2.4).\nSTATE is written (draft, ready, done, dropped); PROGRESS is what git says,\nfrom the store's repos (the item's repos:, else its space's tree, its\nsources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: aliases\n(every name it is found by: the word, its old names), priority,\nassignee, closed, tags, needs, needs_line and needs_at (its line in the\nfile), after and blocks, merged, unmerged, branches, commits, tasks_done,\ntasks_total, url (its page in the anfs ui: DSM_UI_URL), store (its label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID; --at: as a commit held them.",
       "name": "dsm.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -69399,6 +69399,26 @@
             ]
           },
           "x-anfs-option": "--id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose alias matches: globs (--alias=GLOBS)",
+          "name": "alias",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--alias",
           "x-anfs-param": "filter"
         },
         {
@@ -69602,8 +69622,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose aka matches: globs (--aka=GLOBS)",
-          "name": "aka",
+          "description": "Only the rows whose aliases matches: globs (--aliases=GLOBS)",
+          "name": "aliases",
           "required": false,
           "schema": {
             "anyOf": [
@@ -69618,7 +69638,7 @@
               }
             ]
           },
-          "x-anfs-option": "--aka",
+          "x-anfs-option": "--aliases",
           "x-anfs-param": "filter"
         },
         {
@@ -70116,7 +70136,13 @@
                     },
                     "type": "array"
                   },
-                  "aka": {
+                  "alias": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "aliases": {
                     "items": {
                       "type": "string"
                     },
@@ -70307,7 +70333,7 @@
           ]
         }
       },
-      "summary": "The items of a docs store: ITEM KIND STATE PROGRESS UNIT TITLE",
+      "summary": "The items of a docs store: ITEM ALIAS KIND STATE PROGRESS UNIT TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -70319,7 +70345,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "REF is an id (anfs-7k3q), an old name (machines/09), a path, a unit, a row of\na unit's feature catalog (crm#deal-outcome: its item, else the row), or a\ndocument's path (notes/x.md, an item's .research.md: FORMAT.md 2.9).\n--json: list's keys, then commit_log (each commit: sha, repo, subject,\nmerged), files, documents (its typed attachments and the documents naming\nit: path, type, date, status, title, description, relation), body and\nsections (the body's ## sections as text, by heading: spec, plan, tasks,\nlog, ...), fields (the front matter); a unit's catalog, features (its rows:\ndsm feature has every column), documents and body. A document: type,\ntitle, description, date, updated, status, frozen, unit, attached_to, and\nboth directions of every relation: items, decisions and justifies,\nsupersedes and superseded_by, links_to and linked_from. url: its page in\nthe anfs ui (DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of any store on the machine is read from it (by its prefix:\nthe stores above first), <store id>:<id> from that store; --up looks for any\nREF up the tree. refs: what it names (its refs: front matter, the ids in its\ntext, its links to items), backlinks: what names it, from every store's index\n(FORMAT.md 2.11).",
+      "description": "REF is an id (anfs-7k3q), an alias (falcon, machines/09: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, a row of\na unit's feature catalog (crm#deal-outcome: its item, else the row), or a\ndocument's path (notes/x.md, an item's .research.md: FORMAT.md 2.9).\n--json: list's keys, then commit_log (each commit: sha, repo, subject,\nmerged), files, documents (its typed attachments and the documents naming\nit: path, type, date, status, title, description, relation), body and\nsections (the body's ## sections as text, by heading: spec, plan, tasks,\nlog, ...), fields (the front matter); a unit's catalog, features (its rows:\ndsm feature has every column), documents and body. A document: type,\ntitle, description, date, updated, status, frozen, unit, attached_to, and\nboth directions of every relation: items, decisions and justifies,\nsupersedes and superseded_by, links_to and linked_from. url: its page in\nthe anfs ui (DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of any store on the machine is read from it (by its prefix:\nthe stores above first), <store id>:<id> from that store; --up looks for any\nREF up the tree. refs: what it names (its refs: front matter, the ids in its\ntext, its links to items), backlinks: what names it, from every store's index\n(FORMAT.md 2.11).",
       "name": "dsm.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -70439,7 +70465,13 @@
               },
               "type": "array"
             },
-            "aka": {
+            "alias": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "aliases": {
               "items": {
                 "type": "string"
               },
@@ -73626,7 +73658,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The source's store (DIR's, --repo's, --space's, the current directory's) and\neach store above it (its parent spaces' docs, up to the top; --here: only\nits own), read from their indexes (FTS5): items (title, body, id and aka),\nunits, documents, Q&A questions, commit subjects; and the event log's lines.\nEach word is looked for as written (anfs-hw0r8 is a phrase), all of them;\nword* is a prefix; OR and NOT in capitals are FTS5's; title:word and\nbody:word look in that field only. Letters and digits are what the index\nholds: a word of neither (->>) is left out. The best matches first; what\nmatched is marked « » in SNIPPET. TYPE is item, unit, doc, qa, notice (the\nregister's, FORMAT.md 2.12), commit or event; filter by any key (--type\nitem,doc --kind bug --store anfs --state ready), --since (2026-12-01, 7d:\nwhat has a date). --json adds title, kind, state, unit, date, path, url (its\npage in the anfs ui) and store_id. Every match, unless paged: --limit N, then\n--after the page's next_cursor or --offset N (--json: {rows, total, offset,\nnext_cursor}).\n--grep: the words are one regular expression (rg's, smart case), looked for\nin the stores' files (items, units, documents, Q&A, notices; no commits or\nevents), unranked: each file once, its first matching line the SNIPPET, the\nnearest store first. For regex, substrings and code tokens (ripgrep, rg).",
+      "description": "The source's store (DIR's, --repo's, --space's, the current directory's) and\neach store above it (its parent spaces' docs, up to the top; --here: only\nits own), read from their indexes (FTS5): items (title, body, id and aliases),\nunits, documents, Q&A questions, commit subjects; and the event log's lines.\nEach word is looked for as written (anfs-hw0r8 is a phrase), all of them;\nword* is a prefix; OR and NOT in capitals are FTS5's; title:word and\nbody:word look in that field only. Letters and digits are what the index\nholds: a word of neither (->>) is left out. The best matches first; what\nmatched is marked « » in SNIPPET. TYPE is item, unit, doc, qa, notice (the\nregister's, FORMAT.md 2.12), commit or event; filter by any key (--type\nitem,doc --kind bug --store anfs --state ready), --since (2026-12-01, 7d:\nwhat has a date). --json adds title, kind, state, unit, date, path, url (its\npage in the anfs ui) and store_id. Every match, unless paged: --limit N, then\n--after the page's next_cursor or --offset N (--json: {rows, total, offset,\nnext_cursor}).\n--grep: the words are one regular expression (rg's, smart case), looked for\nin the stores' files (items, units, documents, Q&A, notices; no commits or\nevents), unranked: each file once, its first matching line the SNIPPET, the\nnearest store first. For regex, substrings and code tokens (ripgrep, rg).",
       "name": "dsm.search",
       "paramStructure": "by-name",
       "params": [
@@ -74930,7 +74962,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Prints its path, then its link in the anfs ui when DSM_UI_URL is set\n(--json: id, path, url). Commit it with your other paths: git add -- <file>, then\ngit commit --only -- <paths>, the commit carrying Dsm-Item: <id>; or --commit.\nAn --aka another item has is refused (73).\n--attach research|review|findings <id> [description]: a typed attachment of\nitem <id> instead, items/<id>-<slug>.<type>.md, its front matter written\n(type, date, the description: one sentence, what it concluded).",
+      "description": "Prints its path, then its link in the anfs ui when DSM_UI_URL is set\n(--json: id, path, url). Commit it with your other paths: git add -- <file>, then\ngit commit --only -- <paths>, the commit carrying Dsm-Item: <id>; or --commit.\nAn active item is given an alias (FORMAT.md 2.4): a word of dsm's list no\nactive item has, unless --alias gives it one; an --alias another active item\nhas (or an id, a unit's) is refused (73).\n--attach research|review|findings <id> [description]: a typed attachment of\nitem <id> instead, items/<id>-<slug>.<type>.md, its front matter written\n(type, date, the description: one sentence, what it concluded).",
       "name": "dsm.item.create",
       "paramStructure": "by-name",
       "params": [
@@ -75040,8 +75072,8 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A name it is found by; once each",
-          "name": "aka",
+          "description": "A name it is found by (a word, an old name); once each",
+          "name": "alias",
           "required": false,
           "schema": {
             "anyOf": [
@@ -75064,7 +75096,7 @@
             "x-anfs-kind": "name",
             "x-anfs-repeat": true
           },
-          "x-anfs-option": "--aka",
+          "x-anfs-option": "--alias",
           "x-anfs-param": "value"
         },
         {
@@ -75531,7 +75563,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed:\n(done, dropped; taken out otherwise) and a line in its ## Log (the date,\nwho, --note); done is refused while the item's commits are on a branch not\nmerged (it names the branch), and warned of when no commit in the space's\nrepos names it yet. priority 0 (highest) to 4; assignee an actor; unit a\nunit's id; after item ids, comma-separated (each must be an item); tags\ncomma-separated words. An empty value, or -, takes the field out. Its\nunit's list of items is rewritten (both units' when unit changes).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed:\n(done, dropped; taken out otherwise) and a line in its ## Log (the date,\nwho, --note); done is refused while the item's commits are on a branch not\nmerged (it names the branch), and warned of when no commit in the space's\nrepos names it yet. priority 0 (highest) to 4; assignee an actor; unit a\nunit's id; after item ids, comma-separated (each must be an item); tags\ncomma-separated words; alias its names, comma-separated (FORMAT.md 2.4:\nnone another active item has; the word it is said by first). An empty\nvalue, or -, takes the field out. A closed item made active again keeps its\nalias unless an active item has it now: then it is given a new one. Its\nunit's list of items is rewritten (both units' when unit changes).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed).",
       "name": "dsm.item.update",
       "paramStructure": "by-name",
       "params": [
@@ -75697,7 +75729,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change an item's fields: state, priority, unit, after, tags",
+      "summary": "Change an item's fields: state, priority, unit, after, tags, alias",
       "x-anfs-aliases": [
         "set"
       ],
@@ -75887,7 +75919,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nOne commit, as update's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, aka the slug; the row's Item cell then names it.",
+      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nOne commit, as update's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, its aliases a word and the slug; the row's Item cell then\nnames it.",
       "name": "dsm.item.promote",
       "paramStructure": "by-name",
       "params": [
@@ -78752,12 +78784,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "With no --to: the store onto dsm's own files (FORMAT.md 2.6, 7). Its\n.anfs/store.yml (prefix, docs, planned, priorities, format) made from its old\nsettings file, its old name, level and repos gone, whose other keys (another\ntool's, as report:) stay there; refused while its repos: names one not in the\nstore's tree (their progress would be lost: the space names them first); its\nREADME's old format line into store.yml; its units' generated lists given\ndsm's markers; .anfs/commits-map.tsv, the commits for its items whose old\ntrailer names them (every branch here, in its repos and itself), so their\nprogress is kept: from then commits carry Dsm-Item: <id>. Run it again to\nmap what came with the old trailer since (another host, not updated yet).\n\n--to 2.1 (FORMAT.md 2.9): front matter written in place on every document\nthat lacks it: type (its place: the directory, the part name), title (its #\nheading), date (a date in its heading or first lines, a **Date:** line, else\nits first commit), an ADR's status, date, decision-makers and supersedes\n(from its MADR or Nygard lines, left in the body), legacy status words\nmapped (a snapshot has none), objective made description; format: 2.1 in\n.anfs/store.yml. Nothing moves but with --move: a document whose type has a\nhome elsewhere (a standard to standards/), links to it rewritten. -n says\nwhat it would do.",
+      "description": "With no --to: the store onto dsm's own files (FORMAT.md 2.6, 7). Its\n.anfs/store.yml (prefix, docs, planned, priorities, format) made from its old\nsettings file, its old name, level and repos gone, whose other keys (another\ntool's, as report:) stay there; refused while its repos: names one not in the\nstore's tree (their progress would be lost: the space names them first); its\nREADME's old format line into store.yml; its units' generated lists given\ndsm's markers; .anfs/commits-map.tsv, the commits for its items whose old\ntrailer names them (every branch here, in its repos and itself), so their\nprogress is kept: from then commits carry Dsm-Item: <id>. Run it again to\nmap what came with the old trailer since (another host, not updated yet).\n\n--to 2.1 (FORMAT.md 2.9): front matter written in place on every document\nthat lacks it: type (its place: the directory, the part name), title (its #\nheading), date (a date in its heading or first lines, a **Date:** line, else\nits first commit), an ADR's status, date, decision-makers and supersedes\n(from its MADR or Nygard lines, left in the body), legacy status words\nmapped (a snapshot has none), objective made description; format: 2.1 in\n.anfs/store.yml. Nothing moves but with --move: a document whose type has a\nhome elsewhere (a standard to standards/), links to it rewritten.\n\n--to 2.6 (FORMAT.md 2.4), a store at 2.1: each item's aka: made alias: (its\nnames, as written), and every active item that has no word among them given\none (a word of dsm's list no active item has, first in its list); format:\n2.6 in .anfs/store.yml. Run again, it gives those made since without one\ntheirs. -n says what it would do.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "2.1 (documents, typed by front matter)",
+          "description": "2.1 (documents, typed by front matter) or 2.6 (items' aliases)",
           "name": "to",
           "required": false,
           "schema": {
@@ -78894,7 +78926,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Move a store onto dsm's files; or its documents to format 2.1",
+      "summary": "Move a store onto dsm's files; or its records to format 2.1 or 2.6",
       "x-anfs-aliases": [],
       "x-anfs-command": "migrate",
       "x-anfs-grant": "write",
