@@ -355,7 +355,7 @@ module Anfs
 
         # Link spaces and clone their repositories
         #
-        # Link spaces into $WSM_SPACES_HOME/<id> and clone their repositories,
+        # Link spaces into ~/.local/share/anfs/spaces/<id> and clone their repositories,
         # dependencies first. SPEC is an id (org, org/path, or a path) or a
         # prefix ending in / (org/, org/path/); none is the space at .
         #
@@ -2159,135 +2159,35 @@ module Anfs
           end
         end
 
-        # wsm home: 3 methods
+        # wsm home: 1 method
         class Home < ::Anfs::SDK::Tool
-          # The result of wsm.home.list: a row with the fields default (String, nil), home (String, nil), path
-          # (String, nil), previous (String, nil), status (String, nil).
-          ListResult = ::Anfs::SDK::Result.define(
-            default: nil,
-            home: nil,
-            path: nil,
-            previous: nil,
-            status: nil
+          # The result of wsm.home.show: the object with the fields spaces (String, nil), work (String, nil).
+          ShowResult = ::Anfs::SDK::Result.define(
+            spaces: nil,
+            work: nil
           )
 
-          # Each home: where it is and why
+          # Where the spaces and the jobs are
           #
-          # spaces is where wsm installs the spaces (WSM_SPACES_HOME), work where agm
-          # makes its jobs (ANFS_WORK_HOME). STATUS: default (XDG: ~/.local/share/anfs/),
-          # setting (wsm config), environment, or old: the files are still at ~/spaces
-          # or ~/work, where the tools used to put them (wsm home move moves them)
+          # spaces is where wsm installs the spaces, work where agm makes its jobs:
+          # $XDG_DATA_HOME/anfs/spaces and $XDG_DATA_HOME/anfs/work (~/.local/share/anfs/),
+          # a standard. Wanted elsewhere, that path is your own link
           #
-          # Method wsm.home.list (wsm home list; aliases: ls). Grant: read. Package: anfs/wsm.
+          # Method wsm.home.show (wsm home show). Grant: read. Package: anfs/wsm.
           # Experimental: it may change or go in any release.
           #
           # @param yes [Boolean] Do not ask (-y): every command takes it
-          # @param home [String, Array<String>] Only the rows whose home matches: globs (--home=GLOBS)
-          # @param status [String, Array<String>] Only the rows whose status matches: globs (--status=GLOBS)
-          # @param path [String, Array<String>] Only the rows whose path matches: globs (--path=GLOBS)
-          # @param default [String, Array<String>] Only the rows whose default matches: globs (--default=GLOBS)
-          # @param previous [String, Array<String>] Only the rows whose previous matches: globs
-          #   (--previous=GLOBS)
-          # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
-          # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
-          # @param pattern [String, Numeric, Array<String, Numeric>] Shell globs against the first column (the
-          #   argument [pattern...])
-          # @return [Array<ListResult>] a row each: the fields are ListResult's
+          # @return [ShowResult] a frozen Data: the fields are ShowResult's
           # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
           #   is then {"exit" => 0}
-          def list(
+          def show(
             yes: nil,
-            home: nil,
-            status: nil,
-            path: nil,
-            default: nil,
-            previous: nil,
-            sort: nil,
-            columns: nil,
-            pattern: nil,
             &
           )
             params = {
-              "yes" => yes,
-              "home" => home,
-              "status" => status,
-              "path" => path,
-              "default" => default,
-              "previous" => previous,
-              "sort" => sort,
-              "columns" => columns,
-              "pattern" => pattern
+              "yes" => yes
             }
-            call("wsm.home.list", params, &)
-          end
-
-          # Print a home's path: spaces (the default) or work
-          #
-          # Method wsm.home.path (wsm home path). Grant: read. Package: anfs/wsm.
-          # Experimental: it may change or go in any release.
-          #
-          # @param yes [Boolean] Do not ask (-y): every command takes it
-          # @param home [String, Numeric] (the argument [home])
-          # @return [String] as the JSON has it (no result declared)
-          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
-          #   is then {"exit" => 0}
-          def path(
-            yes: nil,
-            home: nil,
-            &
-          )
-            params = {
-              "yes" => yes,
-              "home" => home
-            }
-            call("wsm.home.path", params, &)
-          end
-
-          # Move the homes to where they belong, and point everything at them
-          #
-          # Move each HOME (spaces, work; default both) from where its files are to where
-          # it belongs: its setting, else its default (~/.local/share/anfs/spaces and
-          # .../work). One rename each, then the links in it and into it, the git
-          # worktrees (git worktree repair), the jobs' records, anfsd's and agm's, and the
-          # harnesses' (each adapter's own) point at the new place, and nothing at the old.
-          # --to DIR moves the spaces' home to DIR and sets WSM_SPACES_HOME. Recorded:
-          # --back moves each back where the last move found it. Refused when something is
-          # at the new place, or it is on another filesystem. As mv: silent when it is
-          # done, -v says each step, -n each step it would take; -i asks first
-          #
-          # Method wsm.home.move (wsm home move). Grant: write. Package: anfs/wsm.
-          # Experimental: it may change or go in any release.
-          #
-          # @param to [String, Numeric] The spaces' home goes to DIR (WSM_SPACES_HOME is set to it) (DIR)
-          # @param back [Boolean] Move each home back where the last move found it
-          # @param dry_run [Boolean] Say every step, change nothing
-          # @param verbose [Boolean] Say each step as it is done
-          # @param interactive [Boolean] Ask before moving (as mv -i)
-          # @param yes [Boolean] Do not ask (-y): every command takes it
-          # @param home [String, Numeric, Array<String, Numeric>] (the argument [home...])
-          # @return [Array<Hash>, String] an action's messages (its JSON Lines), or the text it printed
-          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
-          #   is then {"exit" => 0}
-          def move(
-            to: nil,
-            back: nil,
-            dry_run: nil,
-            verbose: nil,
-            interactive: nil,
-            yes: nil,
-            home: nil,
-            &
-          )
-            params = {
-              "to" => to,
-              "back" => back,
-              "dry_run" => dry_run,
-              "verbose" => verbose,
-              "interactive" => interactive,
-              "yes" => yes,
-              "home" => home
-            }
-            call("wsm.home.move", params, &)
+            call("wsm.home.show", params, &)
           end
         end
 

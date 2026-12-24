@@ -53,14 +53,18 @@ module Anfs
 
         # The result of ppm.show: a row with the fields brew (Array<Hash>), by (Array<String>), cask
         # (Array<Hash>), categories (Array<String>), config_only (Boolean, nil), dependencies (Array<String>),
-        # description (String, nil), files (Array<String>), installed_version (String, nil), manifest_errors
-        # (Array<String>), package (String, nil), placed (Array<Hash>), platforms (Array<String>),
-        # source_version (String, nil), status (String, nil), stowed (Array<String>), system (Array<String>),
-        # title (String, nil), upgraded (Array<Hash>), version (String, nil).
+        # description (String, nil), files (Array<String>), installed_version (String, nil), kinds
+        # (Array<Hash>), manifest_errors (Array<String>), package (String, nil), placed (Array<Hash>),
+        # platforms (Array<String>), questions (String, nil), scripts (Array<String>), source_version (String,
+        # nil), status (String, nil), stowed (Array<String>), system (Array<String>), title (String, nil),
+        # upgraded (Array<Hash>), version (String, nil).
         #
         # ShowResult::BrewItem: by_ppm (Boolean, nil), declared (Boolean, nil), name (String, nil).
         #
         # ShowResult::CaskItem: by_ppm (Boolean, nil), declared (Boolean, nil), name (String, nil).
+        #
+        # ShowResult::KindsItem: manifest (String, nil), name (String, nil), noun (String, nil), tool (String,
+        # nil), type (String, nil).
         #
         # ShowResult::PlacedItem: kind (String, nil), path (String, nil), platforms (String, nil), state
         # (String, nil), target (String, nil).
@@ -85,6 +89,13 @@ module Anfs
           description: nil,
           files: :array,
           installed_version: nil,
+          kinds: ::Anfs::SDK::Result.many(
+            manifest: nil,
+            name: nil,
+            noun: nil,
+            tool: nil,
+            type: nil
+          ),
           manifest_errors: :array,
           package: nil,
           placed: ::Anfs::SDK::Result.many(
@@ -95,6 +106,8 @@ module Anfs
             target: nil
           ),
           platforms: :array,
+          questions: nil,
+          scripts: :array,
           source_version: nil,
           status: nil,
           stowed: :array,
@@ -119,9 +132,10 @@ module Anfs
           target: nil
         )
 
-        # The result of ppm.validate: a row with the fields detail (String, nil), layer (String, nil), package
-        # (String, nil), status (String, nil).
+        # The result of ppm.validate: a row with the fields check (String, nil), detail (String, nil), layer
+        # (String, nil), package (String, nil), status (String, nil).
         ValidateResult = ::Anfs::SDK::Result.define(
+          check: nil,
           detail: nil,
           layer: nil,
           package: nil,
@@ -366,7 +380,8 @@ module Anfs
         #
         # @param files [Boolean] Its files too: what is linked, and the package's home/
         # @param yes [Boolean] Do not ask (-y): every command takes it
-        # @param package [String, Numeric] (required; the argument package)
+        # @param package [String, Numeric, Array<String, Numeric>] A package (<org>/<name>, a name), or a
+        #   checkout's by its directory (/, ., ~) (required; the argument package...)
         # @return [Array<ShowResult>] a row each: the fields are ShowResult's
         # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
         #   is then {"exit" => 0}
@@ -439,7 +454,7 @@ module Anfs
           call("ppm.check", params, &)
         end
 
-        # Check each package's layer against what it depends on
+        # Check packages' layers, or a checkout's package.yml
         #
         # Each package says its layer in its package.yml (meta: {layer: ...}): core,
         # agents, common, agents-extensions, fleet, fleet-extensions or person. A
@@ -450,13 +465,18 @@ module Anfs
         # use; warn: a dependency no source has or with no layer, an extensions
         # package that depends on nothing of its own layer, a layer by its name
         # before (anfs, anfs-extensions). Every package of every source, or those named
-        # (<org>/ for an organisation's). Exit 1 when any fails.
+        # (<org>/ for an organisation's). A directory (a path: /, ., ~) is a package
+        # in a checkout, not installed: its package.yml's own checks, what anfs tool
+        # check shows: package.yml (it parses, with a version), description (one
+        # quoted line under 80), anfs.min (at or below the anfs it is developed
+        # against). Exit 1 when any fails.
         #
         # Method ppm.validate (ppm validate). Grant: read.
         # Experimental: it may change or go in any release.
         #
         # @param yes [Boolean] Do not ask (-y): every command takes it
         # @param package [String, Array<String>] Only the rows whose package matches: globs (--package=GLOBS)
+        # @param check [String, Array<String>] Only the rows whose check matches: globs (--check=GLOBS)
         # @param status [String, Array<String>] Only the rows whose status matches: globs (--status=GLOBS)
         # @param layer [String, Array<String>] Only the rows whose layer matches: globs (--layer=GLOBS)
         # @param detail [String, Array<String>] Only the rows whose detail matches: globs (--detail=GLOBS)
@@ -469,6 +489,7 @@ module Anfs
         def validate(
           yes: nil,
           package: nil,
+          check: nil,
           status: nil,
           layer: nil,
           detail: nil,
@@ -480,6 +501,7 @@ module Anfs
           params = {
             "yes" => yes,
             "package" => package,
+            "check" => check,
             "status" => status,
             "layer" => layer,
             "detail" => detail,

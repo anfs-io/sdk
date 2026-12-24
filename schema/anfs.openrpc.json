@@ -17084,15 +17084,29 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "",
+          "description": "A package (<org>/<name>, a name), or a checkout's by its directory (/, ., ~)",
           "name": "package",
           "required": true,
           "schema": {
-            "type": [
-              "string",
-              "number"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
             ],
-            "x-anfs-arg": "package"
+            "x-anfs-arg": "package..."
           },
           "x-anfs-param": "arg"
         },
@@ -17204,6 +17218,44 @@
                   "null"
                 ]
               },
+              "kinds": {
+                "items": {
+                  "properties": {
+                    "manifest": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "noun": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tool": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "manifest_errors": {
                 "items": {
                   "type": "string"
@@ -17255,6 +17307,18 @@
                 "type": "array"
               },
               "platforms": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "questions": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scripts": {
                 "items": {
                   "type": "string"
                 },
@@ -17594,7 +17658,7 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Each package says its layer in its package.yml (meta: {layer: ...}): core,\nagents, common, agents-extensions, fleet, fleet-extensions or person. A\nlayer may depend on: core on core; agents on core, common and agents;\ncommon on core and common; agents-extensions on those and agents; fleet on\ncore, common and fleet; fleet-extensions on those and fleet; person on\nanything. fail: no layer, an unknown one, or a dependency its layer may not\nuse; warn: a dependency no source has or with no layer, an extensions\npackage that depends on nothing of its own layer, a layer by its name\nbefore (anfs, anfs-extensions). Every package of every source, or those named\n(<org>/ for an organisation's). Exit 1 when any fails.",
+      "description": "Each package says its layer in its package.yml (meta: {layer: ...}): core,\nagents, common, agents-extensions, fleet, fleet-extensions or person. A\nlayer may depend on: core on core; agents on core, common and agents;\ncommon on core and common; agents-extensions on those and agents; fleet on\ncore, common and fleet; fleet-extensions on those and fleet; person on\nanything. fail: no layer, an unknown one, or a dependency its layer may not\nuse; warn: a dependency no source has or with no layer, an extensions\npackage that depends on nothing of its own layer, a layer by its name\nbefore (anfs, anfs-extensions). Every package of every source, or those named\n(<org>/ for an organisation's). A directory (a path: /, ., ~) is a package\nin a checkout, not installed: its package.yml's own checks, what anfs tool\ncheck shows: package.yml (it parses, with a version), description (one\nquoted line under 80), anfs.min (at or below the anfs it is developed\nagainst). Exit 1 when any fails.",
       "name": "ppm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -17625,6 +17689,26 @@
             ]
           },
           "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose check matches: globs (--check=GLOBS)",
+          "name": "check",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--check",
           "x-anfs-param": "filter"
         },
         {
@@ -17768,6 +17852,12 @@
         "schema": {
           "items": {
             "properties": {
+              "check": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "detail": {
                 "type": [
                   "string",
@@ -17798,7 +17888,7 @@
           "type": "array"
         }
       },
-      "summary": "Check each package's layer against what it depends on",
+      "summary": "Check packages' layers, or a checkout's package.yml",
       "x-anfs-aliases": [],
       "x-anfs-command": "validate",
       "x-anfs-grant": "read",
@@ -34405,7 +34495,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Link spaces into $WSM_SPACES_HOME/<id> and clone their repositories,\ndependencies first. SPEC is an id (org, org/path, or a path) or a\nprefix ending in / (org/, org/path/); none is the space at .",
+      "description": "Link spaces into ~/.local/share/anfs/spaces/<id> and clone their repositories,\ndependencies first. SPEC is an id (org, org/path, or a path) or a\nprefix ending in / (org/, org/path/); none is the space at .",
       "name": "wsm.install",
       "paramStructure": "by-name",
       "params": [
@@ -40422,8 +40512,8 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "spaces is where wsm installs the spaces (WSM_SPACES_HOME), work where agm\nmakes its jobs (ANFS_WORK_HOME). STATUS: default (XDG: ~/.local/share/anfs/),\nsetting (wsm config), environment, or old: the files are still at ~/spaces\nor ~/work, where the tools used to put them (wsm home move moves them)",
-      "name": "wsm.home.list",
+      "description": "spaces is where wsm installs the spaces, work where agm makes its jobs:\n$XDG_DATA_HOME/anfs/spaces and $XDG_DATA_HOME/anfs/work (~/.local/share/anfs/),\na standard. Wanted elsewhere, that path is your own link",
+      "name": "wsm.home.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -40434,173 +40524,6 @@
             "type": "boolean"
           },
           "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose home matches: globs (--home=GLOBS)",
-          "name": "home",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--home",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
-          "name": "status",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--status",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
-          "name": "path",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--path",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose default matches: globs (--default=GLOBS)",
-          "name": "default",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--default",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose previous matches: globs (--previous=GLOBS)",
-          "name": "previous",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--previous",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          },
-          "x-anfs-param": "arg"
         },
         {
           "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
@@ -40614,221 +40537,27 @@
       "result": {
         "name": "result",
         "schema": {
-          "items": {
-            "properties": {
-              "default": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "home": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "path": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "previous": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "status": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
+          "properties": {
+            "spaces": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
-            "type": "object"
+            "work": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           },
-          "type": "array"
+          "type": "object"
         }
       },
-      "summary": "Each home: where it is and why",
-      "x-anfs-aliases": [
-        "ls"
-      ],
-      "x-anfs-command": "home list",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/wsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
-    },
-    {
-      "description": "",
-      "name": "wsm.home.path",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "home",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[home]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "type": "string"
-        }
-      },
-      "summary": "Print a home's path: spaces (the default) or work",
+      "summary": "Where the spaces and the jobs are",
       "x-anfs-aliases": [],
-      "x-anfs-command": "home path",
+      "x-anfs-command": "home show",
       "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/wsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
-    },
-    {
-      "description": "Move each HOME (spaces, work; default both) from where its files are to where\nit belongs: its setting, else its default (~/.local/share/anfs/spaces and\n.../work). One rename each, then the links in it and into it, the git\nworktrees (git worktree repair), the jobs' records, anfsd's and agm's, and the\nharnesses' (each adapter's own) point at the new place, and nothing at the old.\n--to DIR moves the spaces' home to DIR and sets WSM_SPACES_HOME. Recorded:\n--back moves each back where the last move found it. Refused when something is\nat the new place, or it is on another filesystem. As mv: silent when it is\ndone, -v says each step, -n each step it would take; -i asks first",
-      "name": "wsm.home.move",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "The spaces' home goes to DIR (WSM_SPACES_HOME is set to it)",
-          "name": "to",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "DIR",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--to",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Move each home back where the last move found it",
-          "name": "back",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--back",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Say every step, change nothing",
-          "name": "dry_run",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--dry-run",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Say each step as it is done",
-          "name": "verbose",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--verbose",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Ask before moving (as mv -i)",
-          "name": "interactive",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--interactive",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "home",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[home...]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Move the homes to where they belong, and point everything at them",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "home move",
-      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
