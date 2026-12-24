@@ -8,9 +8,9 @@ class ClientTest < Minitest::Test
   def test_exec_runs_anfs_rpc_under_the_grant_and_returns_the_result
     @client = fake_client(grant: "write")
 
-    result = @client.call("dsm.list", state: "draft")
+    result = @client.call("dsm.item.list", state: "draft")
 
-    assert_equal({ "method" => "dsm.list", "params" => { "state" => "draft" }, "grant" => "write" }, result)
+    assert_equal({ "method" => "dsm.item.list", "params" => { "state" => "draft" }, "grant" => "write" }, result)
     assert_equal "exec:#{FAKE} rpc --grant write", @client.url
   end
 

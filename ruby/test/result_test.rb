@@ -12,19 +12,20 @@ class ResultTest < Minitest::Test
   def client(results = {}) = Anfs.client(transport: Fake.new { |method, *| results.fetch(method) })
 
   def test_a_list_is_an_array_of_frozen_typed_rows
-    rows = client("dsm.list" => [{ "id" => "anfs-x", "priority" => 2, "blocked" => false, "tags" => %w[a] }]).dsm.list
+    rows = client("dsm.item.list" => [{ "id" => "anfs-x", "priority" => 2, "blocked" => false,
+                                        "tags" => %w[a] }]).dsm.item.list
 
     assert_kind_of Array, rows
     row = rows.first
 
-    assert_instance_of Dsm::ListResult, row
+    assert_instance_of Dsm::Item::ListResult, row
     assert_equal ["anfs-x", 2, false, %w[a]], [row.id, row.priority, row.blocked, row.tags]
     assert_predicate row, :frozen?
     assert_predicate row.tags, :frozen?
   end
 
   def test_a_field_the_result_lacks_is_nil_an_array_empty_and_an_extra_one_is_tolerated
-    row = client("dsm.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).dsm.list.first
+    row = client("dsm.item.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).dsm.item.list.first
 
     assert_nil row.title
     assert_equal [], row.after
@@ -33,20 +34,20 @@ class ResultTest < Minitest::Test
   end
 
   def test_to_h_and_keyword_building
-    row = Dsm::ListResult.from("id" => "anfs-x", "state" => "draft")
+    row = Dsm::Item::ListResult.from("id" => "anfs-x", "state" => "draft")
 
     assert_equal "draft", row.to_h[:state]
-    assert_equal Dsm::ListResult.members, row.to_h.keys
-    assert_equal row, Dsm::ListResult.new(**row.to_h)
+    assert_equal Dsm::Item::ListResult.members, row.to_h.keys
+    assert_equal row, Dsm::Item::ListResult.new(**row.to_h)
     assert_equal "done", row.with(state: "done").state
-    assert_equal "anfs-x", Dsm::ListResult.from(id: "anfs-x").id
+    assert_equal "anfs-x", Dsm::Item::ListResult.from(id: "anfs-x").id
   end
 
   def test_nested_objects_and_lists_of_them_are_results_too
-    show = client("dsm.show" => { "id" => "anfs-x",
-                                  "backlinks" => [{ "id" => "anfs-y", "extra" => 1 }] }).dsm.show(ref: "x")
+    show = client("dsm.item.show" => { "id" => "anfs-x",
+                                       "backlinks" => [{ "id" => "anfs-y", "extra" => 1 }] }).dsm.item.show(ref: "x")
 
-    assert_instance_of Dsm::ShowResult::BacklinksItem, show.backlinks.first
+    assert_instance_of Dsm::Item::ShowResult::BacklinksItem, show.backlinks.first
     assert_equal "anfs-y", show.backlinks.first.id
     assert_equal [], show.documents
     assert_equal "anfs-y", show.to_h[:backlinks].first[:id]
@@ -76,30 +77,30 @@ class ResultTest < Minitest::Test
   end
 
   def test_a_streaming_call_returns_its_exit_not_a_result
-    anfs = client("dsm.show" => Fake.streaming(["a line"]))
+    anfs = client("dsm.item.show" => Fake.streaming(["a line"]))
 
-    assert_equal({ "exit" => 0 }, anfs.dsm.show(ref: "x") { nil })
+    assert_equal({ "exit" => 0 }, anfs.dsm.item.show(ref: "x") { nil })
   end
 
   def test_a_request_built_unsent_is_a_request
-    assert_instance_of(Anfs::SDK::Request, Anfs::SDK.request { it.dsm.list })
+    assert_instance_of(Anfs::SDK::Request, Anfs::SDK.request { it.dsm.item.list })
   end
 
   def test_the_fake_returns_a_result_as_the_wire_would
-    row = Dsm::ListResult.from("id" => "anfs-x", "state" => "draft")
-    anfs = client("dsm.list" => [row],
-                  "dsm.show" => Dsm::ShowResult.from("id" => "anfs-x",
-                                                     "backlinks" => [{ "id" => "y" }]))
+    row = Dsm::Item::ListResult.from("id" => "anfs-x", "state" => "draft")
+    anfs = client("dsm.item.list" => [row],
+                  "dsm.item.show" => Dsm::Item::ShowResult.from("id" => "anfs-x",
+                                                                "backlinks" => [{ "id" => "y" }]))
 
-    assert_equal [row], anfs.dsm.list
-    assert_equal "y", anfs.dsm.show(ref: "x").backlinks.first.id
+    assert_equal [row], anfs.dsm.item.list
+    assert_equal "y", anfs.dsm.item.show(ref: "x").backlinks.first.id
   end
 
   def test_a_text_or_odd_result_is_not_forced_into_a_result
-    anfs = client("dsm.list" => "no items\n", "dsm.show" => nil)
+    anfs = client("dsm.item.list" => "no items\n", "dsm.item.show" => nil)
 
-    assert_equal "no items\n", anfs.dsm.list
-    assert_nil anfs.dsm.show(ref: "x")
+    assert_equal "no items\n", anfs.dsm.item.list
+    assert_nil anfs.dsm.item.show(ref: "x")
   end
 
   def test_every_declared_result_is_typed_by_its_method
@@ -117,18 +118,18 @@ class ResultTest < Minitest::Test
   end
 
   def test_a_result_can_be_extended_with_fields_of_its_own
-    mine = Anfs::SDK::Result.define(**Dsm::ShowResult.specs, holder: nil)
+    mine = Anfs::SDK::Result.define(**Dsm::Item::ShowResult.specs, holder: nil)
     row = mine.from("id" => "anfs-x", "holder" => "me", "backlinks" => [{ "id" => "y" }])
 
     assert_equal %w[me y], [row.holder, row.backlinks.first.id]
-    assert_equal Dsm::ShowResult.members + [:holder], mine.members
+    assert_equal Dsm::Item::ShowResult.members + [:holder], mine.members
   end
 
   def test_a_method_called_by_name_or_as_a_request_is_typed_the_same
-    anfs = client("dsm.list" => [{ "id" => "anfs-x" }])
+    anfs = client("dsm.item.list" => [{ "id" => "anfs-x" }])
 
-    assert_equal "anfs-x", anfs.call("dsm.list").first.id
-    assert_equal "anfs-x", anfs.call(Anfs::SDK.request { it.dsm.list }).first.id
-    assert_equal "anfs-x", anfs.dsm.list.first.id
+    assert_equal "anfs-x", anfs.call("dsm.item.list").first.id
+    assert_equal "anfs-x", anfs.call(Anfs::SDK.request { it.dsm.item.list }).first.id
+    assert_equal "anfs-x", anfs.dsm.item.list.first.id
   end
 end

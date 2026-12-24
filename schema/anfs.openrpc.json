@@ -979,54 +979,6 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "On a machine set up before the organisations: user.yml's entries become\n~/.config/anfs/machine.yml's organisations, in their order as\npriorities 1..n, resolve: auto for each that was active; an entry for\nanfs-io's .anfs, system or stack (or the names core and stack) is a\nsource of the tool's own organisation anfs (kernel, extensions), its\nref kept. user.yml and system.yml go (a link is taken away, a plain\nfile kept under ~/.local/state/anfs/migrated/). Then each checkout at\nsources/<label> moves to its organisation's place (sources/<org>/anfs,\nsources/anfs/kernel, sources/anfs/extensions), and the links and\nrecords that name the old place or label follow it. Safe to run again:\na second run moves what is left. -n prints the plan and changes\nnothing.",
-      "name": "anfs.organization.migrate",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Print the plan: the organisations written, the old lists' fate, each checkout's move and the records and links after it; change nothing",
-          "name": "dry_run",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--dry-run",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Move a machine onto the organisations",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "organization migrate",
-      "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
       "description": "Every resource of each kind named (none: every resource kind of the\nkinds register, anfs catalog kinds) in each organisation's sources, in\npriority order (--organization=<org>: one's only): its kind, its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its manifest cannot be read), the source it comes\nfrom and what it says of itself. --json has its manifest as JSON (spec),\nits directory, why it is refused, and its implementations (each folder\nof it that holds files, with them). What the sources hold: installed,\nrunning or deployed is the kind's tool's list (ppm list, pcm list)",
       "name": "anfs.catalog.list",
       "paramStructure": "by-name",
@@ -24544,7 +24496,7 @@
     },
     {
       "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
-      "name": "psm.section",
+      "name": "psm.section.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -24625,21 +24577,18 @@
         "schema": {
           "anyOf": [
             {
-              "type": "object"
+              "type": "string"
             },
             {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
+              "type": "object"
             }
           ],
-          "description": "Its own JSON, as written"
+          "description": "The document as written, or a check's result"
         }
       },
       "summary": "This tool's block of a new space's space.yml",
       "x-anfs-aliases": [],
-      "x-anfs-command": "section",
+      "x-anfs-command": "section show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/psm",
       "x-anfs-source": "anfs/kernel",
@@ -30232,7 +30181,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "A row per image tag variable (image: ${X_IMAGE}:${X_TAG}), from the\nregistry's tags (podman search --list-tags; nothing pulled): STATUS is\ncurrent, minor (a newer tag in the same major), major (a newer major every\ndependent allows), blocked (the newest major is outside a dependent's\ncontainer.yml requires: range) or unknown (the registry could not be\nasked). PINNED is what runs (local.env over the schema), TARGET what pcm\nupgrade installs, NEXT the newest major, SOURCE the source's own pin (the\nschema's default; a note says when it is behind)",
+      "description": "A row per image tag variable (image: ${X_IMAGE}:${X_TAG}), from the\nregistry's tags (podman search --list-tags; nothing pulled): STATUS is\ncurrent, minor (a newer tag in the same major), major (a newer major every\ndependent allows), blocked (the newest major is outside a dependent's\ncontainer.yml requires: range) or unknown (the registry could not be\nasked). PINNED is what runs (local.env over the schema), TARGET what pcm\nupgrade installs, NEXT the newest major, SOURCE the source's own pin (the\nschema's default; a note says when it is behind). SUPPORT is the pin's\nrelease line from endoflife.date (container.yml lifecycle.product, else\nits name): supported, ended (past its end of life) or unknown; empty when\nendoflife.date has no such product. What it learned is kept in\n$PCM_STATE_HOME/outdated.json, which pcm validate warns from",
       "name": "pcm.outdated",
       "paramStructure": "by-name",
       "params": [
@@ -30283,6 +30232,26 @@
             ]
           },
           "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose support matches: globs (--support=GLOBS)",
+          "name": "support",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--support",
           "x-anfs-param": "filter"
         },
         {
@@ -30486,6 +30455,66 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose product matches: globs (--product=GLOBS)",
+          "name": "product",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--product",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose cycle matches: globs (--cycle=GLOBS)",
+          "name": "cycle",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--cycle",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose eol matches: globs (--eol=GLOBS)",
+          "name": "eol",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--eol",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -30634,11 +30663,23 @@
                     },
                     "type": "array"
                   },
+                  "cycle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "dependents": {
                     "items": {
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "eol": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "image": {
                     "type": [
@@ -30664,6 +30705,12 @@
                       "null"
                     ]
                   },
+                  "product": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "service": {
                     "type": [
                       "string",
@@ -30683,6 +30730,12 @@
                     ]
                   },
                   "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "support": {
                     "type": [
                       "string",
                       "null"
@@ -53802,6 +53855,46 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose contracts matches: globs (--contracts=GLOBS)",
+          "name": "contracts",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--contracts",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose priority matches: globs (--priority=GLOBS)",
+          "name": "priority",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--priority",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -53956,6 +54049,12 @@
                       "null"
                     ]
                   },
+                  "contracts": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "harness": {
                     "type": [
                       "string",
@@ -53983,6 +54082,12 @@
                   "package": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "priority": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },
@@ -54084,6 +54189,12 @@
                 "null"
               ]
             },
+            "contracts": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "harness": {
               "type": [
                 "string",
@@ -54105,6 +54216,12 @@
             "package": {
               "type": [
                 "string",
+                "null"
+              ]
+            },
+            "priority": {
+              "type": [
+                "number",
                 "null"
               ]
             },
@@ -54609,7 +54726,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A space's path: its\ncoordinator's lease (lib/anfs/lease.sh): the holder (an actor), its status\n(listening, working: live; free, expired, dead: takeable), the session\nholding it when agm started that one, since and renewed; none given, the\nspace at .'s. Exit 0 when found (a space: its coordinator is live), 1 not",
+      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A space's path: the\nharness whose sessions take its coordinator (the cascade: agm help\ncoordinator) and its lease (lib/anfs/lease.sh): the holder (an actor), its\nstatus (listening, working: live; free, expired, dead: takeable), the session\nholding it when agm started that one, since and renewed; none given, the\nspace at .'s. Exit 0 when found (a space: its coordinator is live), 1 not",
       "name": "agm.session.show",
       "paramStructure": "by-name",
       "params": [
@@ -54661,6 +54778,12 @@
               ]
             },
             "harness": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "harness_from": {
               "type": [
                 "string",
                 "null"
@@ -57427,7 +57550,7 @@
     },
     {
       "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
-      "name": "agm.section",
+      "name": "agm.section.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -57508,21 +57631,18 @@
         "schema": {
           "anyOf": [
             {
-              "type": "object"
+              "type": "string"
             },
             {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
+              "type": "object"
             }
           ],
-          "description": "Its own JSON, as written"
+          "description": "The document as written, or a check's result"
         }
       },
       "summary": "This tool's block of a new space's space.yml",
       "x-anfs-aliases": [],
-      "x-anfs-command": "section",
+      "x-anfs-command": "section show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -68737,11 +68857,11 @@
     },
     {
       "description": "The store is DIR, --repo's or --space's, else the current directory's\n(format 2: FORMAT.md). STATE is written (draft, ready, done,\ndropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree, its sources too, but the store): active (a branch\nnamed for it, or its Dsm-Item commits not merged), merged (all on a\ndefault branch), - (nothing). Filter by any key, a comma list each:\n--state ready,draft --kind bug --unit machines --needs person --assignee\n'agent*'; --sort=priority, --columns. --json has every key: priority,\nassignee, closed, tags, needs, needs_line and needs_at (its line in the\nfile), after and blocks, merged, unmerged, branches, commits, tasks_done,\ntasks_total, url (its page in the anfs ui: DSM_UI_URL), store (its label),\nblocked, blocked_by, depth and unblocks (derived from after:, FORMAT.md 7.1).\n--up: the stores above too (its parent spaces' docs, up to the top), nearest\nfirst, STORE after ID; --at: as a commit held them.",
-      "name": "dsm.list",
+      "name": "dsm.item.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Only what nothing open is in the way of (dsm next)",
+          "description": "What can start now: ready, nothing open in its way",
           "name": "unblocked",
           "required": false,
           "schema": {
@@ -69768,7 +69888,7 @@
     },
     {
       "description": "REF is an id (anfs-7k3q), an old name (machines/09), a path, a unit, a row of\na unit's feature catalog (crm#deal-outcome: its item, else the row), or a\ndocument's path (notes/x.md, an item's .research.md: FORMAT.md 2.9).\n--json: list's keys, then commit_log (each commit: sha, repo, subject,\nmerged), files, documents (its typed attachments and the documents naming\nit: path, type, date, status, title, description, relation), body and\nsections (the body's ## sections as text, by heading: spec, plan, tasks,\nlog, ...), fields (the front matter); a unit's catalog, features (its rows:\ndsm feature has every column), documents and body. A document: type,\ntitle, description, date, updated, status, frozen, unit, attached_to, and\nboth directions of every relation: items, decisions and justifies,\nsupersedes and superseded_by, links_to and linked_from. url: its page in\nthe anfs ui (DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of any store on the machine is read from it (by its prefix:\nthe stores above first), <store id>:<id> from that store; --up looks for any\nREF up the tree. refs: what it names (its refs: front matter, the ids in its\ntext, its links to items), backlinks: what names it, from every store's index\n(FORMAT.md 2.11).",
-      "name": "dsm.show",
+      "name": "dsm.item.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -70484,7 +70604,7 @@
     },
     {
       "description": "ITEM UNIT RANK PRIORITY STATE PROGRESS FEATURE AREA: the rows of the\n## Features section of units/<unit>.md (or of units/<unit>.features.md),\nevery unit's without UNIT (FORMAT.md 2.7). ITEM is the item that builds it\n(-: none yet); RANK the row's place in its unit's order (the build order);\nPRIORITY its priority (0-4: P1 is 1); STATE its item's state, else done (✓\nin its P cell), deferred, or nothing (not scheduled); PROGRESS what git says\nof its item, else of commits whose Dsm-Item: is its slug (<unit>#<slug>).\n--json adds slug, what, ref, done, deferred, p (the P cell as written), file\nand line.",
-      "name": "dsm.feature",
+      "name": "dsm.feature.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -71098,8 +71218,10 @@
         }
       },
       "summary": "A unit's feature catalog, one row per feature in build order",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "feature",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "feature list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -71108,7 +71230,7 @@
     },
     {
       "description": "Every document of the source (FORMAT.md 2.9): a .md file with a type, in its\nfront matter or by its place (an item's .research.md, adr/, standards/,\nnotes/, reports/). Logs and transcripts only when --type names them, or with\n--all. Filter by any key, a comma list each: --type review --unit records\n--status accepted --tags proposal; --sort=-date. --json adds description,\nitems, attached_to and attached_kind (the item or unit it is an attachment\nof), decisions, supersedes, superseded_by, justifies, linked_from, updated\n(its last commit), generated, verified, tags, typed (false: by its place\nonly), frozen (an accepted ADR), file and url (its page in the anfs ui);\n--front-matter: fields, each one's front matter whole (a tool's own keys).",
-      "name": "dsm.doc",
+      "name": "dsm.doc.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -71935,8 +72057,10 @@
         }
       },
       "summary": "The source's documents: DOCUMENT TYPE DATE STATUS UNIT TITLE",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "doc",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "doc list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -71945,7 +72069,7 @@
     },
     {
       "description": "The source's ADRs (adr/, or .anfs/store.yml's docs.adr) and every unit's\ndecisions (### D<n>. under ## Decisions), one log (FORMAT.md 3). A unit's\ndecision is accepted, or superseded when a later one supersedes it. --json\nadds ref (an ADR's path; units/<unit>.md#d<n>), kind (adr, unit), path, line,\nby, supersedes, superseded_by and justifies (the standards it justifies).",
-      "name": "dsm.decision",
+      "name": "dsm.decision.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -72466,487 +72590,10 @@
         }
       },
       "summary": "Every decision, newest first: DECISION DATE STATUS UNIT TITLE",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "decision",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/dsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "dsm"
-    },
-    {
-      "description": "The items whose state is ready and that nothing open is in the way of: every\nitem in their after: is done or dropped (FORMAT.md 7.1; an id of another store\nis read from its clone, and one not on this machine is in the way). By\npriority (P0 first, none last), then by how many open items each unblocks,\ndirectly or through others (most first), then the oldest. --json adds kind,\nstate, created, path, url and store.",
-      "name": "dsm.next",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The source: the docs store of this wsm space",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
-          "name": "id",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--id",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose priority matches: globs (--priority=GLOBS)",
-          "name": "priority",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--priority",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose unblocks matches: globs (--unblocks=GLOBS)",
-          "name": "unblocks",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--unblocks",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose unit matches: globs (--unit=GLOBS)",
-          "name": "unit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--unit",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose title matches: globs (--title=GLOBS)",
-          "name": "title",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--title",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
-          "name": "kind",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--kind",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose state matches: globs (--state=GLOBS)",
-          "name": "state",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--state",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose created matches: globs (--created=GLOBS)",
-          "name": "created",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--created",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
-          "name": "path",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--path",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose url matches: globs (--url=GLOBS)",
-          "name": "url",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--url",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
-          "name": "limit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--limit",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
-          "name": "after",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--after",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
-          "name": "offset",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--offset",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "",
-          "name": "dir",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[dir]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
+      "x-anfs-aliases": [
+        "ls"
       ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "items": {
-                "properties": {
-                  "created": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "kind": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "path": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "priority": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "state": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "store": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "title": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "unblocks": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "unit": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "url": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "#/components/schemas/Page"
-            }
-          ]
-        }
-      },
-      "summary": "What can start now: ITEM PRIORITY UNBLOCKS UNIT TITLE, the first first",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "next",
+      "x-anfs-command": "decision list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -72955,7 +72602,7 @@
     },
     {
       "description": "A row per item, by DEPTH (the open items before it: 0 can start, and a\nlayer's items may run side by side), then by UNBLOCKS (the open items waiting\non it, directly or through others; most first). ID: that item's graph both\nways (what it waits on and what waits on it, through every edge), its closed\nitems last with no depth; --unit: the unit's open items with an after: edge,\nand the open items they wait on (the list flag --unit chooses the graph, not\nits rows); neither: every open item with an edge.\n--format mermaid: the same as a Mermaid flowchart (an edge from what is first\nto what is after it; blocked items dashed, closed ones faded, another store's\nentry a node of its own). --json adds after, blocked_by, blocked, cycle (in a\nloop of after:), unit, priority, root, path, url and store. No durations: no\ncritical path is weighed.",
-      "name": "dsm.graph",
+      "name": "dsm.graph.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -73539,7 +73186,7 @@
       },
       "summary": "The after: graph as layers: ITEM DEPTH STATE UNBLOCKS TITLE",
       "x-anfs-aliases": [],
-      "x-anfs-command": "graph",
+      "x-anfs-command": "graph show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -74117,7 +73764,7 @@
     },
     {
       "description": "For each store given (--repo, once per store): the items waiting on the person\n(needs: person, not done or dropped), the open questions and the notices its\nspace owes a response or an action (dsm notice list's owed), each as a count\nand its first --limit rows, with the store's version. The counts are count(*)\non the store's index (brought current first), not its lists: what the ui's rail\nand Home read in place of every store's whole list, dsm list, questions and\nnotice list. --json: an array, a store each, in the order asked: repo, store,\nversion (src_head, then a hash of the working tree's changes and of the\nrepos' branches: it moves whenever the store's records may have), src_head,\ndirty_hash, indexed_at (when the index was last brought current), waiting,\nquestions and notices ({count, rows}: waiting's rows id, title, created,\npriority, unit; questions' item, id, prompt, asked_at, asked_by; notices' id,\ntitle, asker, role, date, posted_at, register), the oldest waiting first. A\nstore that cannot be read is {repo, error}; the others are still counted.",
-      "name": "dsm.counts",
+      "name": "dsm.count",
       "paramStructure": "by-name",
       "params": [
         {
@@ -74200,7 +73847,7 @@
       },
       "summary": "What waits on the person in many stores, in one call: STORE WAITING QUESTIONS NOTICES",
       "x-anfs-aliases": [],
-      "x-anfs-command": "counts",
+      "x-anfs-command": "count",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -74761,7 +74408,7 @@
     },
     {
       "description": "",
-      "name": "dsm.unit.sync",
+      "name": "dsm.unit.render",
       "paramStructure": "by-name",
       "params": [
         {
@@ -74843,7 +74490,7 @@
       },
       "summary": "Rewrite each unit's generated list of its items (## Items)",
       "x-anfs-aliases": [],
-      "x-anfs-command": "unit sync",
+      "x-anfs-command": "unit render",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -74852,7 +74499,7 @@
     },
     {
       "description": "Prints its path, then its link in the anfs ui when DSM_UI_URL is set\n(--json: id, path, url). Commit it with your other paths: git add -- <file>, then\ngit commit --only -- <paths>, the commit carrying Dsm-Item: <id>; or --commit.\nAn --aka another item has is refused (73).\n--attach research|review|findings <id> [description]: a typed attachment of\nitem <id> instead, items/<id>-<slug>.<type>.md, its front matter written\n(type, date, the description: one sentence, what it concluded).",
-      "name": "dsm.new.item",
+      "name": "dsm.item.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75166,8 +74813,10 @@
         }
       },
       "summary": "A new item with a fresh id: items/<id>-<slug>.md",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "new item",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -75176,7 +74825,7 @@
     },
     {
       "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root, one a store: FORMAT.md 2.13), note (notes/), or one\nof the project's types (docs.types, at docs.<type>.dir). --from: the whole\ndocument as a tool writes it (also report, release, context: reports/,\nreleases/, context/), checked; --name its file (default: the title's slug).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: path, type, exists, url; 73 as the write).",
-      "name": "dsm.new.doc",
+      "name": "dsm.doc.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75439,8 +75088,10 @@
         }
       },
       "summary": "A new document at its type's home, its front matter written",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "new doc",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "doc create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -75448,8 +75099,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Writes state:, closed: (done, dropped; taken out otherwise) and a line in\nits ## Log (the date, who, the note); rewrites its unit's list of items;\ncommits the files (git commit --only) with Dsm-Item: <id>. done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet.\n--json: the result {id, path, field, from, to, commit, units}.",
-      "name": "dsm.state",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed:\n(done, dropped; taken out otherwise) and a line in its ## Log (the date,\nwho, --note); done is refused while the item's commits are on a branch not\nmerged (it names the branch), and warned of when no commit in the space's\nrepos names it yet. priority 0 (highest) to 4; assignee an actor; unit a\nunit's id; after item ids, comma-separated (each must be an item); tags\ncomma-separated words. An empty value, or -, takes the field out. Its\nunit's list of items is rewritten (both units' when unit changes).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed).",
+      "name": "dsm.item.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75536,7 +75187,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Why, in one line (into the log)",
+          "description": "Why, in one line (into the log and the commit's subject)",
           "name": "note",
           "required": false,
           "schema": {
@@ -75574,14 +75225,28 @@
         },
         {
           "description": "",
-          "name": "state",
+          "name": "assignment",
           "required": true,
           "schema": {
-            "type": [
-              "string",
-              "number"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
             ],
-            "x-anfs-arg": "state"
+            "x-anfs-arg": "assignment..."
           },
           "x-anfs-param": "arg"
         },
@@ -75600,9 +75265,11 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Set an item's state: draft, ready, done or dropped",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "state",
+      "summary": "Change an item's fields: state, priority, unit, after, tags",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -75610,8 +75277,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The line goes in its ## Log (FORMAT.md 2.5) under today's entry, newest\nfirst (the section and the entry made when missing), --more's text indented\nunder it; a line its log has already changes nothing (a retry). One commit,\nas state's. Its prose is yours to write by hand; its state is dsm state's.",
-      "name": "dsm.log",
+      "description": "The line goes in its ## Log (FORMAT.md 2.5) under today's entry, newest\nfirst (the section and the entry made when missing), --more's text indented\nunder it; a line its log has already changes nothing (a retry). One commit,\nas update's. Its prose is yours to write by hand; its state is dsm update's.",
+      "name": "dsm.item.log.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75777,8 +75444,10 @@
         }
       },
       "summary": "Add a line to an item's log: what happened",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "log",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "log create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -75786,8 +75455,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nOne commit, as state's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, aka the slug; the row's Item cell then names it.",
-      "name": "dsm.promote",
+      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nOne commit, as update's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, aka the slug; the row's Item cell then names it.",
+      "name": "dsm.item.promote",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75920,8 +75589,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The person's, never an agent's (refused under DSM_AGENT, 77): a report\nmarks a claim resting on a document an agent generated and nobody verified\nsince (FORMAT.md 2.1). One commit, as state's.",
-      "name": "dsm.verify",
+      "description": "The person's, never an agent's (refused under DSM_AGENT, 77): a report\nmarks a claim resting on a document an agent generated and nobody verified\nsince (FORMAT.md 2.1). One commit, as update's.",
+      "name": "dsm.item.verify",
       "paramStructure": "by-name",
       "params": [
         {
@@ -76084,168 +75753,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "priority 0 (highest) to 4; assignee an actor; unit a unit's id; after item\nids, comma-separated (each must be an item); tags comma-separated words. An\nempty value, or -, takes the field out. One commit, as state's; a unit\nchanged rewrites both units' lists.",
-      "name": "dsm.set",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The source: the docs store of this wsm space",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Write the file; commit nothing",
-          "name": "no_commit",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--no-commit",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "The commit's subject (default: what changed)",
-          "name": "message",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "text",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--message",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Another trailer for the commit (give it once per trailer)",
-          "name": "trailer",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "type": "array"
-              }
-            ],
-            "x-anfs-kind": "text",
-            "x-anfs-repeat": true
-          },
-          "x-anfs-option": "--trailer",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "id",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "id"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "",
-          "name": "field",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "field"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "",
-          "name": "value",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "value"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Set a field of an item: priority, assignee, unit, after or tags",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "set",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/dsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "dsm"
-    },
-    {
       "description": "A round of questions in items/<id>.qa.yml (FORMAT.md 2.10), numbered on\nfrom the item's last (Q1, Q2, ...: the item's prose refers to them): one\nfrom --question (--type bool, select, multi or text, the default; --options\na,b,c for select and multi), or every one of --from FILE (- is stdin; YAML: a\nlist of {prompt, type, options}, or {questions: [...]}). One commit of the\nfile with Dsm-Item: <id>, then a question.asked event. Prints the ids and\nthe item's link in the anfs ui (DSM_UI_URL), where the answer panel is;\nthen run dsm wait <id> in the background. --json: {id, path, round,\nquestions, commit, url}.",
-      "name": "dsm.ask",
+      "name": "dsm.item.ask",
       "paramStructure": "by-name",
       "params": [
         {
@@ -76454,7 +75963,7 @@
     },
     {
       "description": "Writes the answer into items/<id>.qa.yml: value (bool true or false;\nselect one of its options; multi a comma list of them, - for none; text\nany), answered_by and answered_at, state answered; --note a note (alone it\nchanges only the note; - takes it out); --discuss sends it back to a\nconversation (state discuss, a value optional); --withdraw takes it back\n(the asker's). One commit with Dsm-Item: <id>, then a question.answered\nevent (data: question, state, round), which wakes dsm wait. --json:\n{id, question, path, state, commit}.",
-      "name": "dsm.answer",
+      "name": "dsm.item.answer",
       "paramStructure": "by-name",
       "params": [
         {
@@ -76663,8 +76172,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nitem (the source's space), any source.updated, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm question's rows).",
-      "name": "dsm.wait",
+      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nitem (the source's space), any source.updated, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm question list's rows).",
+      "name": "dsm.item.wait",
       "paramStructure": "by-name",
       "params": [
         {
@@ -76786,7 +76295,7 @@
     },
     {
       "description": "Every items/<id>.qa.yml's questions, the oldest asked first. --state\nopen,discuss filters. --json: a row per question: item, title, item_state,\nunit, url (the item's page), file, round, id, prompt, type, options, state,\nvalue (true/false, a string, a list), note, asked_by, session, asked_at,\nanswered_by, answered_at.",
-      "name": "dsm.question",
+      "name": "dsm.item.question.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -76884,9 +76393,9 @@
       },
       "summary": "Questions of a source or item: QUESTION ITEM STATE TYPE ANSWER PROMPT",
       "x-anfs-aliases": [
-        "qa"
+        "ls"
       ],
-      "x-anfs-command": "question",
+      "x-anfs-command": "question list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -76894,7 +76403,211 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Written to the register the asking space resolves to (its dsm.stores.register,\nup the tree; the top's docs store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.posted event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the poster is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe poster is it or above it, or its space.yml (or one above it) grants it\n(dsm.notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice final; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
+      "description": "Item ID's question QUESTION (Q<n>), from items/<id>.qa.yml: its fields as\ndsm question list's row, the item's title and state, its link in the anfs\nui (the item's page, where the answer panel is). --json: the row.",
+      "name": "dsm.item.question.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source: the docs store of this wsm space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "id"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "",
+          "name": "question",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "question"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "answered_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "answered_by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "asked_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "asked_by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "item": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "item_state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "options": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "prompt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "round": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One question: its prompt, its choices, its answer and who gave it",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "question show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
+      "description": "Written to the register the asking space resolves to (its dsm.stores.register,\nup the tree; the top's docs store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.posted event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the poster is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe poster is it or above it, or its space.yml (or one above it) grants it\n(dsm.notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice finalize; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
       "name": "dsm.notice.post",
       "paramStructure": "by-name",
       "params": [
@@ -78354,8 +78067,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The poster's (or a space above it). Held while its comment period is open\nand a Consulted space has not responded. One commit, then notice.final.",
-      "name": "dsm.notice.final",
+      "description": "The poster's (or a space above it). Held while its comment period is open\nand a Consulted space has not responded. One commit, then notice.finalized.",
+      "name": "dsm.notice.finalize",
       "paramStructure": "by-name",
       "params": [
         {
@@ -78465,7 +78178,7 @@
       },
       "summary": "Make a proposal final: in force from now",
       "x-anfs-aliases": [],
-      "x-anfs-command": "notice final",
+      "x-anfs-command": "notice finalize",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -78759,7 +78472,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in dsm.stores (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree), its source: entries among them. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\ndeprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm validate).",
+      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in dsm.stores (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree), its source: entries among them. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\nspaces each installed space that reads it as its docs (its own, or the nearest\nup the tree): its dir and its register; deprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm validate).",
       "name": "dsm.store.list",
       "paramStructure": "by-name",
       "params": [
@@ -79068,6 +78781,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose spaces matches: globs (--spaces=GLOBS)",
+          "name": "spaces",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--spaces",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -79279,6 +79012,12 @@
                   "space": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "spaces": {
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -79609,289 +79348,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The docs store and the register each installed space resolves to (its\ndsm.stores, else its parent's, up the tree; the register at the top, the top's\ndocs), as wsm repository ids. What a space page shows of its stores, and\nwhere a tool asks which repository is a space's docs or register\n(--space: one space's).",
-      "name": "dsm.store.spaces",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose docs matches: globs (--docs=GLOBS)",
-          "name": "docs",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--docs",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose register matches: globs (--register=GLOBS)",
-          "name": "register",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--register",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
-          "name": "dir",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--dir",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
-          "name": "limit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--limit",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
-          "name": "after",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--after",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
-          "name": "offset",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--offset",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "items": {
-                "properties": {
-                  "dir": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "docs": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "register": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "space": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "#/components/schemas/Page"
-            }
-          ]
-        }
-      },
-      "summary": "Each installed space's stores: SPACE DOCS REGISTER DIR",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "store spaces",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/dsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "dsm"
-    },
-    {
       "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
-      "name": "dsm.section",
+      "name": "dsm.section.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -79972,21 +79430,18 @@
         "schema": {
           "anyOf": [
             {
-              "type": "object"
+              "type": "string"
             },
             {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
+              "type": "object"
             }
           ],
-          "description": "Its own JSON, as written"
+          "description": "The document as written, or a check's result"
         }
       },
       "summary": "This tool's block of a new space's space.yml",
       "x-anfs-aliases": [],
-      "x-anfs-command": "section",
+      "x-anfs-command": "section show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -83355,8 +82810,8 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Each document named (a name, <org>/<name>, or its directory: a path), or\nevery one; --staged: those git's index changes, as staged (the hook\nrunner's); --at: as a commit holds them (for the release gate). Static:\nno network, secrets or running services.",
-      "name": "dsm.validate.document",
+      "description": "Each doc named (a name, <org>/<name>, or its directory: a path), or\nevery one; --staged: those git's index changes, as staged (the hook\nrunner's); --at: as a commit holds them (for the release gate). Static:\nno network, secrets or running services.",
+      "name": "dsm.validate.doc",
       "paramStructure": "by-name",
       "params": [
         {
@@ -83710,7 +83165,7 @@
         },
         {
           "description": "",
-          "name": "document",
+          "name": "doc",
           "required": false,
           "schema": {
             "anyOf": [
@@ -83731,7 +83186,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[document...]"
+            "x-anfs-arg": "[doc...]"
           },
           "x-anfs-param": "arg"
         },
@@ -83818,7 +83273,7 @@
       },
       "summary": "Its docs against their rules: those named, or every one",
       "x-anfs-aliases": [],
-      "x-anfs-command": "validate document",
+      "x-anfs-command": "validate doc",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",

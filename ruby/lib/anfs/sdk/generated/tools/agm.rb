@@ -8,8 +8,8 @@ module Anfs
     module Tools
       # the agent manager: harnesses, what each runs, and each space's coordinator
       #
-      # The tool agm (anfs/agm). agm: 9 methods, the groups harness, session, mcp, guard, skip, hook,
-      # config, git, run, message, work, interaction, validate.
+      # The tool agm (anfs/agm). agm: 8 methods, the groups harness, session, mcp, guard, skip, hook,
+      # section, config, git, run, message, work, interaction, validate.
       class Agm < ::Anfs::SDK::Tool
         # The agm harness commands
         def harness
@@ -39,6 +39,11 @@ module Anfs
         # The agm hook commands
         def hook
           @hook ||= Hook.new(@client)
+        end
+
+        # The agm section commands
+        def section
+          @section ||= Section.new(@client)
         end
 
         # The agm config commands
@@ -140,43 +145,6 @@ module Anfs
             "yes" => yes
           }
           call("agm.sync", params, &)
-        end
-
-        # This tool's block of a new space's space.yml
-        #
-        # The space-sections contract (lib/anfs/sections.sh): wsm new calls it
-        # for its block, keyed by its package's name; the ui's wizard calls it
-        # over RPC. --questions prints what it asks and the block its defaults
-        # make; otherwise it prints the block from --answers, or asked at the
-        # terminal with -i. It writes nothing.
-        #
-        # Method agm.section (agm section). Grant: read. Package: anfs/agm.
-        # Experimental: it may change or go in any release.
-        #
-        # @param space [String, Numeric] The new space's id (ID)
-        # @param defaults [String, Numeric] The default in force, the cascade's (null: the tool's own) (JSON)
-        # @param answers [String, Numeric] The answers, by question id (a JSON object) (JSON)
-        # @param questions [Boolean] Print the questions and the defaults' block
-        # @param yes [Boolean] Do not ask (-y): every command takes it
-        # @return [Hash, Array<Hash>] as the JSON has it (no result declared)
-        # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
-        #   is then {"exit" => 0}
-        def section(
-          space: nil,
-          defaults: nil,
-          answers: nil,
-          questions: nil,
-          yes: nil,
-          &
-        )
-          params = {
-            "space" => space,
-            "defaults" => defaults,
-            "answers" => answers,
-            "questions" => questions,
-            "yes" => yes
-          }
-          call("agm.section", params, &)
         end
 
         # Events a rule rejected for its queue or rate, never run
@@ -456,16 +424,19 @@ module Anfs
         # agm harness: 2 methods
         class Harness < ::Anfs::SDK::Tool
           # The result of agm.harness.list: a row with the fields adapter (String, nil), command (String, nil),
-          # harness (String, nil), hooks (Hash, nil), instructions (Hash, nil), mcp (Hash, nil), package
-          # (String, nil), skills (Hash, nil), status (String, nil), title (String, nil), version (String, nil).
+          # contracts (Array<String>), harness (String, nil), hooks (Hash, nil), instructions (Hash, nil), mcp
+          # (Hash, nil), package (String, nil), priority (Numeric, nil), skills (Hash, nil), status (String,
+          # nil), title (String, nil), version (String, nil).
           ListResult = ::Anfs::SDK::Result.define(
             adapter: nil,
             command: nil,
+            contracts: :array,
             harness: nil,
             hooks: nil,
             instructions: nil,
             mcp: nil,
             package: nil,
+            priority: nil,
             skills: nil,
             status: nil,
             title: nil,
@@ -473,16 +444,19 @@ module Anfs
           )
 
           # The result of agm.harness.show: the object with the fields adapter (String, nil), command (String,
-          # nil), harness (String, nil), hooks (Hash), instructions (Hash), mcp (Hash), package (String, nil),
-          # skills (Hash), status (String, nil), title (String, nil), version (String, nil).
+          # nil), contracts (Array<String>), harness (String, nil), hooks (Hash), instructions (Hash), mcp
+          # (Hash), package (String, nil), priority (Numeric, nil), skills (Hash), status (String, nil), title
+          # (String, nil), version (String, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             adapter: nil,
             command: nil,
+            contracts: :array,
             harness: nil,
             hooks: nil,
             instructions: nil,
             mcp: nil,
             package: nil,
+            priority: nil,
             skills: nil,
             status: nil,
             title: nil,
@@ -514,6 +488,10 @@ module Anfs
           #   (--instructions=GLOBS)
           # @param mcp [String, Array<String>] Only the rows whose mcp matches: globs (--mcp=GLOBS)
           # @param hooks [String, Array<String>] Only the rows whose hooks matches: globs (--hooks=GLOBS)
+          # @param contracts [String, Array<String>] Only the rows whose contracts matches: globs
+          #   (--contracts=GLOBS)
+          # @param priority [String, Array<String>] Only the rows whose priority matches: globs
+          #   (--priority=GLOBS)
           # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
           # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
           # @param limit [String, Array<String>] At most this many rows, a page (--limit=N; none: all): the
@@ -541,6 +519,8 @@ module Anfs
             instructions: nil,
             mcp: nil,
             hooks: nil,
+            contracts: nil,
+            priority: nil,
             sort: nil,
             columns: nil,
             limit: nil,
@@ -563,6 +543,8 @@ module Anfs
               "instructions" => instructions,
               "mcp" => mcp,
               "hooks" => hooks,
+              "contracts" => contracts,
+              "priority" => priority,
               "sort" => sort,
               "columns" => columns,
               "limit" => limit,
@@ -616,14 +598,15 @@ module Anfs
           )
 
           # The result of agm.session.show: the object with the fields claim (String, nil), coordinator (String,
-          # nil), harness (String, nil), holder_session (String, nil), host (String, nil), kind (String, nil),
-          # listener (String, nil), model (String, nil), name (String, nil), pid (String, nil), renewed (String,
-          # nil), session (String, nil), since (String, nil), space (String, nil), space_id (String, nil),
-          # status (String, nil), ttl (Numeric, nil), work_ttl (Numeric, nil).
+          # nil), harness (String, nil), harness_from (String, nil), holder_session (String, nil), host (String,
+          # nil), kind (String, nil), listener (String, nil), model (String, nil), name (String, nil), pid
+          # (String, nil), renewed (String, nil), session (String, nil), since (String, nil), space (String,
+          # nil), space_id (String, nil), status (String, nil), ttl (Numeric, nil), work_ttl (Numeric, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             claim: nil,
             coordinator: nil,
             harness: nil,
+            harness_from: nil,
             holder_session: nil,
             host: nil,
             kind: nil,
@@ -727,9 +710,10 @@ module Anfs
           # One session, or a space's coordinator: who holds it, since when
           #
           # A session (its friendly name or the host's): its space, harness, host,
-          # status, and whether it holds its space's coordinator. A space's path: its
-          # coordinator's lease (lib/anfs/lease.sh): the holder (an actor), its status
-          # (listening, working: live; free, expired, dead: takeable), the session
+          # status, and whether it holds its space's coordinator. A space's path: the
+          # harness whose sessions take its coordinator (the cascade: agm help
+          # coordinator) and its lease (lib/anfs/lease.sh): the holder (an actor), its
+          # status (listening, working: live; free, expired, dead: takeable), the session
           # holding it when agm started that one, since and renewed; none given, the
           # space at .'s. Exit 0 when found (a space: its coordinator is live), 1 not
           #
@@ -1582,6 +1566,46 @@ module Anfs
               "path" => path
             }
             call("agm.hook.run", params, &)
+          end
+        end
+
+        # agm section: 1 method
+        class Section < ::Anfs::SDK::Tool
+          # This tool's block of a new space's space.yml
+          #
+          # The space-sections contract (lib/anfs/sections.sh): wsm new calls it
+          # for its block, keyed by its package's name; the ui's wizard calls it
+          # over RPC. --questions prints what it asks and the block its defaults
+          # make; otherwise it prints the block from --answers, or asked at the
+          # terminal with -i. It writes nothing.
+          #
+          # Method agm.section.show (agm section show). Grant: read. Package: anfs/agm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param space [String, Numeric] The new space's id (ID)
+          # @param defaults [String, Numeric] The default in force, the cascade's (null: the tool's own) (JSON)
+          # @param answers [String, Numeric] The answers, by question id (a JSON object) (JSON)
+          # @param questions [Boolean] Print the questions and the defaults' block
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @return [String, Hash] as the JSON has it (no result declared)
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def show(
+            space: nil,
+            defaults: nil,
+            answers: nil,
+            questions: nil,
+            yes: nil,
+            &
+          )
+            params = {
+              "space" => space,
+              "defaults" => defaults,
+              "answers" => answers,
+              "questions" => questions,
+              "yes" => yes
+            }
+            call("agm.section.show", params, &)
           end
         end
 

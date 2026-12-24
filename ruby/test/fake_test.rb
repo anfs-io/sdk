@@ -10,10 +10,10 @@ class FakeTest < Minitest::Test
   def client(results = {}, &) = Anfs.client(transport: Fake.new(results, &))
 
   def test_a_client_uses_the_transport_it_is_given
-    fake = Fake.new("dsm.list" => [{ "id" => "anfs-x" }])
+    fake = Fake.new("dsm.item.list" => [{ "id" => "anfs-x" }])
     anfs = Anfs.client(transport: fake, env: { "ANFS_RPC_URL" => "tcp://127.0.0.1:1" })
 
-    assert_equal %w[anfs-x], anfs.dsm.list.map(&:id)
+    assert_equal %w[anfs-x], anfs.dsm.item.list.map(&:id)
     assert_same fake, anfs.transport
     assert_equal "fake:", anfs.url
     assert_same fake, anfs.with(timeout: 5).transport
@@ -47,13 +47,13 @@ class FakeTest < Minitest::Test
   def test_records_what_it_was_asked
     fake = Fake.new { "ok" }
     anfs = Anfs.client(transport: fake)
-    anfs.dsm.list(state: "draft")
+    anfs.dsm.item.list(state: "draft")
     anfs.ppm.install(package_spec: "stack/ruby") { nil }
 
-    assert_equal [Fake::Asked.new(method: "dsm.list", params: { "state" => "draft" }, streaming: false),
+    assert_equal [Fake::Asked.new(method: "dsm.item.list", params: { "state" => "draft" }, streaming: false),
                   Fake::Asked.new(method: "ppm.install", params: { "package_spec" => "stack/ruby" }, streaming: true)],
                  fake.asked
-    assert_equal Anfs::SDK::Request.of("dsm.list", state: "draft"), fake.asked.first.request
+    assert_equal Anfs::SDK::Request.of("dsm.item.list", state: "draft"), fake.asked.first.request
   end
 
   def test_errors_by_code_a_failed_run_and_unreachable

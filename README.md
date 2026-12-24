@@ -14,8 +14,8 @@ Python and TypeScript come later, from the same schema and generator.
 
 ## Methods
 
-A method is a tool's command, by the same name: `dsm list` is `dsm.list`, `pmm image list` is
-`pmm.image.list`, so what you know of the commands, their help and their errors carries over.
+A method is a tool's command, by its full name: `pmm image list` is `pmm.image.list`, `dsm list`
+(the item noun implied) is `dsm.item.list`, so what you know of the commands, their help and their errors carries over.
 Each language's SDK groups the methods by tool and command group. A method's result is
 declared in the schema (a list's columns, a detail's keys), and the SDK returns it typed, with
 those fields; a method with no declaration (`result` open) returns the JSON as it is.

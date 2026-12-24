@@ -29,24 +29,24 @@ class VersionTest < Minitest::Test
   end
 
   def test_a_compatible_anfs_is_asked_once_before_the_first_call
-    fake = asking({ "version" => "#{LINE}.9", "anfs" => "#{LINE}.9" }, "dsm.list" => [])
+    fake = asking({ "version" => "#{LINE}.9", "anfs" => "#{LINE}.9" }, "dsm.item.list" => [])
     anfs = Anfs.client(transport: fake)
-    anfs.dsm.list
-    anfs.dsm.list
+    anfs.dsm.item.list
+    anfs.dsm.item.list
 
-    assert_equal %w[anfs.version dsm.list dsm.list], fake.asked.map(&:method)
+    assert_equal %w[anfs.version dsm.item.list dsm.item.list], fake.asked.map(&:method)
     assert_equal "#{LINE}.9", anfs.server_version
   end
 
   def test_an_incompatible_anfs_raises_before_anything_is_sent_and_on_every_call
-    fake = asking({ "version" => "#{MAJOR}.#{MINOR - 1}.0" }, "dsm.list" => [])
+    fake = asking({ "version" => "#{MAJOR}.#{MINOR - 1}.0" }, "dsm.item.list" => [])
     anfs = Anfs.client(transport: fake)
-    error = assert_raises(Anfs::SDK::Incompatible) { anfs.dsm.list }
+    error = assert_raises(Anfs::SDK::Incompatible) { anfs.dsm.item.list }
 
     assert_equal "#{NEEDS}; this anfs is #{MAJOR}.#{MINOR - 1}.0", error.message
     assert_equal "#{MAJOR}.#{MINOR - 1}.0", error.server_version
     assert_kind_of Anfs::SDK::Error, error
-    assert_raises(Anfs::SDK::Incompatible) { anfs.call("dsm.list") }
+    assert_raises(Anfs::SDK::Incompatible) { anfs.call("dsm.item.list") }
     assert_equal %w[anfs.version], fake.asked.map(&:method)
   end
 
