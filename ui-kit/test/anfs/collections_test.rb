@@ -25,7 +25,7 @@ class CollectionsTest < UiTest
   def env(dir)
     { "ANFS_UI_COLLECTIONS" => JSON.generate(
       [{ collection: "agents", label: "Agents", door: "anfs/agents", layers: %w[agents], order: 10, icon: "work",
-         dashboard: [{ label: "Spaces", read: "wsm.list" }] },
+         dashboard: [{ label: "Spaces", read: "wsm.space.list" }] },
        { collection: "core", label: "Core", door: "anfs/core", layers: %w[core common], order: 90, icon: "",
          dashboard: "[{\"label\":\"Packages\",\"read\":\"ppm.package.list\"}]" },
        { collection: "Bad Key", label: "x" }]

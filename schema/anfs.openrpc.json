@@ -25566,7 +25566,7 @@
       "x-anfs-tool": "psm"
     },
     {
-      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm create calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
       "name": "psm.section.show",
       "paramStructure": "by-name",
       "params": [
@@ -44324,8 +44324,8 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the current directory (as ls: in\na space, it and its subspaces; outside every organisation, all; --all, all).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id --new for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
-      "name": "wsm.list",
+      "description": "The spaces the sources define, at and below the current directory (as ls: in\na space, it and its subspaces; outside every organisation, all; --all, all).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -45098,7 +45098,7 @@
     },
     {
       "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written. The other packages' blocks are theirs (sections:\ndsm.stores, agm.hooks, ...); parent, stamp and sections are wsm ls --json's",
-      "name": "wsm.show",
+      "name": "wsm.space.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -45407,7 +45407,7 @@
     },
     {
       "description": "Link spaces into ~/.local/share/anfs/spaces/<id> and clone their repositories,\ndependencies first. SPEC is an id (org, org/path, or a path) or a\nprefix ending in / (org/, org/path/); none is the space at .",
-      "name": "wsm.install",
+      "name": "wsm.space.install",
       "paramStructure": "by-name",
       "params": [
         {
@@ -45493,7 +45493,7 @@
     },
     {
       "description": "Unlink each installed space, the deepest first: its skills and their\nlinks, its links, its files' links and leftovers, its MCP servers in its\nharnesses' files, its coordinator's policy, its space.yml. Clones and\nyour files stay. -n prints the plan and changes nothing; without -y the\nplan comes before the question.",
-      "name": "wsm.remove",
+      "name": "wsm.space.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -45570,8 +45570,8 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in wsm path anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source.\n\nEvery package that owns a block of space.yml (package.yml meta:\nsection:, the block keyed by its name) and has a command gives its part:\nwith -i each asks its questions at the terminal; without, each takes its\ndefaults, from the machine's, the organisation's and the ancestors'\nsections: maps (by block). wsm writes the blocks in their order, each under\nits package's one-line comment, checks the result against the schemas and\nwrites the file once, silent but for what comes next (-v says which\npackage wrote what). wsm sections shows what would be asked; --answers\ngives the answers, by block",
-      "name": "wsm.new",
+      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in wsm path anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source.\n\nEvery package that owns a block of space.yml (package.yml meta:\nsection:, the block keyed by its name) and has a command gives its part:\nwith -i each asks its questions at the terminal; without, each takes its\ndefaults, from the machine's, the organisation's and the ancestors'\nsections: maps (by block). wsm writes the blocks in their order, each under\nits package's one-line comment, checks the result against the schemas and\nwrites the file once, silent but for what comes next (-v says which\npackage wrote what). wsm section list shows what would be asked; --answers\ngives the answers, by block",
+      "name": "wsm.space.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -45647,8 +45647,10 @@
         }
       },
       "summary": "Create a space in a source",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -45657,7 +45659,7 @@
     },
     {
       "description": "Each package's block of a new space's space.yml: KEY (the block: the\npackage's name) TOOL FROM DEFAULT QUESTIONS, how many it asks (--json:\nthem, for a form) and the default in force, with the layer it comes from\n(machine.yml, the organisation, an ancestor's sections:) or the tool's\nown. A package with no command (its schema alone) is not listed. Nothing\nis written",
-      "name": "wsm.sections",
+      "name": "wsm.section.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -46017,9 +46019,11 @@
           ]
         }
       },
-      "summary": "What wsm new would ask for a space: each package's block",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "sections",
+      "summary": "What wsm create would ask for a space: each package's block",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "section list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -46028,9 +46032,19 @@
     },
     {
       "description": "",
-      "name": "wsm.add",
+      "name": "wsm.file.adopt",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Say each file it would move into the source; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
           "name": "commit",
@@ -46104,7 +46118,7 @@
       },
       "summary": "Move files from the spaces tree into the source and link them back",
       "x-anfs-aliases": [],
-      "x-anfs-command": "add",
+      "x-anfs-command": "file adopt",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -46113,7 +46127,7 @@
     },
     {
       "description": "",
-      "name": "wsm.cd",
+      "name": "wsm.space.cd",
       "paramStructure": "by-name",
       "params": [
         {
@@ -46174,7 +46188,7 @@
     },
     {
       "description": "What entering a space does (wsm cd runs it, as an agent session's start\ndoes): what wsm ls calls incomplete or stale is completed by wsm install's\nown steps, as the space's wsm.on_enter says: auto, all of it; ask, the links,\nand at a terminal it asks before a clone or the coordinator's setup; off,\nnothing. Then CMD, when given, runs in the space's directory with ANFS_SPACE\nset to its id; the exit status is CMD's, and what the completion said goes\nto stderr. No SPACE: the installed space containing . (wsm help entering)",
-      "name": "wsm.run",
+      "name": "wsm.space.exec",
       "paramStructure": "by-name",
       "params": [
         {
@@ -46265,7 +46279,7 @@
       },
       "summary": "Complete a space, as its on_enter says, then run CMD in it",
       "x-anfs-aliases": [],
-      "x-anfs-command": "run",
+      "x-anfs-command": "exec",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -46274,7 +46288,7 @@
     },
     {
       "description": "",
-      "name": "wsm.path",
+      "name": "wsm.space.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -47351,7 +47365,7 @@
     },
     {
       "description": "Each repository under SPEC, or the one REPOSITORY (as repo list names it),\nand its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
-      "name": "wsm.repo.id",
+      "name": "wsm.repo.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -47619,7 +47633,7 @@
       },
       "summary": "A repository's id: .anfs/id on its default branch",
       "x-anfs-aliases": [],
-      "x-anfs-command": "repo id",
+      "x-anfs-command": "repo show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -48142,7 +48156,7 @@
     },
     {
       "description": "Hand each installed space's MCP servers (agm.mcp, as agm mcp list gives\nthem) to every harness adapter (~/.local/lib/wsm.d/<package>/mcp), which\nwrites them where its harness reads a project's (wsm install does this too)",
-      "name": "wsm.mcp.sync",
+      "name": "wsm.mcp.apply",
       "paramStructure": "by-name",
       "params": [
         {
@@ -48194,7 +48208,7 @@
       },
       "summary": "Hand the spaces' MCP servers to every harness's adapter",
       "x-anfs-aliases": [],
-      "x-anfs-command": "mcp sync",
+      "x-anfs-command": "mcp apply",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -48214,6 +48228,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Say what it would remove; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
           "x-anfs-param": "flag"
         },
         {
@@ -48270,20 +48294,10 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Print a space's id (id: in its space.yml, never changed; the event log is\nfiled by it). No SPEC: the space around .; a prefix: SPACE STATUS ID rows\n(STATUS ok, no id, invalid id, duplicate id; with --new kept, new, not written)",
-      "name": "wsm.id",
+      "description": "Write an id into each space SPEC names that has none (never changes one):\nSTATUS kept, new, not written; an installed one's coordinator policy is\nrecorded too",
+      "name": "wsm.id.create",
       "paramStructure": "by-name",
       "params": [
-        {
-          "description": "Write an id into each space SPEC names that has none (never changes one); an installed one's coordinator policy is recorded too",
-          "name": "new",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--new",
-          "x-anfs-param": "flag"
-        },
         {
           "description": "Commit what it writes in its source (ANFS_COMMIT=auto: always)",
           "name": "commit",
@@ -48476,13 +48490,13 @@
         {
           "description": "",
           "name": "spec",
-          "required": false,
+          "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "[spec]"
+            "x-anfs-arg": "spec"
           },
           "x-anfs-param": "arg"
         },
@@ -48531,18 +48545,19 @@
           ]
         }
       },
-      "summary": "Print a space's id",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "id",
-      "x-anfs-grant": "read",
+      "summary": "Write an id into each space that has none",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "id create",
+      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm",
-      "x-anfs-write-if": "new"
+      "x-anfs-tool": "wsm"
     },
     {
-      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, into the shape by package (anfs-98gdy): the\nspace's own keys at the top (id, repositories, sections), then one block per\npackage that reads a part, keyed by the package (wsm, psm, dsm, pcm, pmm,\nagm, anfsd, telemetry, rsm, cxm, hrm, in that order), each under its\npackage's one-line comment: skills: becomes psm.skills (wsm.inherit_skills\npsm.inherit), stores: and notices: dsm's, containers: pcm's, machines:\npmm's, coordinator: agm.coordinator ({harness: X} for X), agents: its\ncoordinator agm.coordinator, its hooks agm.hooks (its other entries,\nroles, are dropped and said: anfs-5biq8; so are agm.agents': its\ncoordinator becomes agm.coordinator), mcp: agm.mcp, anfs: wsm.anfs, approvals:,\naccess:, rules:, post_merge: and dispatcher: anfsd's, reports: rsm's,\ncontext: cxm's, people: hrm's. Each comment moves with its key (a\ncommented-out key with it too), as written: nothing is reflowed. A file of\ntwo YAML documents becomes one; a space with no id gets one (as wsm id --new\nwrites it). Before that, the older shape: a repository's role: docs or\nregister becomes stores by its name (role: reference is dropped and said);\npolicy: becomes notices: and approvals: (its guard dropped and said);\nstores.also, guard.also, policy's governs and links: become repositories\nentries with source:; dispatch: becomes rules: (as: is wake:). A skill no\nsource has (an anfs/ address no source holds) is dropped, and said.\n--commit commits them in their sources. A space already in the new shape is\nleft as it is",
+      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, into the shape by package (anfs-98gdy): the\nspace's own keys at the top (id, repositories, sections), then one block per\npackage that reads a part, keyed by the package (wsm, psm, dsm, pcm, pmm,\nagm, anfsd, telemetry, rsm, cxm, hrm, in that order), each under its\npackage's one-line comment: skills: becomes psm.skills (wsm.inherit_skills\npsm.inherit), stores: and notices: dsm's, containers: pcm's, machines:\npmm's, coordinator: agm.coordinator ({harness: X} for X), agents: its\ncoordinator agm.coordinator, its hooks agm.hooks (its other entries,\nroles, are dropped and said: anfs-5biq8; so are agm.agents': its\ncoordinator becomes agm.coordinator), mcp: agm.mcp, anfs: wsm.anfs, approvals:,\naccess:, rules:, post_merge: and dispatcher: anfsd's, reports: rsm's,\ncontext: cxm's, people: hrm's. Each comment moves with its key (a\ncommented-out key with it too), as written: nothing is reflowed. A file of\ntwo YAML documents becomes one; a space with no id gets one (as wsm id create\nwrites it). Before that, the older shape: a repository's role: docs or\nregister becomes stores by its name (role: reference is dropped and said);\npolicy: becomes notices: and approvals: (its guard dropped and said);\nstores.also, guard.also, policy's governs and links: become repositories\nentries with source:; dispatch: becomes rules: (as: is wake:). A skill no\nsource has (an anfs/ address no source holds) is dropped, and said.\n--commit commits them in their sources. A space already in the new shape is\nleft as it is",
       "name": "wsm.migrate",
       "paramStructure": "by-name",
       "params": [
@@ -49812,7 +49827,7 @@
     },
     {
       "description": "Move a space to another source, with its history (commits in both; nothing is\npushed): replayed when it replays exactly, else copied in one commit naming the origin",
-      "name": "wsm.move",
+      "name": "wsm.space.move",
       "paramStructure": "by-name",
       "params": [
         {
@@ -57161,7 +57176,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Each MCP server an installed space declares in its space.yml's agm.mcp:\nSERVER SPACE KIND (stdio: a command; http: a url, its headers from a\ncommand). An entry that is neither is warned about and left out. wsm hands\nthem to each harness's adapter at wsm install and wsm mcp sync; what each\nharness has is agm validate installed's. SPEC: as wsm ls takes one",
+      "description": "Each MCP server an installed space declares in its space.yml's agm.mcp:\nSERVER SPACE KIND (stdio: a command; http: a url, its headers from a\ncommand). An entry that is neither is warned about and left out. wsm hands\nthem to each harness's adapter at wsm install and wsm mcp apply; what each\nharness has is agm validate installed's. SPEC: as wsm ls takes one",
       "name": "agm.mcp.list",
       "paramStructure": "by-name",
       "params": [
@@ -59041,7 +59056,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm create calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
       "name": "agm.section.show",
       "paramStructure": "by-name",
       "params": [
@@ -79759,7 +79774,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The space-sections contract (lib/anfs/sections.sh): wsm new calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
+      "description": "The space-sections contract (lib/anfs/sections.sh): wsm create calls it\nfor its block, keyed by its package's name; the ui's wizard calls it\nover RPC. --questions prints what it asks and the block its defaults\nmake; otherwise it prints the block from --answers, or asked at the\nterminal with -i. It writes nothing.",
       "name": "dsm.section.show",
       "paramStructure": "by-name",
       "params": [

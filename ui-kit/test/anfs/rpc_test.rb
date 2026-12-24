@@ -19,20 +19,20 @@ class RPCTest < UiTest
 
   test "reads any shape but a text result, and calls any method by name (a stack tool's) as it returns" do
     rpc = tools({ ["psm.skill.show", { "skill" => "anfs/hi" }] => { "skill" => "anfs/hi" },
-                  ["dsm.show", { "ref" => "notes/a.md" }] => "# A\n", "kit.serve.list" => [] })
+                  ["dsm.item.show", { "ref" => "notes/a.md" }] => "# A\n", "kit.serve.list" => [] })
 
     assert_equal "anfs/hi", rpc.read { it.psm.skill.show(skill: "anfs/hi") }.rows.skill
-    assert_equal "dsm: output was not JSON", rpc.read { it.dsm.show(ref: "notes/a.md") }.error
-    assert_equal "# A\n", rpc.call("dsm.show", ref: "notes/a.md").rows
+    assert_equal "dsm: output was not JSON", rpc.read { it.dsm.item.show(ref: "notes/a.md") }.error
+    assert_equal "# A\n", rpc.call("dsm.item.show", ref: "notes/a.md").rows
     assert_equal [], rpc.call("kit.serve.list").rows
   end
 
   test "gives a failed run's error, exit and command; a 77's command is what a person runs" do
-    rpc = tools({ "wsm.list" => FakeTools.failure("wsm: no such source", exit: 3, command: %w[wsm list --json]),
+    rpc = tools({ "wsm.space.list" => FakeTools.failure("wsm: no such source", exit: 3, command: %w[wsm list --json]),
                   "pmm.machine.list" => FakeTools.failure("sudo", exit: 77, command: %w[pmm list --json]) })
 
-    assert_attributes rpc.list("wsm.list"), ok?: false, error: "wsm: no such source", exit_code: 3,
-                                            command: %w[wsm list --json], code: 3
+    assert_attributes rpc.list("wsm.space.list"), ok?: false, error: "wsm: no such source", exit_code: 3,
+                                                  command: %w[wsm list --json], code: 3
     assert_attributes rpc.list("pmm.machine.list"), needs_terminal?: true, command: %w[pmm list --json], error: "sudo"
   end
 
@@ -74,13 +74,14 @@ class RPCTest < UiTest
   end
 
   test "records a typed call as its request without sending it; the stubs check its params" do
-    request = Anfs::RPC.request { it.dsm.state(id: "anfs-x", state: "done", repo: "anfs/docs", yes: nil) }
+    request = Anfs::RPC.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs", note: nil) }
 
-    assert_equal Anfs::Request.of("dsm.state", id: "anfs-x", state: "done", repo: "anfs/docs"), request
-    assert_equal ["dsm.state", "repo=anfs/docs", "id=anfs-x", "state=done"], request.words
+    assert_equal Anfs::Request.of("dsm.item.update", id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs"),
+                 request
+    assert_equal ["dsm.item.update", "repo=anfs/docs", "id=anfs-x", "assignment=state=done"], request.words
     assert_nil(Anfs::RPC.request { nil })
-    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.state(id: "anfs-x") } }
-    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.state(id: "anfs-x", state: "done", nope: 1) } }
+    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.item.update(id: "anfs-x") } }
+    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"], nope: 1) } }
   end
 
   test "is the socket in the container (ANFS_RPC_URL), else a pipe to the installed anfs rpc" do

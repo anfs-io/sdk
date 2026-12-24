@@ -80,7 +80,7 @@ module AnfsSdkGenerator
     def class_name(word) = identifier(word).split("_").map(&:capitalize).join
 
     # A word as a Ruby name: each run of what is not a letter or a digit one _, none at either end
-    # (wsm run's [-- cmd...], on the wire "__ cmd", is cmd)
+    # (wsm exec's [-- cmd...], on the wire "__ cmd", is cmd)
     def identifier(name)
       id = name.downcase.gsub(/[^a-z0-9]+/, "_").gsub(/\A_+|_+\z/, "")
       id = "_#{id}" if id.match?(/\A\d/)

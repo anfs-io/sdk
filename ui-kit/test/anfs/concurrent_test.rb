@@ -93,12 +93,12 @@ class ReadCacheTest < UiTest
     answers = [FakeTools.failure("wsm: busy"), { "space" => "anfs" }]
     rpc = FakeTools.new { answers.shift }
 
-    refute rpc.cached { it.wsm.show(space: "anfs") }.ok?
-    assert rpc.cached { it.wsm.show(space: "anfs") }.ok?
-    assert rpc.cached { it.wsm.show(space: "anfs") }.ok?
+    refute rpc.cached { it.wsm.space.show(space: "anfs") }.ok?
+    assert rpc.cached { it.wsm.space.show(space: "anfs") }.ok?
+    assert rpc.cached { it.wsm.space.show(space: "anfs") }.ok?
     assert_equal 2, rpc.calls.size
     rpc.changed!
-    rpc.cached { it.wsm.show(space: "anfs") }
+    rpc.cached { it.wsm.space.show(space: "anfs") }
     assert_equal 3, rpc.calls.size
   end
 
