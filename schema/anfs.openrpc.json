@@ -5845,7 +5845,7 @@
     },
     {
       "description": "",
-      "name": "anfs.config.get",
+      "name": "anfs.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5887,7 +5887,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5896,7 +5896,7 @@
     },
     {
       "description": "",
-      "name": "anfs.config.set",
+      "name": "anfs.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5961,8 +5961,10 @@
         }
       },
       "summary": "Set settings in anfs.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5971,7 +5973,7 @@
     },
     {
       "description": "",
-      "name": "anfs.config.unset",
+      "name": "anfs.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6036,8 +6038,10 @@
         }
       },
       "summary": "Take settings out of anfs.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -15704,7 +15708,7 @@
     },
     {
       "description": "",
-      "name": "anfs-ui.config.get",
+      "name": "anfs-ui.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15746,7 +15750,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
@@ -15755,7 +15759,7 @@
     },
     {
       "description": "",
-      "name": "anfs-ui.config.set",
+      "name": "anfs-ui.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15820,8 +15824,10 @@
         }
       },
       "summary": "Set settings in anfs-ui.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
@@ -15830,7 +15836,7 @@
     },
     {
       "description": "",
-      "name": "anfs-ui.config.unset",
+      "name": "anfs-ui.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15895,8 +15901,10 @@
         }
       },
       "summary": "Take settings out of anfs-ui.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
@@ -20469,7 +20477,7 @@
     },
     {
       "description": "",
-      "name": "ppm.config.get",
+      "name": "ppm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20511,7 +20519,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -20520,7 +20528,7 @@
     },
     {
       "description": "",
-      "name": "ppm.config.set",
+      "name": "ppm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20585,8 +20593,10 @@
         }
       },
       "summary": "Set settings in ppm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -20595,7 +20605,7 @@
     },
     {
       "description": "",
-      "name": "ppm.config.unset",
+      "name": "ppm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20660,8 +20670,10 @@
         }
       },
       "summary": "Take settings out of ppm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -31302,7 +31314,7 @@
     },
     {
       "description": "",
-      "name": "pcm.config.get",
+      "name": "pcm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -31344,7 +31356,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
@@ -31353,7 +31365,7 @@
     },
     {
       "description": "",
-      "name": "pcm.config.set",
+      "name": "pcm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -31418,8 +31430,10 @@
         }
       },
       "summary": "Set settings in pcm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
@@ -31428,7 +31442,7 @@
     },
     {
       "description": "",
-      "name": "pcm.config.unset",
+      "name": "pcm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -31493,8 +31507,10 @@
         }
       },
       "summary": "Take settings out of pcm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
@@ -39460,7 +39476,7 @@
     },
     {
       "description": "",
-      "name": "pmm.config.get",
+      "name": "pmm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -39502,7 +39518,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
@@ -39511,7 +39527,7 @@
     },
     {
       "description": "",
-      "name": "pmm.config.set",
+      "name": "pmm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -39576,8 +39592,10 @@
         }
       },
       "summary": "Set settings in pmm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
@@ -39586,7 +39604,7 @@
     },
     {
       "description": "",
-      "name": "pmm.config.unset",
+      "name": "pmm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -39651,8 +39669,10 @@
         }
       },
       "summary": "Take settings out of pmm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
@@ -49041,7 +49061,7 @@
     },
     {
       "description": "",
-      "name": "wsm.config.get",
+      "name": "wsm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -49083,7 +49103,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -49092,7 +49112,7 @@
     },
     {
       "description": "",
-      "name": "wsm.config.set",
+      "name": "wsm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -49157,8 +49177,10 @@
         }
       },
       "summary": "Set settings in wsm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -49167,7 +49189,7 @@
     },
     {
       "description": "",
-      "name": "wsm.config.unset",
+      "name": "wsm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -49232,8 +49254,10 @@
         }
       },
       "summary": "Take settings out of wsm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -57826,7 +57850,7 @@
     },
     {
       "description": "",
-      "name": "agm.config.get",
+      "name": "agm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -57868,7 +57892,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -57877,7 +57901,7 @@
     },
     {
       "description": "",
-      "name": "agm.config.set",
+      "name": "agm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -57942,8 +57966,10 @@
         }
       },
       "summary": "Set settings in agm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -57952,7 +57978,7 @@
     },
     {
       "description": "",
-      "name": "agm.config.unset",
+      "name": "agm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -58017,8 +58043,10 @@
         }
       },
       "summary": "Take settings out of agm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -66330,7 +66358,7 @@
     },
     {
       "description": "",
-      "name": "cxm.config.get",
+      "name": "cxm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66372,7 +66400,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -66381,7 +66409,7 @@
     },
     {
       "description": "",
-      "name": "cxm.config.set",
+      "name": "cxm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66446,8 +66474,10 @@
         }
       },
       "summary": "Set settings in cxm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -66456,7 +66486,7 @@
     },
     {
       "description": "",
-      "name": "cxm.config.unset",
+      "name": "cxm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66521,8 +66551,10 @@
         }
       },
       "summary": "Take settings out of cxm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -80282,7 +80314,7 @@
     },
     {
       "description": "",
-      "name": "dsm.config.get",
+      "name": "dsm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -80324,7 +80356,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -80333,7 +80365,7 @@
     },
     {
       "description": "",
-      "name": "dsm.config.set",
+      "name": "dsm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -80398,8 +80430,10 @@
         }
       },
       "summary": "Set settings in dsm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -80408,7 +80442,7 @@
     },
     {
       "description": "",
-      "name": "dsm.config.unset",
+      "name": "dsm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -80473,8 +80507,10 @@
         }
       },
       "summary": "Take settings out of dsm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
@@ -85764,7 +85800,7 @@
     },
     {
       "description": "",
-      "name": "fleet.config.get",
+      "name": "fleet.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -85806,7 +85842,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/fleet",
       "x-anfs-source": "anfs/kernel",
@@ -85815,7 +85851,7 @@
     },
     {
       "description": "",
-      "name": "fleet.config.set",
+      "name": "fleet.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -85880,8 +85916,10 @@
         }
       },
       "summary": "Set settings in fleet.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/fleet",
       "x-anfs-source": "anfs/kernel",
@@ -85890,7 +85928,7 @@
     },
     {
       "description": "",
-      "name": "fleet.config.unset",
+      "name": "fleet.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -85955,8 +85993,10 @@
         }
       },
       "summary": "Take settings out of fleet.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/fleet",
       "x-anfs-source": "anfs/kernel",
@@ -89308,7 +89348,7 @@
     },
     {
       "description": "",
-      "name": "tsm.config.get",
+      "name": "tsm.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -89350,7 +89390,7 @@
       },
       "summary": "Print a setting's value; exit 1 when it has none",
       "x-anfs-aliases": [],
-      "x-anfs-command": "config get",
+      "x-anfs-command": "config show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
@@ -89359,7 +89399,7 @@
     },
     {
       "description": "",
-      "name": "tsm.config.set",
+      "name": "tsm.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -89424,8 +89464,10 @@
         }
       },
       "summary": "Set settings in tsm.local.env (NAME=VALUE)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
@@ -89434,7 +89476,7 @@
     },
     {
       "description": "",
-      "name": "tsm.config.unset",
+      "name": "tsm.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -89499,8 +89541,10 @@
         }
       },
       "summary": "Take settings out of tsm.local.env",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "config unset",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/tsm",
       "x-anfs-source": "anfs/kernel",
