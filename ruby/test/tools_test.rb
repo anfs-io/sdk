@@ -42,8 +42,8 @@ class ToolsTest < Minitest::Test
 
   def test_a_repeatable_param_is_sent_as_an_array_a_one_value_one_as_given
     assert_equal({ "volume" => ["a:/b"], "publish" => %w[80:80 443:443] },
-                 @client.pmm.up(volume: "a:/b", publish: %w[80:80 443:443])["params"])
-    assert_equal({ "name" => "web" }, @client.pmm.run(name: "web")["params"])
+                 @client.pmm.machine.up(volume: "a:/b", publish: %w[80:80 443:443])["params"])
+    assert_equal({ "name" => "web" }, @client.pmm.machine.run(name: "web")["params"])
   end
 
   def test_a_tools_method_is_a_streaming_call_with_a_block

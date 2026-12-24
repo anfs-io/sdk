@@ -35213,7 +35213,7 @@
     },
     {
       "description": "A machine from an image, started. No resource is written: its settings\nare kept with its disk. The name is the image's, then <image>-2, <image>-3.\nWith --media and no image: a blank machine",
-      "name": "pmm.run",
+      "name": "pmm.machine.run",
       "paramStructure": "by-name",
       "params": [
         {
@@ -35503,7 +35503,7 @@
     },
     {
       "description": "Start machines: a defined one is made first if it is not yet. In a\nproject (a pmm.yml here or above, or -f), none named is all of its\nmachines, each after its depends_on:. A machine's provision: steps run\nafter its first up; --provision\nruns them again. Its gui: (window, vnc) is the screen unless --gui or --vnc\nsays otherwise",
-      "name": "pmm.up",
+      "name": "pmm.machine.up",
       "paramStructure": "by-name",
       "params": [
         {
@@ -35702,7 +35702,7 @@
     },
     {
       "description": "",
-      "name": "pmm.down",
+      "name": "pmm.machine.down",
       "paramStructure": "by-name",
       "params": [
         {
@@ -35767,9 +35767,7 @@
         }
       },
       "summary": "Shut machines down (guest poweroff, then QMP, then kill)",
-      "x-anfs-aliases": [
-        "stop"
-      ],
+      "x-anfs-aliases": [],
       "x-anfs-command": "down",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
@@ -35779,7 +35777,7 @@
     },
     {
       "description": "",
-      "name": "pmm.provision",
+      "name": "pmm.machine.apply",
       "paramStructure": "by-name",
       "params": [
         {
@@ -35845,7 +35843,7 @@
       },
       "summary": "Run a running machine's provision: steps again",
       "x-anfs-aliases": [],
-      "x-anfs-command": "provision",
+      "x-anfs-command": "apply",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
@@ -35854,7 +35852,7 @@
     },
     {
       "description": "Log in to a running machine; with -- <cmd>... it runs a command line,\nwhich the guest's shell parses (as ssh does). Other options go on to\nssh",
-      "name": "pmm.shell",
+      "name": "pmm.machine.shell",
       "paramStructure": "by-name",
       "params": [
         {
@@ -35949,9 +35947,7 @@
         }
       },
       "summary": "Log in to a running machine",
-      "x-anfs-aliases": [
-        "ssh"
-      ],
+      "x-anfs-aliases": [],
       "x-anfs-command": "shell",
       "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pmm",
@@ -35961,7 +35957,7 @@
     },
     {
       "description": "Run a command in a running machine: <machine> -- <cmd>... Its argv\nis passed as given: no word is parsed again by the guest's shell (a\nshell line: exec <machine> -- sh -c '...')",
-      "name": "pmm.exec",
+      "name": "pmm.machine.exec",
       "paramStructure": "by-name",
       "params": [
         {
@@ -36066,7 +36062,7 @@
     },
     {
       "description": "What the machine's last up logged, kept after it stops. qemu: the guest's\nserial console (boot, kernel, what the guest writes there). tart has no\nserial console: on tart it is pmm's own log of the run (what tart run\nprinted). Not the guest's journal: pmm exec <machine> -- journalctl",
-      "name": "pmm.logs",
+      "name": "pmm.machine.logs",
       "paramStructure": "by-name",
       "params": [
         {
@@ -36153,7 +36149,7 @@
     },
     {
       "description": "Running machines: MACHINE ARCH BACKEND PID SSH FROM. In a project, its\nown; -a, every one",
-      "name": "pmm.ps",
+      "name": "pmm.machine.ps",
       "paramStructure": "by-name",
       "params": [
         {
@@ -36496,7 +36492,7 @@
     },
     {
       "description": "Every machine, defined, made or running: MACHINE NAME STATUS IMAGE\nADDRESS FROM. MACHINE is the resource (source/name), NAME the machine\nit makes: a source's is <source>-<name> (lgat/solana is lgat-solana)\nunless its machine.yml sets name:. FROM is source/<org>, local, or a\nproject's pmm.yml. In a\nproject, its own machines; -a, every one, the project's first. A\nproject's machine whose file is gone, moved or no longer has it is\norphan: pmm remove <project>/<name> removes it; renamed is one made\nunder the project's old name, which its pmm up adopts",
-      "name": "pmm.list",
+      "name": "pmm.machine.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -36841,7 +36837,7 @@
     },
     {
       "description": "",
-      "name": "pmm.show",
+      "name": "pmm.machine.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -37128,7 +37124,7 @@
     },
     {
       "description": "Recreate the machine from a snapshot, or onto its image's current build.\nOnto the build it is a fresh disk, and its user_data runs again at its\nfirst boot; from a snapshot it does not (pmm help user-data). --all\n<snapshot>: every machine of the project (pmm.yml) from that snapshot,\nwhich each must have; the running ones are stopped together and started\nagain in depends_on order",
-      "name": "pmm.reset",
+      "name": "pmm.machine.reset",
       "paramStructure": "by-name",
       "params": [
         {
@@ -37213,7 +37209,7 @@
     },
     {
       "description": "Stop and delete each machine: its disk, its snapshots, its run and log\ndirectories, its address reservations (tart: its VMs); a project's own\nnetwork goes with the last of its machines on it. The resource that\ndefines it is kept. -n prints the plan and changes nothing; without -y\nthe plan comes before the question.",
-      "name": "pmm.remove",
+      "name": "pmm.machine.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -37291,7 +37287,7 @@
     },
     {
       "description": "",
-      "name": "pmm.path",
+      "name": "pmm.machine.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -37342,7 +37338,7 @@
     },
     {
       "description": "",
-      "name": "pmm.cd",
+      "name": "pmm.machine.cd",
       "paramStructure": "by-name",
       "params": [
         {
@@ -37410,6 +37406,16 @@
           },
           "x-anfs-option": "--name",
           "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the file it would write; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -38377,7 +38383,7 @@
     },
     {
       "description": "A new resource, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy).\nWith --source, --commit commits it there",
-      "name": "pmm.image.new",
+      "name": "pmm.image.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -38483,8 +38489,10 @@
         }
       },
       "summary": "A new image resource: a child or a copy of one",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "image new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "image create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
@@ -40170,7 +40178,7 @@
     },
     {
       "description": "Create and start machines; source/ is everything that source defines:\nits images are built, then its machines (`anfs\ninstall` uses this). PMM_INSTALL=create starts nothing, PMM_INSTALL=validate\nonly validates",
-      "name": "pmm.install",
+      "name": "pmm.machine.install",
       "paramStructure": "by-name",
       "params": [
         {

@@ -9,11 +9,11 @@ class RPCTest < UiTest
   def tools(results = {}) = FakeTools.new(results)
 
   test "returns a list as its rows, and anything else from a list as a failure" do
-    rpc = tools({ "pmm.list" => [{ "machine" => "web1" }], "pcm.container.list" => { "not" => "a list" } })
+    rpc = tools({ "pmm.machine.list" => [{ "machine" => "web1" }], "pcm.container.list" => { "not" => "a list" } })
 
     web = Anfs::SDK::Tools::Pmm::ListResult.from("machine" => "web1")
 
-    assert_attributes rpc.list { it.pmm.list }, ok?: true, rows: [web], exit_code: 0
+    assert_attributes rpc.list { it.pmm.machine.list }, ok?: true, rows: [web], exit_code: 0
     assert_attributes rpc.list("pcm.container.list"), ok?: false, error: "pcm: expected a JSON list", exit_code: 0
   end
 
@@ -29,11 +29,11 @@ class RPCTest < UiTest
 
   test "gives a failed run's error, exit and command; a 77's command is what a person runs" do
     rpc = tools({ "wsm.list" => FakeTools.failure("wsm: no such source", exit: 3, command: %w[wsm list --json]),
-                  "pmm.list" => FakeTools.failure("sudo", exit: 77, command: %w[pmm list --json]) })
+                  "pmm.machine.list" => FakeTools.failure("sudo", exit: 77, command: %w[pmm list --json]) })
 
     assert_attributes rpc.list("wsm.list"), ok?: false, error: "wsm: no such source", exit_code: 3,
                                             command: %w[wsm list --json], code: 3
-    assert_attributes rpc.list("pmm.list"), needs_terminal?: true, command: %w[pmm list --json], error: "sudo"
+    assert_attributes rpc.list("pmm.machine.list"), needs_terminal?: true, command: %w[pmm list --json], error: "sudo"
   end
 
   test "says a refusal (a write under the read grant), and an API it cannot reach, without raising" do
@@ -63,11 +63,11 @@ class RPCTest < UiTest
   end
 
   test "ends a failed streaming call with the failure's exit and message" do
-    rpc = tools({ ["pmm.up", { "machine" => "alpha", "yes" => true }] =>
+    rpc = tools({ ["pmm.machine.up", { "machine" => "alpha", "yes" => true }] =>
                     FakeTools.ran(["booting"], exit: 2, error: "pmm: alpha: no image") })
     lines = []
 
-    result = rpc.call_streaming(Anfs::Request.of("pmm.up", machine: "alpha")) { lines << it }
+    result = rpc.call_streaming(Anfs::Request.of("pmm.machine.up", machine: "alpha")) { lines << it }
 
     assert_equal ["booting"], lines
     assert_attributes result, ok?: false, exit_code: 2, error: "pmm: alpha: no image"

@@ -26,10 +26,10 @@ class FakeTest < Minitest::Test
   end
 
   def test_results_by_method_and_params_a_method_alone_with_none
-    anfs = client(["psm.skill.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.list" => [])
+    anfs = client(["psm.skill.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.machine.list" => [])
 
     assert_equal "stack/hi", anfs.psm.skill.show(skill: "stack/hi").skill
-    assert_empty anfs.pmm.list
+    assert_empty anfs.pmm.machine.list
     error = assert_raises(Anfs::SDK::MethodNotFound) { anfs.psm.skill.show(skill: "stack/other") }
     assert_equal 'the fake has no result for psm.skill.show {"skill":"stack/other"}', error.message
   end
