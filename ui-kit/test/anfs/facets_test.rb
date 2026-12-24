@@ -61,6 +61,16 @@ class FacetsTest < UiTest
     assert_equal [["anfs", 2], ["vercel", 1]], filters("by=vercel").choices(filters_class["by"], max: 1)
   end
 
+  test "counted: false lists the same choices with no count, and never runs the count pass" do
+    f = filters("status=ok")
+    def f.tallies = raise("counted")
+    assert_equal [["ok", nil], ["partial", nil], ["missing", nil]], f.choices(filters_class["status"], counted: false)
+    assert_equal [["git", nil], ["pm", nil], ["none", nil]], f.choices(filters_class["tags"], counted: false)
+    assert_equal [["anfs", nil]], filters("").choices(filters_class["by"], max: 1, counted: false)
+    assert_equal [["anfs", nil], ["vercel", nil]],
+                 filters("by=vercel").choices(filters_class["by"], max: 1, counted: false)
+  end
+
   test "links the view with a part changed, the rest kept, the page dropped" do
     f = filters("status=ok&not=status&q=a+b&sort=skill&dir=desc&per=20&page=3")
     assert_equal "/admin/skills?status=ok&not=status&q=a+b&sort=skill&dir=desc&per=20", f.href("/admin/skills")
