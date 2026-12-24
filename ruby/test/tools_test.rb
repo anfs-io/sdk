@@ -34,7 +34,7 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
-    assert_equal({ "spec_or_file" => "x.yml" }, @client.anfs.event.validate(spec_or_file: "x.yml")["params"])
+    assert_equal({ "__ cmd" => ["ls"] }, @client.wsm.run(cmd: ["ls"])["params"])
     assert_equal({ "source" => "acme/tools", "origin" => "o" },
                  @client.anfs.source.add(source: "acme/tools", origin: "o")["params"])
     assert_equal({ "next" => "1.2" }, @client.pcm.outdated(next: "1.2")["params"])
@@ -73,8 +73,8 @@ class ToolsTest < Minitest::Test
 
     # core's own tools, the distro's anfs and ppm, are in no package: no source
     assert_equal([nil, "anfs/kernel"], doc["methods"].map { it["x-anfs-source"] }.uniq.sort_by(&:to_s))
-    # a package's anfs-<name> is its own tool, "anfs <name>" (anfs/anfsd's anfs inbox)
-    assert_equal "anfs inbox", doc["methods"].find { it["name"] == "anfs.inbox.list" }["x-anfs-tool"]
+    # a package's anfs-<name> is its own tool, "anfs <name>" (anfs/anfsd's anfs bus)
+    assert_equal "anfs bus", doc["methods"].find { it["name"] == "anfs.bus.status" }["x-anfs-tool"]
     assert_equal "anfs/dsm", doc["methods"].find { it["name"] == "dsm.list" }["x-anfs-package"]
     assert_equal doc["methods"].map { it["x-anfs-tool"] }.uniq.sort, doc["x-anfs-tools"].keys.sort
     assert(doc["x-anfs-tools"].values.all? { !it["summary"].to_s.empty? }, "every tool has its summary")

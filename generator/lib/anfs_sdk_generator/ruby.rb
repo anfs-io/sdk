@@ -89,7 +89,7 @@ module AnfsSdkGenerator
       id
     end
 
-    # A command named as one of the runtime's methods (agm send) takes a trailing _ (agm.send_):
+    # A command named as one of the runtime's methods (agm session send) takes a trailing _ (agm.session.send_):
     # Tool's own (Ruby's send) stays what it is, and the command is still a method
     def method_name(method)
       id = identifier(method.leaf)

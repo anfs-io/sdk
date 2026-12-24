@@ -62,11 +62,11 @@ class ResultTest < Minitest::Test
 
   def test_a_result_open_in_the_schema_is_the_json_as_it_is
     anfs = client("rpc.discover" => { "openrpc" => "1.3.2" }, "ppm.path" => "/x",
-                  "anfs.bug.status" => [{ "a" => 1 }])
+                  "ppm.deps" => [{ "a" => 1 }])
 
     assert_equal({ "openrpc" => "1.3.2" }, anfs.rpc.discover)
     assert_equal "/x", anfs.ppm.path(package: "anfs/anfs")
-    assert_equal [{ "a" => 1 }], anfs.anfs.bug.status(id: "x")
+    assert_equal [{ "a" => 1 }], anfs.ppm.deps(package: "x")
   end
 
   def test_an_action_returns_its_messages_untyped
