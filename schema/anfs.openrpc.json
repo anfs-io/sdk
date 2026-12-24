@@ -55391,10 +55391,30 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Each session agm started (or an hc template, through agm session new) on the\nsession host: SESSION its friendly name (the space's path and a number, by\nstart order: anfs/marketing/2), HOST the session host's, COORDINATOR yes when\nit holds its space's coordinator (the lease: agm session take), STATUS\nrunning, idle, blocked, exited or unknown (the host's word), AGE since its\nstart. name (--json) is the host's (the space's id and a random suffix); agm\nsession attach takes either, or a space's path for its coordinator's",
+      "description": "Each session agm started on the session host (or an hc template, through agm\nsession create): SESSION its friendly name (the space's path and a number, by\nstart order: anfs/marketing/2), HOST the session host's, COORDINATOR yes when\nit holds its space's coordinator (agm session claim), STATUS running, idle,\nblocked, exited or unknown (the host's word), AGE since its start. Then each\nheadless session anfsd started with a brief for an event (its route's): SESSION\nits id's last 8, HOST headless, STATUS its state (held:rate or held:queue\nwhile it waits; a landing one's step), and in --json its route, job and what\nit cost in USD (spent: ~ estimated, its whole allowance). Without --all the\nheadless ones not ended and those that ended in the last day. --headless: the\nheadless ones alone. name (--json) is the host's (the space's id and a random\nsuffix) or the headless one's whole id; agm session attach takes either, or a\nspace's path for its coordinator's",
       "name": "agm.session.list",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Only the headless sessions (anfsd's, each with a brief)",
+          "name": "headless",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--headless",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every headless session, those ended long ago too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -55625,6 +55645,126 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose route matches: globs (--route=GLOBS)",
+          "name": "route",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--route",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose spent matches: globs (--spent=GLOBS)",
+          "name": "spent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--spent",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose spent_usd matches: globs (--spent_usd=GLOBS)",
+          "name": "spent_usd",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--spent_usd",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose state matches: globs (--state=GLOBS)",
+          "name": "state",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--state",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--reason",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -55791,6 +55931,12 @@
                       "null"
                     ]
                   },
+                  "job": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "model": {
                     "type": [
                       "string",
@@ -55804,6 +55950,18 @@
                     ]
                   },
                   "org": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "route": {
                     "type": [
                       "string",
                       "null"
@@ -55827,6 +55985,24 @@
                       "null"
                     ]
                   },
+                  "spent": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "spent_usd": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "status": {
                     "type": [
                       "string",
@@ -55844,7 +56020,7 @@
           ]
         }
       },
-      "summary": "agm's sessions on the session host, by friendly name",
+      "summary": "The agent sessions: the session host's, and the headless ones",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -55856,7 +56032,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A space's path: the\nharness whose sessions take its coordinator (the cascade: agm help\ncoordinator) and its lease (lib/anfs/lease.sh): the holder (an actor), its\nstatus (listening, working: live; free, expired, dead: takeable), the session\nholding it when agm started that one, since and renewed; none given, the\nspace at .'s. Exit 0 when found (a space: its coordinator is live), 1 not",
+      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A headless one (its id\nor the id's last 8): its record, the event and route that started it, its\ncommand line, its job, what it cost, its landing. A space's path: the harness\nwhose sessions take its coordinator (the cascade: agm help coordinator) and\nits lease (lib/anfs/lease.sh): the holder (an actor), its status (listening,\nworking: live; free, expired, dead: takeable), the session holding it when\nagm started that one, since and renewed; none given, the space at .'s. Exit 0\nwhen found (a space: its coordinator is live), 1 not",
       "name": "agm.session.show",
       "paramStructure": "by-name",
       "params": [
@@ -55895,13 +56071,67 @@
         "name": "result",
         "schema": {
           "properties": {
+            "approvals": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "attempt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "claim": {
               "type": [
                 "string",
                 "null"
               ]
             },
+            "command": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "coordinator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cwd": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ended": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "event": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "event_record": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "events": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "files": {
               "type": [
                 "string",
                 "null"
@@ -55919,6 +56149,12 @@
                 "null"
               ]
             },
+            "held": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "holder_session": {
               "type": [
                 "string",
@@ -55931,11 +56167,29 @@
                 "null"
               ]
             },
+            "job": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "kind": {
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "land": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "landed": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "listener": {
               "type": [
@@ -55961,7 +56215,25 @@
                 "null"
               ]
             },
+            "redispatch": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "renewed": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "repos": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "route": {
               "type": [
                 "string",
                 "null"
@@ -55991,7 +56263,31 @@
                 "null"
               ]
             },
+            "spent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "started": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "submitted": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "summary": {
               "type": [
                 "string",
                 "null"
@@ -56074,8 +56370,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The session it runs in takes the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a dispatched run (ANFS_RUN)",
-      "name": "agm.session.take",
+      "description": "The session it runs in claims the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a headless session (ANFS_RUN)",
+      "name": "agm.session.claim",
       "paramStructure": "by-name",
       "params": [
         {
@@ -56154,7 +56450,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Print the plan: the lease now and what the take would do; change nothing",
+          "description": "Print the plan: the lease now and what the claim would do; change nothing",
           "name": "dry_run",
           "required": false,
           "schema": {
@@ -56195,9 +56491,9 @@
           "description": "The document as written, or a check's result"
         }
       },
-      "summary": "Take the coordinator of the space here, for this session",
+      "summary": "Claim the coordinator of the space here, for this session",
       "x-anfs-aliases": [],
-      "x-anfs-command": "session take",
+      "x-anfs-command": "session claim",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -56205,12 +56501,12 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The space's coordinator, released: this session's (--session, as take\ndefaults it), or the claim --claim names. Never ends the session. 0 also when\nthe claim had already lost it or nothing holds it",
+      "description": "The space's coordinator, released: this session's (--session, as claim\ndefaults it), or the claim --claim names. Never ends the session. 0 also when\nthe claim had already lost it or nothing holds it",
       "name": "agm.session.release",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The claim take printed (another session's, by its id)",
+          "description": "The claim id session claim printed (another session's)",
           "name": "claim",
           "required": false,
           "schema": {
@@ -56225,7 +56521,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The holder's session (default: as take's)",
+          "description": "The holder's session (default: as claim's)",
           "name": "session",
           "required": false,
           "schema": {
@@ -56313,12 +56609,12 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\ntakes it (agm session take). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`. -n prints\nthe plan (the host's start, its name, labels and command) and starts nothing",
-      "name": "agm.session.new",
+      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm session claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`.\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN). -n prints the plan and starts nothing",
+      "name": "agm.session.create",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Print the plan: the host's start, the session's name, labels and command; start nothing",
+          "description": "Print the plan (with --event: the routes'); start nothing",
           "name": "dry_run",
           "required": false,
           "schema": {
@@ -56358,7 +56654,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The host keeps it after its stop (herdr: back as a shell in its folder)",
+          "description": "The host keeps it after its stop (herdr: a shell in its folder)",
           "name": "keep",
           "required": false,
           "schema": {
@@ -56376,6 +56672,61 @@
           },
           "x-anfs-option": "--shell",
           "x-anfs-param": "flag"
+        },
+        {
+          "description": "A headless session for this event of the log (its id)",
+          "name": "event",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--event",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "With --event: only this route of the event's space",
+          "name": "route",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "name",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--route",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "With --event: also when its route handled it already",
+          "name": "again",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--again",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "With --event: appended to the session's brief",
+          "name": "note",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "text",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--note",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -56414,9 +56765,11 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Start a session of a harness in the space here, named and labelled",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "session new",
+      "summary": "Start a session of a harness in the space here, or a headless one for an event",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "session create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -56424,12 +56777,12 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The host stops it; then each process still carrying its name in its\nenvironment (AGM_SESSION_NAME: a harness's own daemons, as a background\nservice, which outlive the terminal) is ended: TERM, then KILL. -n prints\nthe plan (the host's stop, each such process) and changes nothing;\nwithout -y the plan comes before the question",
-      "name": "agm.session.stop",
+      "description": "A session of the host: the host stops it; then each process still carrying\nits name in its environment (AGM_SESSION_NAME: a harness's own daemons, as a\nbackground service, which outlive the terminal) is ended: TERM, then KILL. A\nheadless one (its id's last 8; --all: every one not ended): the cancel marker,\nTERM to its process group (a systemd unit: every process of the unit), KILL\n30 s later, anfsd says run.canceled; one that has not started is canceled\nbefore it starts, one waiting on an approval leaves it to expire. Its job\nstays. -n prints the plan and changes nothing; without -y the plan comes\nbefore the question",
+      "name": "agm.session.remove",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Print the plan: the host's stop, each process that would be ended; change nothing",
+          "description": "Print the plan: what would be stopped and ended; change nothing",
           "name": "dry_run",
           "required": false,
           "schema": {
@@ -56439,25 +56792,34 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Do not ask",
+          "description": "Every headless session not ended",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
+          "x-anfs-param": "yes"
         },
         {
           "description": "",
           "name": "session",
-          "required": true,
+          "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "session"
+            "x-anfs-arg": "[session]"
           },
           "x-anfs-param": "arg"
         },
@@ -56477,8 +56839,10 @@
         }
       },
       "summary": "Stop a session, and every process it started",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "session stop",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "session remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -56487,11 +56851,11 @@
     },
     {
       "description": "",
-      "name": "agm.session.read",
+      "name": "agm.session.logs",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Lines of history above the screen (default 200)",
+          "description": "A host's session: lines of history above the screen (default 200)",
           "name": "lines",
           "required": false,
           "schema": {
@@ -56504,6 +56868,16 @@
           },
           "x-anfs-option": "--lines",
           "x-anfs-param": "value"
+        },
+        {
+          "description": "A headless session: keep printing",
+          "name": "follow",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--follow",
+          "x-anfs-param": "flag"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -56550,14 +56924,15 @@
           "description": "The document as written, or a check's result"
         }
       },
-      "summary": "A session's screen and history (the host's read)",
+      "summary": "A session's output: the host's screen and history, or a headless one's stream",
       "x-anfs-aliases": [],
-      "x-anfs-command": "session read",
+      "x-anfs-command": "session logs",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
+      "x-anfs-tool": "agm",
+      "x-anfs-write-if": "follow"
     },
     {
       "description": "",
@@ -56766,7 +57141,7 @@
     },
     {
       "description": "Give every installed harness what is declared for it: your instructions file\n(AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm apply: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks. -n says what it\nwould do (agm validate installed's rows)",
-      "name": "agm.sync",
+      "name": "agm.apply",
       "paramStructure": "by-name",
       "params": [
         {
@@ -56805,7 +57180,7 @@
       },
       "summary": "Give each harness its instructions, skills and MCP servers",
       "x-anfs-aliases": [],
-      "x-anfs-command": "sync",
+      "x-anfs-command": "apply",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -57727,7 +58102,7 @@
     },
     {
       "description": "The person's to run, at a terminal, never an agent's: refused over the API,\nand when AGM_AGENT or DSM_AGENT is set (77). `agm skip <reason>` is this.\nIt covers the space (default: the current directory's) and the spaces below\nit that inherit its guard",
-      "name": "agm.skip.new",
+      "name": "agm.skip.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -57812,8 +58187,10 @@
         }
       },
       "summary": "Let changes through for a while (default 1h, at most 24h), recorded",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "skip new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "skip create",
       "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -57821,7 +58198,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "STATUS is live, ended (agm skip end) or expired",
+      "description": "STATUS is live, ended (agm skip rm) or expired",
       "name": "agm.skip.list",
       "paramStructure": "by-name",
       "params": [
@@ -58157,7 +58534,7 @@
     },
     {
       "description": "",
-      "name": "agm.skip.end",
+      "name": "agm.skip.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -58174,6 +58551,16 @@
           },
           "x-anfs-option": "--space",
           "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: the live skip that would end; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -58200,8 +58587,10 @@
         }
       },
       "summary": "End a space's live skip now",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "skip end",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "skip remove",
       "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -58672,7 +59061,7 @@
       "summary": "Run an event's hooks for a space: the runner every caller uses",
       "x-anfs-aliases": [],
       "x-anfs-command": "hook run",
-      "x-anfs-grant": "read",
+      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -60576,904 +60965,33 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The runs: RUN STATUS RULE SPACE HARNESS JOB SPENT AGE. Without --all, the\nruns not ended and those that ended in the last day; a held run is held:rate or\nheld:queue (agm unhandled: the events no run took). SPENT is what the\nrun cost in USD (~: estimated, its whole allowance; -: nothing recorded)",
-      "name": "agm.run.list",
+      "description": "Pause dispatch: anfsd starts no headless session until agm dispatch resume;\nwhat is queued waits, nothing is dropped, working sessions go on (agm session\nrm for them). The pause is on the bus (dispatch.pause in agm's bucket), so it\nholds with anfsd down; anfsd's breaker pauses too, after ANFSD_BREAKER failing\nin a row. Without the bus nothing is written (anfsd starts none while it cannot\nread it)",
+      "name": "agm.dispatch.pause",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every run",
-          "name": "all",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose run matches: globs (--run=GLOBS)",
-          "name": "run",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--run",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
-          "name": "status",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--status",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--rule",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
-          "name": "harness",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--harness",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose job matches: globs (--job=GLOBS)",
-          "name": "job",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--job",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose spent matches: globs (--spent=GLOBS)",
-          "name": "spent",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--spent",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
-          "name": "age",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--age",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
-          "name": "id",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--id",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose state matches: globs (--state=GLOBS)",
-          "name": "state",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--state",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "description": "Why (said by anfs bus status and anfsd's log)",
           "name": "reason",
           "required": false,
           "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TEXT",
+            "x-anfs-repeat": false
           },
           "x-anfs-option": "--reason",
-          "x-anfs-param": "filter"
+          "x-anfs-param": "value"
         },
         {
-          "description": "Only the rows whose spent_usd matches: globs (--spent_usd=GLOBS)",
-          "name": "spent_usd",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--spent_usd",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
-          "name": "limit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--limit",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
-          "name": "after",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--after",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
-          "name": "offset",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--offset",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "items": {
-                "properties": {
-                  "age": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "harness": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "job": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "reason": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "rule": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "run": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "space": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "spent": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "spent_usd": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "state": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "status": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "#/components/schemas/Page"
-            }
-          ]
-        }
-      },
-      "summary": "The runs: RUN STATUS RULE SPACE HARNESS JOB SPENT AGE",
-      "x-anfs-aliases": [
-        "ls"
-      ],
-      "x-anfs-command": "run list",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "The events a rule rejected for its queue or its rate and never ran: EVENT\nSUBJECT RULE (space/rule) REASON AGE (agm redispatch takes them)",
-      "name": "agm.unhandled",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
+          "description": "Print the plan: the pause it would write; change nothing",
+          "name": "dry_run",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose event matches: globs (--event=GLOBS)",
-          "name": "event",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--event",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose subject matches: globs (--subject=GLOBS)",
-          "name": "subject",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--subject",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--rule",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--reason",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose age matches: globs (--age=GLOBS)",
-          "name": "age",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--age",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "By these keys, -key descending (--sort=KEYS)",
-          "name": "sort",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--sort",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Only these keys (--columns=KEYS)",
-          "name": "columns",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--columns",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
-          "name": "limit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--limit",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
-          "name": "after",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--after",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
-          "name": "offset",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--offset",
-          "x-anfs-param": "list"
-        },
-        {
-          "description": "Shell globs against the first column",
-          "name": "pattern",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": [
-                  "string",
-                  "number"
-                ]
-              },
-              {
-                "items": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "minItems": 1,
-                "type": "array"
-              }
-            ],
-            "x-anfs-arg": "[pattern...]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "items": {
-                "properties": {
-                  "age": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "event": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "reason": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "rule": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "space": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "subject": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            {
-              "$ref": "#/components/schemas/Page"
-            }
-          ]
-        }
-      },
-      "summary": "Events a rule rejected for its queue or rate, never run",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "unhandled",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "",
-      "name": "agm.run.show",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "run"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "description": "Its own record, as written",
-          "type": "object"
-        }
-      },
-      "summary": "A run: its record, the event that started it, its command line, its job",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "run show",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "",
-      "name": "agm.run.logs",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Keep printing",
-          "name": "follow",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--follow",
+          "x-anfs-option": "--dry-run",
           "x-anfs-param": "flag"
         },
         {
@@ -61484,93 +61002,6 @@
             "type": "boolean"
           },
           "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "run"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "type": "object"
-            },
-            {
-              "items": {
-                "type": "object"
-              },
-              "type": "array"
-            }
-          ],
-          "description": "Its own JSON, as written"
-        }
-      },
-      "summary": "A run's output",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "run logs",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm",
-      "x-anfs-write-if": "follow"
-    },
-    {
-      "description": "Stop a run: the cancel marker, SIGTERM to its process group (a run that is a\nsystemd unit: to every process of the unit), SIGKILL 30 s later; anfsd says\nrun.canceled. A run that has not started is canceled before it starts",
-      "name": "agm.run.stop",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Every run not ended",
-          "name": "all",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "",
-          "name": "run",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[run]"
-          },
-          "x-anfs-param": "arg"
         },
         {
           "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
@@ -61587,9 +61018,9 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Stop a run",
+      "summary": "Start no headless session until resume",
       "x-anfs-aliases": [],
-      "x-anfs-command": "run stop",
+      "x-anfs-command": "dispatch pause",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -61597,8 +61028,56 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The dispatch rules of the installed spaces: RULE STATUS SPACE ON HARNESS TOOLS\n(ok, invalid, disabled, unavailable: valid, but this machine lacks its harness or\nanfs work, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; the reason, overflow and hold in --json). TOOLS is what a run\nmay use: the rule's or the coordinator's tools:, or the read-only default",
-      "name": "agm.rules",
+      "description": "",
+      "name": "agm.dispatch.resume",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: the resume it would write; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Start headless sessions again after a pause (or the breaker)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "dispatch resume",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "",
+      "name": "agm.dispatch.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -61611,8 +61090,84 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
-          "name": "rule",
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paused": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "Whether dispatch is paused, and why, as anfsd reads the bus",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "dispatch show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The routes of the installed spaces: ROUTE STATUS SPACE ON HARNESS TOOLS (ok,\ninvalid, disabled, unavailable: valid, but this machine lacks its harness or\nagm, or its harness cannot be held to a tool set; off: the space's dispatcher\nis none; the reason, overflow and hold in --json). TOOLS is what a headless\nsession may use: the route's or the coordinator's tools:, or the read-only\ndefault",
+      "name": "agm.dispatch.route.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose route matches: globs (--route=GLOBS)",
+          "name": "route",
           "required": false,
           "schema": {
             "anyOf": [
@@ -61627,7 +61182,7 @@
               }
             ]
           },
-          "x-anfs-option": "--rule",
+          "x-anfs-option": "--route",
           "x-anfs-param": "filter"
         },
         {
@@ -61977,7 +61532,7 @@
                       "null"
                     ]
                   },
-                  "rule": {
+                  "route": {
                     "type": [
                       "string",
                       "null"
@@ -62024,9 +61579,11 @@
           ]
         }
       },
-      "summary": "The dispatch rules of the installed spaces",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "rules",
+      "summary": "The routes of the installed spaces (space.yml's anfsd.routes)",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "dispatch route list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -62034,265 +61591,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A run for an event after all: the event found by its id in the log,\nwhat the rules would do shown, then a request left for anfsd and SIGHUP. The run\nskips stale, rate and loop (it may still wait for its space's queue). Refused by\nanfsd: a disabled rule, a space whose dispatcher is none, an event the rule handled\n(unless --again) or has a run of not ended. With anfsd down the request waits for\nits start",
-      "name": "agm.redispatch",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Also when the rule already handled the event (a failed run's second try)",
-          "name": "again",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--again",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Appended to the run's prompt",
-          "name": "note",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TEXT",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--note",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Do not ask",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--yes",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "",
-          "name": "event",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "event"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "",
-          "name": "rule",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[rule]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "A run for an event after all, found by its id in the log",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "redispatch",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "Pause dispatch: anfsd starts no run until agm resume; what is queued\nwaits, nothing is dropped, working runs go on (agm run stop for them). The\npause is on the bus (dispatch.pause in agm's bucket), so it holds with anfsd\ndown; anfsd's breaker pauses too, after ANFSD_BREAKER runs failing in a row.\nWithout the bus nothing is written (anfsd starts no run while it cannot\nread it)",
-      "name": "agm.pause",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Why (said by anfs bus status and anfsd's log)",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "TEXT",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--reason",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Start no run until resume",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "pause",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "",
-      "name": "agm.resume",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Start runs again after a pause (or the breaker)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "resume",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "",
-      "name": "agm.paused",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "properties": {
-            "by": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "from": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "paused": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "reason": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "since": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "status": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      },
-      "summary": "Whether dispatch is paused, and why, as anfsd reads the bus",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "paused",
-      "x-anfs-grant": "read",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "What each rule would do with an event, starting and writing nothing: an event\nline (--event FILE, - for stdin) or one built from --type, --subject, --data K=V\n(again for more) and --space; the space.yml files to read instead of the installed\nspaces' may follow",
-      "name": "agm.match",
+      "description": "What each route would do with an event, starting and writing nothing: an\nevent line (--event FILE, - for stdin) or one built from --type, --subject,\n--data K=V (again for more) and --space; the space.yml files to read instead\nof the installed spaces' may follow. Typed agm dispatch -n. It takes -n only:\nanfsd dispatches an event as it arrives, and a headless session for an event of\nthe log is agm session create --event <id>",
+      "name": "agm.dispatch.dispatch",
       "paramStructure": "by-name",
       "params": [
         {
@@ -62369,17 +61669,17 @@
           "description": "Its own JSON, as written"
         }
       },
-      "summary": "What each rule would do with an event, writing nothing",
+      "summary": "What each route would do with an event (-n), writing nothing",
       "x-anfs-aliases": [],
-      "x-anfs-command": "match",
-      "x-anfs-grant": "read",
+      "x-anfs-command": "dispatch dispatch",
+      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The messages of the space at . (or SPACE): the notes and reports sent to its\ncoordinator, and what of the space waits on the person; --to person: the\nperson's, every space's. KIND is approval (a step of landing work: merge,\ninstall, push, or a policy change), unhandled (an event a rule matched that\nno run took, or a run whose verify: failed again or that needs a decision),\nreport or note. FOR is who answers it: person or coordinator. --all: the last\n30 days, answered and dismissed too. On a terminal a count follows (3\nwaiting)",
+      "description": "The messages of the space at . (or SPACE): the notes and reports sent to its\ncoordinator, and what of the space waits on the person; --to person: the\nperson's, every space's. KIND is approval (a step of landing work: merge,\ninstall, push, or a policy change), unhandled (an event a route matched that\nno run took, or a run whose verify: failed again or that needs a decision),\nreport or note. FOR is who answers it: person or coordinator. --all: the last\n30 days, answered and dismissed too. On a terminal a count follows (3\nwaiting)",
       "name": "agm.message.list",
       "paramStructure": "by-name",
       "params": [
@@ -62881,7 +62181,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "One message: an approval's step and why it is the person's, the trigger,\nthe run and its summary, per repo the commits and the diffstat, verify:'s\nresult, the exact commands approve runs and what follows; unhandled work's\nrule, trigger and state; a note's sender and text. Then how to answer it",
+      "description": "One message: an approval's step and why it is the person's, the trigger,\nthe run and its summary, per repo the commits and the diffstat, verify:'s\nresult, the exact commands approve runs and what follows; unhandled work's\nroute, trigger and state; a note's sender and text. Then how to answer it",
       "name": "agm.message.show",
       "paramStructure": "by-name",
       "params": [
@@ -62896,7 +62196,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The run's log (agm run logs)",
+          "description": "The headless session's log (agm session logs)",
           "name": "log",
           "required": false,
           "schema": {
@@ -62953,7 +62253,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Answer a message. An approval: approve (anfsd performs the step with the\ncommands show lists, then this says what happened per step, what is left by\nhand and what follows; exit 1 when a step failed) or refuse (the run ends\ncanceled, its job stays). A policy change, a push under push: person and\n--through push are typed back at the terminal (never with -y). Unhandled\nwork: redispatch (a run of the event after all: agm redispatch) or dismiss\n(nobody will handle it). A note or a report: done",
+      "description": "Answer a message. An approval: approve (anfsd performs the step with the\ncommands show lists, then this says what happened per step, what is left by\nhand and what follows; exit 1 when a step failed) or refuse (the run ends\ncanceled, its job stays). A policy change, a push under push: person and\n--through push are typed back at the terminal (never with -y). Unhandled\nwork: redispatch (a headless session for the event after all: agm session\ncreate --event) or dismiss (nobody will handle it). A note or a report: done",
       "name": "agm.message.answer",
       "paramStructure": "by-name",
       "params": [
@@ -63247,7 +62547,7 @@
     },
     {
       "description": "What waits on the person, counted per space: the total, and per space its\napprovals, its unhandled work, the oldest and the first two items. --json is\nanfsd's summary as it keeps it, one line: {\"v\":1,\"total\":N,\"spaces\":{\"<space id>\":\n{\"space\",\"approvals\",\"unhandled\",\"oldest\",\"items\"}}}, its keys in that order (a\nsession's prompt hook reads it without a JSON parser)",
-      "name": "agm.message.summary",
+      "name": "agm.message.count",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63287,7 +62587,7 @@
       },
       "summary": "What waits on the person, counted per space",
       "x-anfs-aliases": [],
-      "x-anfs-command": "message summary",
+      "x-anfs-command": "message count",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -64685,7 +63985,7 @@
     },
     {
       "description": "Create one candidate: a line appended to\n~/.local/state/agm/interactions/<YYYY-MM>.jsonl, with the space it is run\nfrom and the session. Changes nothing else and asks nobody. In a\ndispatched run it prints the line instead (a warning, exit 0)",
-      "name": "agm.interaction.new",
+      "name": "agm.interaction.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -64831,8 +64131,10 @@
         }
       },
       "summary": "Create one candidate",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "interaction new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "interaction create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
