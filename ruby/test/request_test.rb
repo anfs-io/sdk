@@ -19,8 +19,8 @@ class RequestTest < Minitest::Test
 
   def test_a_group_and_a_streaming_method_build_too
     assert_equal(Anfs::SDK::Request.of("pmm.image.list"), Anfs::SDK.request { it.pmm.image.list })
-    assert_equal(Anfs::SDK::Request.of("ppm.install", package_spec: "stack/ruby"),
-                 Anfs::SDK.request { it.ppm.install(package_spec: "stack/ruby") { nil } })
+    assert_equal(Anfs::SDK::Request.of("ppm.package.install", package_spec: "stack/ruby"),
+                 Anfs::SDK.request { it.ppm.package.install(package_spec: "stack/ruby") { nil } })
   end
 
   def test_the_methods_keywords_are_checked_as_when_sending

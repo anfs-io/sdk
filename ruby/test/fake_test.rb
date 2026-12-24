@@ -48,10 +48,10 @@ class FakeTest < Minitest::Test
     fake = Fake.new { "ok" }
     anfs = Anfs.client(transport: fake)
     anfs.dsm.item.list(state: "draft")
-    anfs.ppm.install(package_spec: "stack/ruby") { nil }
+    anfs.ppm.package.install(package_spec: "stack/ruby") { nil }
 
     assert_equal [Fake::Asked.new(method: "dsm.item.list", params: { "state" => "draft" }, streaming: false),
-                  Fake::Asked.new(method: "ppm.install", params: { "package_spec" => "stack/ruby" }, streaming: true)],
+                  Fake::Asked.new(method: "ppm.package.install", params: { "package_spec" => "stack/ruby" }, streaming: true)],
                  fake.asked
     assert_equal Anfs::SDK::Request.of("dsm.item.list", state: "draft"), fake.asked.first.request
   end

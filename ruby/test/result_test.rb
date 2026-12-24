@@ -62,18 +62,18 @@ class ResultTest < Minitest::Test
   end
 
   def test_a_result_open_in_the_schema_is_the_json_as_it_is
-    anfs = client("rpc.discover" => { "openrpc" => "1.3.2" }, "ppm.path" => "/x",
-                  "ppm.deps" => [{ "a" => 1 }])
+    anfs = client("rpc.discover" => { "openrpc" => "1.3.2" }, "ppm.package.path" => "/x",
+                  "ppm.dependency.list" => [{ "a" => 1 }])
 
     assert_equal({ "openrpc" => "1.3.2" }, anfs.rpc.discover)
-    assert_equal "/x", anfs.ppm.path(package: "anfs/anfs")
-    assert_equal [{ "a" => 1 }], anfs.ppm.deps(package: "x")
+    assert_equal "/x", anfs.ppm.package.path(package: "anfs/anfs")
+    assert_equal [{ "a" => 1 }], anfs.ppm.dependency.list(package: "x")
   end
 
   def test_an_action_returns_its_messages_untyped
-    anfs = client("ppm.install" => [{ "item" => "x", "status" => "installed" }])
+    anfs = client("ppm.package.install" => [{ "item" => "x", "status" => "installed" }])
 
-    assert_equal [{ "item" => "x", "status" => "installed" }], anfs.ppm.install(package_spec: "x")
+    assert_equal [{ "item" => "x", "status" => "installed" }], anfs.ppm.package.install(package_spec: "x")
   end
 
   def test_a_streaming_call_returns_its_exit_not_a_result

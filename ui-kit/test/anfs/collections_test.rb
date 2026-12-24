@@ -27,7 +27,7 @@ class CollectionsTest < UiTest
       [{ collection: "agents", label: "Agents", door: "anfs/agents", layers: %w[agents], order: 10, icon: "work",
          dashboard: [{ label: "Spaces", read: "wsm.list" }] },
        { collection: "core", label: "Core", door: "anfs/core", layers: %w[core common], order: 90, icon: "",
-         dashboard: "[{\"label\":\"Packages\",\"read\":\"ppm.list\"}]" },
+         dashboard: "[{\"label\":\"Packages\",\"read\":\"ppm.package.list\"}]" },
        { collection: "Bad Key", label: "x" }]
     ),
       "ANFS_UI_PLUGIN_ROWS" => JSON.generate([{ package: "anfs/dsm", collection: "agents", dir: }]),
@@ -77,11 +77,11 @@ class CollectionsTest < UiTest
   test "a dashboard counts what its reads answer: where, except, of, a tone when not zero" do
     rows = [{ "status" => "installed" }, { "status" => "outdated" }, { "status" => nil }]
     sources = ok([{ "status" => "clean" }, { "status" => "dirty" }])
-    reads = Reads.new("ppm.list" => ok(rows), "anfs.source.list" => sources)
+    reads = Reads.new("ppm.package.list" => ok(rows), "anfs.source.list" => sources)
     figures = Anfs::Dashboard.new(collection: collection(
-      { "label" => "Packages", "read" => "ppm.list", "where" => { "status" => %w[installed outdated] },
+      { "label" => "Packages", "read" => "ppm.package.list", "where" => { "status" => %w[installed outdated] },
         "href" => "/packages" },
-      { "label" => "Updates", "read" => "ppm.list", "where" => { "status" => ["outdated"] }, "tone" => "warn" },
+      { "label" => "Updates", "read" => "ppm.package.list", "where" => { "status" => ["outdated"] }, "tone" => "warn" },
       { "label" => "Not clean", "read" => "anfs.source.list", "except" => { "status" => ["clean"] }, "of" => true }
     ), rpc: reads).figures
 

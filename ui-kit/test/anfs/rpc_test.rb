@@ -38,23 +38,23 @@ class RPCTest < UiTest
 
   test "says a refusal (a write under the read grant), and an API it cannot reach, without raising" do
     refused = "refused: a write method (ppm install) under the read grant"
-    rpc = tools({ "ppm.remove" => FakeTools.failure(refused, exit: nil, code: -32_002),
-                  "ppm.list" => FakeTools.failure("the toolkit API at tcp://127.0.0.1:47100: Connection refused",
+    rpc = tools({ "ppm.package.remove" => FakeTools.failure(refused, exit: nil, code: -32_002),
+                  "ppm.package.list" => FakeTools.failure("the toolkit API at tcp://127.0.0.1:47100: Connection refused",
                                                   exit: nil) })
 
-    assert_attributes rpc.call("ppm.remove"), ok?: false, refused?: true, exit_code: nil, error: refused
-    assert_attributes rpc.list("ppm.list"), ok?: false, refused?: false, exit_code: nil, code: nil,
+    assert_attributes rpc.call("ppm.package.remove"), ok?: false, refused?: true, exit_code: nil, error: refused
+    assert_attributes rpc.list("ppm.package.list"), ok?: false, refused?: false, exit_code: nil, code: nil,
                                             error: "the toolkit API at tcp://127.0.0.1:47100: Connection refused"
   end
 
   test "makes a job's streaming call with yes, each line as the tool prints it (Output#line), its exit the Result's" do
-    install = ["ppm.install", { "package_spec" => "anfs/ruby", "yes" => true }]
+    install = ["ppm.package.install", { "package_spec" => "anfs/ruby", "yes" => true }]
     rpc = tools({ install => [{ "note" => "starting" }, "a child's line",
                               { "item" => "anfs/ruby", "status" => "installed", "detail" => "3.4.1" },
                               { "summary" => "Installed 1 package" }, { "next" => "ppm show anfs/ruby" }] })
     lines = []
 
-    result = rpc.call_streaming(Anfs::Request.of("ppm.install", package_spec: "anfs/ruby")) { lines << it }
+    result = rpc.call_streaming(Anfs::Request.of("ppm.package.install", package_spec: "anfs/ruby")) { lines << it }
 
     assert_attributes result, ok?: true, exit_code: 0
     assert_equal ["starting", "a child's line", "  anfs/ruby  installed  3.4.1", "Installed 1 package",

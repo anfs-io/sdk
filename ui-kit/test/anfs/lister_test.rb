@@ -9,7 +9,7 @@ class ListerTest < UiTest
   def setup
     @store = Anfs::Store.new
     @hub = Anfs::Hub.new
-    @rpc = FakeTools.new({ "ppm.list" => [{ "package" => "anfs/pcm", "status" => "installed" }] })
+    @rpc = FakeTools.new({ "ppm.package.list" => [{ "package" => "anfs/pcm", "status" => "installed" }] })
     @lister = Anfs::Lister.new(store: @store, hub: @hub, rpc: @rpc, kinds: [kind])
   end
 

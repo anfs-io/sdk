@@ -6,7 +6,7 @@ require "test_helper"
 class CoreKindsTest < UiTest
   test "has Sources, Stacks and Packages, core's lists" do
     assert_equal %w[sources stacks packages], Anfs::CoreKinds::ALL.keys
-    assert_equal %w[anfs.source.list stm.list ppm.list], Anfs::CoreKinds::ALL.values.map(&:list_method)
+    assert_equal %w[anfs.source.list stm.list ppm.package.list], Anfs::CoreKinds::ALL.values.map(&:list_method)
   end
 
   test "registers the ones named, the app's own" do

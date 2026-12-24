@@ -25,9 +25,9 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_required_param_is_a_required_keyword
-    assert_raises(ArgumentError) { @client.ppm.install }
+    assert_raises(ArgumentError) { @client.ppm.package.install }
     assert_equal({ "package_spec" => "stack/ruby", "yes" => true },
-                 @client.ppm.install(package_spec: "stack/ruby", yes: true)["params"])
+                 @client.ppm.package.install(package_spec: "stack/ruby", yes: true)["params"])
   end
 
   def test_an_unknown_param_is_refused_before_anything_is_sent
@@ -47,7 +47,7 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_tools_method_is_a_streaming_call_with_a_block
-    sent = @client.ppm.install(package_spec: "x") { nil }
+    sent = @client.ppm.package.install(package_spec: "x") { nil }
 
     assert_equal({ "package_spec" => "x", "streaming" => true }, sent["params"])
   end
@@ -82,7 +82,7 @@ class ToolsTest < Minitest::Test
 
   def test_grants_and_the_schema_version
     assert_equal "read", Anfs::SDK::GRANTS.fetch("dsm.item.list")
-    assert_equal "write", Anfs::SDK::GRANTS.fetch("ppm.install")
+    assert_equal "write", Anfs::SDK::GRANTS.fetch("ppm.package.install")
     assert_equal Anfs::SDK::VERSION, Anfs::SDK::SCHEMA_VERSION, "the SDK is released in lockstep with the schema's anfs"
   end
 end

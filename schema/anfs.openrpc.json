@@ -18642,7 +18642,7 @@
     },
     {
       "description": "Available packages, and the version installed; an installed package no\nsource has any more too (gone). --status=installed,outdated,gone: what is\ninstalled; --categories=ai: a category's (ppm category list: the\ncategories). --json has who asked for each (by)\n\nWhat is installed (and outdated, and gone) by default; --all adds what the\nsources have that is not installed. --json is every package, always. Inside\nan organisation's folder with ANFS_SCOPE=directory, only its packages; --all,\nevery one's.",
-      "name": "ppm.list",
+      "name": "ppm.package.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -19708,7 +19708,7 @@
     },
     {
       "description": "",
-      "name": "ppm.install",
+      "name": "ppm.package.install",
       "paramStructure": "by-name",
       "params": [
         {
@@ -19849,7 +19849,7 @@
     },
     {
       "description": "Bring what the installed packages brought in up to date: a package whose\nsource has a newer version (installed again), the brew formulas and\ncasks they declare, the mise tools their tomls name, and what their own\nupgrade hook brings (a vendor installer). With names, those packages and\ntheir installed dependencies. brew software no package declares is\nbrew's (brew upgrade). Pinned formulas stay pinned; a mise version a\ntoml pins exactly stays. -n prints what waits as two lists, and changes\nnothing: the packages as ppm list --status=outdated prints them, the\nsoftware as ppm software list --status=outdated (and pinned) does;\n--json is one object, {packages, software}.",
-      "name": "ppm.upgrade",
+      "name": "ppm.package.upgrade",
       "paramStructure": "by-name",
       "params": [
         {
@@ -19944,7 +19944,7 @@
     },
     {
       "description": "Let go of packages: each is removed (with the software ppm installed\nfor it) once nobody else asks for it. Removing what installed packages\ndepend on is refused, naming them. -f removes it anyway. The plan comes\nfirst, and -n prints only it: each package, the links it takes away, its\nhooks, each brew formula and cask that goes or stays (and why), the mise\ntools that stay, and what brew's autoremove would take after it. ppm's\nbrew never autoremoves (PPM_BREW_AUTOREMOVE): what it would take is\nnamed, and left. What a remove took comes back with ppm install (the\nrun ends saying the command): the links, and the software the packages\ndeclare.",
-      "name": "ppm.remove",
+      "name": "ppm.package.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20047,7 +20047,7 @@
     },
     {
       "description": "",
-      "name": "ppm.prune",
+      "name": "ppm.package.prune",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20096,7 +20096,7 @@
     },
     {
       "description": "",
-      "name": "ppm.show",
+      "name": "ppm.package.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20444,7 +20444,7 @@
     },
     {
       "description": "",
-      "name": "ppm.deps",
+      "name": "ppm.dependency.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20497,8 +20497,10 @@
         "schema": {}
       },
       "summary": "A package's dependency tree",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "deps",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "dependency list",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -20507,7 +20509,7 @@
     },
     {
       "description": "",
-      "name": "ppm.path",
+      "name": "ppm.package.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20568,7 +20570,7 @@
     },
     {
       "description": "",
-      "name": "ppm.cd",
+      "name": "ppm.package.cd",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20619,7 +20621,7 @@
     },
     {
       "description": "Move files no package owns into <org/package> (made when it is new) and\nlink them from there. -n prints the plan and changes nothing.",
-      "name": "ppm.file.add",
+      "name": "ppm.file.adopt",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20718,7 +20720,7 @@
       },
       "summary": "Move files no package owns into <org/package> and stow them",
       "x-anfs-aliases": [],
-      "x-anfs-command": "file add",
+      "x-anfs-command": "file adopt",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -20852,7 +20854,7 @@
     },
     {
       "description": "Remove each claimed copy and link the file from its owner again (a plain\ncopy when the owner no longer has it); a package left empty goes. -n\nprints the plan and changes nothing; without -y the plan comes before\nthe question.",
-      "name": "ppm.file.reset",
+      "name": "ppm.file.release",
       "paramStructure": "by-name",
       "params": [
         {
@@ -20939,7 +20941,7 @@
       },
       "summary": "Remove claimed files and restore the original links",
       "x-anfs-aliases": [],
-      "x-anfs-command": "file reset",
+      "x-anfs-command": "file release",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -21098,7 +21100,7 @@
     },
     {
       "description": "Move a package to another source, with its history (commits in both; nothing is\npushed): replayed when it replays exactly, else copied in one commit naming the origin",
-      "name": "ppm.move",
+      "name": "ppm.package.move",
       "paramStructure": "by-name",
       "params": [
         {

@@ -36,8 +36,8 @@ class ClientTest < Minitest::Test
     define_method(:"test_the_socket_over_#{kind}_keeps_one_connection") do
       @client = Anfs.client(version_check: false, url: fake_socket(kind, "--grant", "read"))
 
-      assert_equal "read", @client.call("ppm.list")["grant"]
-      assert_equal "ppm.show", @client.call("ppm.show", package: "x")["method"]
+      assert_equal "read", @client.call("ppm.package.list")["grant"]
+      assert_equal "ppm.package.show", @client.call("ppm.package.show", package: "x")["method"]
       assert_equal 1, @accepts
     end
   end

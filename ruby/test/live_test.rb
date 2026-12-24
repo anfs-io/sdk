@@ -24,7 +24,7 @@ class LiveTest < Minitest::Test
   end
 
   def test_a_list_as_rows
-    rows = @client.ppm.list(package: "anfs/anfs")
+    rows = @client.ppm.package.list(package: "anfs/anfs")
 
     assert_equal(["anfs/anfs"], rows.map(&:package))
   end
@@ -42,7 +42,7 @@ class LiveTest < Minitest::Test
 
   def test_a_write_is_refused_under_the_read_grant
     # a dry run, so nothing would change even if the grant were wrong
-    error = assert_raises(Anfs::SDK::Refused) { @client.ppm.install(package_spec: "anfs/anfs", dry_run: true) }
+    error = assert_raises(Anfs::SDK::Refused) { @client.ppm.package.install(package_spec: "anfs/anfs", dry_run: true) }
 
     assert_match(/under the read grant/, error.message)
   end
@@ -50,7 +50,7 @@ class LiveTest < Minitest::Test
   def test_a_read_is_a_streaming_call
     lines = []
 
-    assert_equal({ "exit" => 0 }, @client.ppm.list { lines << it.line })
+    assert_equal({ "exit" => 0 }, @client.ppm.package.list { lines << it.line })
     refute_empty lines
   end
 
