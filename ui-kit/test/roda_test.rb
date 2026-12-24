@@ -34,6 +34,19 @@ class RodaPluginTest < UiTest
     assert last_response.ok?
   end
 
+  # anfs-k8nhl: the installed app's worker at the root (its scope the whole app), the offline page
+  # and what it needs; the app's own offline page over the toolkit's
+  test "serves the service worker and the offline page, revalidated on every use" do
+    %w[/sw.js /offline.html /offline.css /offline.js /pwa.js].each do |path|
+      get path
+      assert last_response.ok?, "#{path}: #{last_response.status}"
+      assert_equal "no-cache", last_response.headers["cache-control"], path
+    end
+    get "/sw.js"
+    assert_includes last_response.headers["content-type"], "javascript"
+    assert_has last_response.body, 'self.addEventListener("push"'
+  end
+
   test "refuses a host it does not serve" do
     header("Host", "evil.example")
     get "/admin"

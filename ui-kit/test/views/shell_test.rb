@@ -37,6 +37,20 @@ class ShellTest < UiTest
     assert_has html, 'class="md:pl-14 lg:pl-60"', 'aria-label="Places (rail)"', 'href="/nodes"', ">Fleet<"
   end
 
+  class WithBadge < Views::Shell
+    private
+
+    def badge_count = 7
+  end
+
+  # anfs-k8nhl: the installed app's badge and its reload when another process serves it
+  test "puts the app's count on <body> for the badge, 0 when it gives none, and the serving process" do
+    assert_has page(WithBadge), 'data-controller="keys link-status badge reload"', 'data-badge-count-value="7"',
+               %(data-reload-served-value="#{Anfs::UIKit.boot}")
+    assert_has page, 'data-badge-count-value="0"',
+               %(<span id="anfs-served" hidden data-reload-target="served" data-served="#{Anfs::UIKit.boot}"></span>)
+  end
+
   test "has no page updates when told" do
     refute_has page(updates: false), "/updates?show="
     assert_has page, "/updates?show=nodes"
