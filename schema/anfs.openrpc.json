@@ -62431,7 +62431,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The job (agm work ls)",
+          "description": "The job (agm job ls)",
           "name": "job",
           "required": false,
           "schema": {
@@ -62584,7 +62584,7 @@
     },
     {
       "description": "The branches are cut from REF (default: each repo's main). A repo is a source,\nby its id (anfs/kernel, rjayroach/anfs) or by its label alone when one source\nhas it (kernel), or a repository an installed space clones (docs). A source's\nworktree is named for it: its label (kernel), its organisation's name for an\norganisation's default source (rjayroach). With no repo: anfs/kernel. -n\nprints the plan (the directory, each worktree and branch) and makes nothing",
-      "name": "agm.work.new",
+      "name": "agm.job.new",
       "paramStructure": "by-name",
       "params": [
         {
@@ -62678,7 +62678,7 @@
       },
       "summary": "Make a job: a worktree of each repo on a new branch <job>",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work new",
+      "x-anfs-command": "job new",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -62687,7 +62687,7 @@
     },
     {
       "description": "Another repo joins a job: a worktree on the job's branch. -n prints the\nplan and makes nothing",
-      "name": "agm.work.add",
+      "name": "agm.job.add",
       "paramStructure": "by-name",
       "params": [
         {
@@ -62766,7 +62766,7 @@
       },
       "summary": "Another repo joins a job: a worktree on the job's branch",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work add",
+      "x-anfs-command": "job add",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -62775,7 +62775,7 @@
     },
     {
       "description": "A job's status is the worst of its repos': missing, dirty, ahead N, clean, merged",
-      "name": "agm.work.list",
+      "name": "agm.job.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63075,7 +63075,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "work list",
+      "x-anfs-command": "job list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63084,7 +63084,7 @@
     },
     {
       "description": "Each repo: its worktree, branch, commits ahead of main and whether it is dirty.",
-      "name": "agm.work.show",
+      "name": "agm.job.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63214,7 +63214,7 @@
       },
       "summary": "One job: its repos' worktrees and branches, its number and variables",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work show",
+      "x-anfs-command": "job show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63223,7 +63223,7 @@
     },
     {
       "description": "",
-      "name": "agm.work.path",
+      "name": "agm.job.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63278,7 +63278,7 @@
       },
       "summary": "The job's directory, or one repo's worktree in it",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work path",
+      "x-anfs-command": "job path",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63287,7 +63287,7 @@
     },
     {
       "description": "It needs agm's shell function (~/.config/sh/20-tools/agm.sh).",
-      "name": "agm.work.cd",
+      "name": "agm.job.cd",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63342,7 +63342,7 @@
       },
       "summary": "Go to the job's directory, or a repo's worktree",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work cd",
+      "x-anfs-command": "job cd",
       "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63350,8 +63350,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "After unset ANFS_WORK ANFS_WORK_SAID ANFS_EVENT_SPOOL:\neval \"$(agm work env <job>)\"",
-      "name": "agm.work.env",
+      "description": "After unset ANFS_JOB ANFS_JOB_SAID ANFS_EVENT_SPOOL:\neval \"$(agm job env <job>)\"",
+      "name": "agm.job.env",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63393,7 +63393,7 @@
       },
       "summary": "The job's isolation variables as export lines",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work env",
+      "x-anfs-command": "job env",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63401,8 +63401,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "In the job's directory, or in one repo's worktree; the command's exit status is\nrun's: agm work run <job> [repo] -- <cmd...>",
-      "name": "agm.work.run",
+      "description": "In the job's directory, or in one repo's worktree; the command's exit status is\nrun's: agm job run <job> [repo] -- <cmd...>",
+      "name": "agm.job.run",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63483,7 +63483,7 @@
       },
       "summary": "Run a command with the job's variables set",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work run",
+      "x-anfs-command": "job run",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63492,7 +63492,7 @@
     },
     {
       "description": "Every repo is checked before any is merged: its worktree committed and at the\nbranch's tip, the clone it came from on main with a clean tracked tree, and the\nbranch a fast-forward of main (else: rebase it on main). Then git merge\n--ff-only of each repo with commits; a source that moved is a source.updated\nevent (the machine scope, from and to). A repo with nothing to merge is left\nalone. Never pushes: that stays the person's (anfs source push). -n checks\nthe same, prints the rows (STATUS would merge) and merges nothing",
-      "name": "agm.work.merge",
+      "name": "agm.job.merge",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63890,7 +63890,7 @@
       },
       "summary": "Fast-forward the job's branch into each repo's main, checked first",
       "x-anfs-aliases": [],
-      "x-anfs-command": "work merge",
+      "x-anfs-command": "job merge",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63899,7 +63899,7 @@
     },
     {
       "description": "Refuses a dirty worktree, a branch with commits not in main, or files in the job's\ndirectory that are in no worktree (empty directories and Claude Code's .claude/.cc-writes\nare none). -n prints the plan (each worktree, branch and directory that\ngoes; under -f what would be lost) and removes nothing; with -f and work\nto lose, the plan comes before the question",
-      "name": "agm.work.remove",
+      "name": "agm.job.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63964,7 +63964,7 @@
       "x-anfs-aliases": [
         "rm"
       ],
-      "x-anfs-command": "work remove",
+      "x-anfs-command": "job remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
