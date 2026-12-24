@@ -1455,7 +1455,9 @@
         }
       },
       "summary": "Every resource of every kind, or of the kinds named",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "ls"
+      ],
       "x-anfs-command": "catalog list",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
@@ -4600,7 +4602,9 @@
         }
       },
       "summary": "Push this host's notifications to a browser",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "new"
+      ],
       "x-anfs-command": "notify subscription create",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
@@ -18523,7 +18527,7 @@
       "summary": "Change to a package directory (requires the ppm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
@@ -19084,7 +19088,9 @@
         }
       },
       "summary": "Move a package to another source, with its history",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "mv"
+      ],
       "x-anfs-command": "move",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
@@ -22878,7 +22884,9 @@
         }
       },
       "summary": "Update the npx skills, then sync",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "set"
+      ],
       "x-anfs-command": "update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/psm",
@@ -23223,7 +23231,7 @@
       "summary": "Change to the config directory (requires the psm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/psm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -26750,7 +26758,7 @@
       "summary": "Change to a container resource (requires the pcm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -28250,7 +28258,7 @@
       "summary": "A login shell in a running service's container",
       "x-anfs-aliases": [],
       "x-anfs-command": "shell",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pcm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -28513,7 +28521,9 @@
         }
       },
       "summary": "Save the service as it is",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "new"
+      ],
       "x-anfs-command": "snapshot create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pcm",
@@ -33086,7 +33096,7 @@
         "ssh"
       ],
       "x-anfs-command": "shell",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -34464,7 +34474,7 @@
       "summary": "Change to a machine resource (requires the pmm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -34823,7 +34833,9 @@
         }
       },
       "summary": "Save the machine's disk",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "new"
+      ],
       "x-anfs-command": "snapshot create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
@@ -36374,7 +36386,7 @@
       "summary": "Change to an image resource (requires the pmm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "image cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/pmm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -36775,7 +36787,9 @@
         }
       },
       "summary": "Make a network now; recorded with pmm's data, not in networks.yml",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "new"
+      ],
       "x-anfs-command": "network create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/pmm",
@@ -42851,7 +42865,7 @@
       "summary": "Change to an installed space (requires the wsm shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -42895,8 +42909,8 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "",
-          "name": "__ cmd",
+          "description": "The command, after --",
+          "name": "cmd",
           "required": false,
           "schema": {
             "anyOf": [
@@ -42917,7 +42931,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[-- cmd...]"
+            "x-anfs-arg": "[cmd...]"
           },
           "x-anfs-param": "arg"
         },
@@ -43970,7 +43984,9 @@
         }
       },
       "summary": "Move a repository to another space, its clone with it",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "mv"
+      ],
       "x-anfs-command": "repo move",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
@@ -46294,7 +46310,9 @@
         }
       },
       "summary": "Move a space to another source, with its history",
-      "x-anfs-aliases": [],
+      "x-anfs-aliases": [
+        "mv"
+      ],
       "x-anfs-command": "move",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/wsm",
@@ -59651,7 +59669,7 @@
       "summary": "Go to the job's directory, or a repo's worktree",
       "x-anfs-aliases": [],
       "x-anfs-command": "work cd",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -73069,13 +73087,24 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/Messages"
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
         }
       },
       "summary": "Wait until an item's questions are answered",
       "x-anfs-aliases": [],
       "x-anfs-command": "wait",
-      "x-anfs-grant": "write",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
