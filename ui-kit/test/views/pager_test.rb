@@ -3,7 +3,7 @@
 require "test_helper"
 
 class PagerTest < UiTest
-  def pager(count, **params) = Anfs::Pager.new((1..count).to_a, path: "/x", params: params.transform_keys(&:to_s))
+  def pager(count, **params) = Anfs::Pager.of((1..count).to_a, path: "/x", params: params.transform_keys(&:to_s))
 
   test "takes a page of the rows, 50 by default, and says where it is" do
     page = pager(120, page: "2")
@@ -39,6 +39,22 @@ class PagerTest < UiTest
     assert_equal "/x?page=3", beyond.url(beyond.pages)
   end
 
+  test "a server's page (anfs-gptfs Q18): asks its source for the page's offset and limit, slices nothing" do
+    asked = []
+    page = Anfs::Pager.new(path: "/x", params: { "page" => "3", "per" => "20" }) do |offset, limit|
+      asked << [offset, limit]
+      Anfs::Pager::Slice.new(rows: %w[a b], total: 307)
+    end
+
+    assert_equal [[40, 20]], asked
+    assert_equal [%w[a b], 3, 16, 307, 41, 60], [page.rows, page.page, page.pages, page.count, page.from, page.to]
+    assert_equal "/x?page=4&per=20", page.url(4)
+    beyond = Anfs::Pager.new(path: "/x", params: { "page" => "99" }) { Anfs::Pager::Slice.new(rows: %w[z], total: 3) }
+    assert beyond.out_of_range?
+    assert_equal [], beyond.rows
+    assert_raises(ArgumentError) { Anfs::Pager.new(path: "/x", params: {}) }
+  end
+
   test "numbers the pages as pagy's series: the first, the last, the current's neighbours, gaps between" do
     assert_equal [1, :gap, 9, "10", 11, :gap, 20], pager(1000, page: "10").series
     assert_equal ["1", 2, 3], pager(120).series
@@ -48,7 +64,7 @@ end
 
 class PagerViewTest < UiTest
   def html(count, link: {}, **params)
-    pager = Anfs::Pager.new((1..count).to_a, path: "/x", params: params.transform_keys(&:to_s))
+    pager = Anfs::Pager.of((1..count).to_a, path: "/x", params: params.transform_keys(&:to_s))
     Views::Pager.new(pager:, noun: "packages", link:).call
   end
 
