@@ -26,12 +26,12 @@ class FakeTest < Minitest::Test
   end
 
   def test_results_by_method_and_params_a_method_alone_with_none
-    anfs = client(["psm.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.list" => [])
+    anfs = client(["psm.skill.show", { "skill" => "stack/hi" }] => { "skill" => "stack/hi" }, "pmm.list" => [])
 
-    assert_equal "stack/hi", anfs.psm.show(skill: "stack/hi").skill
+    assert_equal "stack/hi", anfs.psm.skill.show(skill: "stack/hi").skill
     assert_empty anfs.pmm.list
-    error = assert_raises(Anfs::SDK::MethodNotFound) { anfs.psm.show(skill: "stack/other") }
-    assert_equal 'the fake has no result for psm.show {"skill":"stack/other"}', error.message
+    error = assert_raises(Anfs::SDK::MethodNotFound) { anfs.psm.skill.show(skill: "stack/other") }
+    assert_equal 'the fake has no result for psm.skill.show {"skill":"stack/other"}', error.message
   end
 
   def test_a_block_gets_the_method_the_wire_params_and_whether_it_is_streaming

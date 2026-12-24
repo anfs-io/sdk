@@ -18,10 +18,10 @@ class RPCTest < UiTest
   end
 
   test "reads any shape but a text result, and calls any method by name (a stack tool's) as it returns" do
-    rpc = tools({ ["psm.show", { "skill" => "anfs/hi" }] => { "skill" => "anfs/hi" },
+    rpc = tools({ ["psm.skill.show", { "skill" => "anfs/hi" }] => { "skill" => "anfs/hi" },
                   ["dsm.show", { "ref" => "notes/a.md" }] => "# A\n", "kit.serve.list" => [] })
 
-    assert_equal "anfs/hi", rpc.read { it.psm.show(skill: "anfs/hi") }.rows.skill
+    assert_equal "anfs/hi", rpc.read { it.psm.skill.show(skill: "anfs/hi") }.rows.skill
     assert_equal "dsm: output was not JSON", rpc.read { it.dsm.show(ref: "notes/a.md") }.error
     assert_equal "# A\n", rpc.call("dsm.show", ref: "notes/a.md").rows
     assert_equal [], rpc.call("kit.serve.list").rows
