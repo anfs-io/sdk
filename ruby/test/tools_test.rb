@@ -36,7 +36,7 @@ class ToolsTest < Minitest::Test
 
   def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
     assert_equal({ "source" => "acme/tools", "origin" => "o" },
-                 @client.anfs.source.add(source: "acme/tools", origin: "o")["params"])
+                 @client.anfs.source.create(source: "acme/tools", origin: "o")["params"])
     assert_equal({ "next" => "1.2" }, @client.pcm.outdated(next: "1.2")["params"])
   end
 

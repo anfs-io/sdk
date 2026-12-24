@@ -725,7 +725,7 @@
     },
     {
       "description": "<name> is the organisation's own name (name: in its organization.yml,\nelse its GitHub owner): the namespace its addresses are written in\neverywhere, never a local label. [origin] is its GitHub owner when that\nis not <name>. Its default source, github.com/<origin>/.anfs, is cloned\nat sources/<name>/anfs, its organization.yml linked as\n~/.config/anfs/organizations/<name>.yml and the sources it declares\ncloned; one that calls itself otherwise (name: in its organization.yml)\nis refused and taken off again. resolve is explicit unless --resolve\nauto says otherwise: only full names (<name>/<resource>) reach it. -n\nprints the plan and changes nothing.",
-      "name": "anfs.organization.add",
+      "name": "anfs.organization.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -819,8 +819,10 @@
         }
       },
       "summary": "Add an organisation to this machine's list",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "organization add",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "organization create",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -892,8 +894,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "origin: its GitHub owner; resolve: auto or explicit; priority: a plain\nnumber (lower wins); ui: true or false. Written in this machine's list\n(an override entry for the tool's own organisation). An empty value\ntakes the key off. -n prints the plan and changes nothing",
-      "name": "anfs.organization.set",
+      "description": "Each <field>=<value>: origin, its GitHub owner; resolve, auto or\nexplicit; priority, a plain number (lower wins); ui, true or false.\nWritten in this machine's list (an override entry for the tool's own\norganisation). An empty value (priority=) takes the field off. -n\nprints the plan and changes nothing",
+      "name": "anfs.organization.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -929,28 +931,29 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "origin, resolve, priority or ui",
-          "name": "key",
+          "description": "origin=, resolve=, priority= or ui=",
+          "name": "field",
           "required": true,
           "schema": {
-            "type": [
-              "string",
-              "number"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
             ],
-            "x-anfs-arg": "key"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "",
-          "name": "value",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "value"
+            "x-anfs-arg": "field..."
           },
           "x-anfs-param": "arg"
         },
@@ -970,8 +973,10 @@
         }
       },
       "summary": "Set an organisation's origin, resolve, priority or ui",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "organization set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "organization update",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -979,7 +984,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every resource of each kind named (none: every resource kind of the\nkinds register, anfs catalog kinds) in each organisation's sources, in\npriority order (--organization=<org>: one's only): its kind, its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its manifest cannot be read), the source it comes\nfrom and what it says of itself. --json has its manifest as JSON (spec),\nits directory, why it is refused, and its implementations (each folder\nof it that holds files, with them). What the sources hold: installed,\nrunning or deployed is the kind's tool's list (ppm list, pcm list)",
+      "description": "Every resource of each kind named (none: every resource kind of the\nkinds register, anfs kind list) in each organisation's sources, in\npriority order (--organization=<org>: one's only): its kind, its id\n<org>/<name>, its status (refused: two of its organisation's sources\ndefine the name, or its manifest cannot be read), the source it comes\nfrom and what it says of itself. --json has its manifest as JSON (spec),\nits directory, why it is refused, and its implementations (each folder\nof it that holds files, with them). What the sources hold: installed,\nrunning or deployed is the kind's tool's list (ppm list, pcm list)",
       "name": "anfs.catalog.list",
       "paramStructure": "by-name",
       "params": [
@@ -1353,7 +1358,7 @@
           "x-anfs-param": "list"
         },
         {
-          "description": "Resource kinds (anfs catalog kinds); none: every one",
+          "description": "Resource kinds (anfs kind list); none: every one",
           "name": "kind_arg",
           "required": false,
           "schema": {
@@ -1496,8 +1501,128 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every kind anfs keeps, core's (lib/anfs/kinds) then those the installed\npackages declare (package.yml meta: kinds): its name (a source's folder,\nor a docs store's word), its class (resource: a definition in a source,\none folder each holding its manifest; record: a dsm type in a space's\ndocs store), the noun of one, the tool that owns it, its manifest, its\nflags (installed, nested, entries) and the package that declares it.\nEvery name is a space's resource in the ui's URLs: no space may be\ncalled one",
-      "name": "anfs.catalog.kinds",
+      "description": "One resource of <kind> (anfs kind list), by its id <org>/<name> or a\nbare name (the highest organisation's that defines it): its id, kind,\nstatus (refused: two of its organisation's sources define it), the\nsource it comes from, its directory and what it says of itself. --json\nhas its manifest as JSON (spec) and its implementations too",
+      "name": "anfs.catalog.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "kind",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "kind"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "<org>/<name>, or a bare name",
+          "name": "resource",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "resource"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "implementations": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spec": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One resource of the catalog: its kind, source, path and what it says",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "catalog show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Every kind anfs keeps, core's (lib/anfs/kinds) then those the installed\npackages declare (package.yml meta: kinds): its name (a source's folder,\nor a docs store's word), its class (resource: a definition in a source,\none folder each holding its manifest; record: a dsm type in a space's\ndocs store; state: a machine's working data a tool keeps), the noun of\none, the tool that owns it, its manifest, its flags (installed, nested,\nentries) and the package that declares it. Every name is a space's\nresource in the ui's URLs: no space may be called one",
+      "name": "anfs.kind.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -1846,8 +1971,111 @@
         }
       },
       "summary": "The kinds register: every kind, its class, tool and manifest",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "kind list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "",
+      "name": "anfs.kind.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "kind",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "kind"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "flags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manifest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "noun": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "package": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tool": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One kind of the register: its class, noun, tool, manifest and flags",
       "x-anfs-aliases": [],
-      "x-anfs-command": "catalog kinds",
+      "x-anfs-command": "kind show",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -2883,8 +3111,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "A source of <org> only this machine has: [origin] is its repository at\nthe organisation's owner (default: <label>), a git URL, or a directory\n(linked at sources/<org>/<label>, never pulled). A source the\norganisation declares but this machine does not clone (clone: false) is\ncloned again. Cloned by the next source update. -n prints the plan and\nchanges nothing",
-      "name": "anfs.source.add",
+      "description": "A source of <org> only this machine has: [origin] is its repository at\nthe organisation's owner (default: <label>), a git URL, or a directory\n(linked at sources/<org>/<label>, never pulled). A source the\norganisation declares but this machine does not clone (clone: false) is\ncloned again. Cloned by the next source pull. -n prints the plan and\nchanges nothing",
+      "name": "anfs.source.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -2948,8 +3176,10 @@
         }
       },
       "summary": "Add a source to an organisation on this machine",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "source add",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "source create",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -3021,8 +3251,8 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "origin: its repository's name at the organisation's owner, a git URL or\na directory (a clone's origin follows); ref: a tag or a branch the next\nsource update checks out (a tag detached at it, a branch tracking\norigin's; empty: its default branch); clone: false to not clone it\nhere. Written in this machine's list (an override entry for a declared\nsource). An empty value takes the key off. -n prints the plan and\nchanges nothing",
-      "name": "anfs.source.set",
+      "description": "Each <field>=<value>: origin, its repository's name at the\norganisation's owner, a git URL or a directory (a clone's origin\nfollows); ref, a tag or a branch the next source pull checks out (a tag\ndetached at it, a branch tracking origin's; empty: its default branch);\nclone, false to not clone it here. Written in this machine's list (an\noverride entry for a declared source). An empty value (ref=) takes the\nfield off. -n prints the plan and changes nothing",
+      "name": "anfs.source.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -3058,28 +3288,29 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "origin, ref or clone",
-          "name": "key",
+          "description": "origin=, ref= or clone=",
+          "name": "field",
           "required": true,
           "schema": {
-            "type": [
-              "string",
-              "number"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
             ],
-            "x-anfs-arg": "key"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "",
-          "name": "value",
-          "required": true,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "value"
+            "x-anfs-arg": "field..."
           },
           "x-anfs-param": "arg"
         },
@@ -3099,8 +3330,10 @@
         }
       },
       "summary": "Set a source's origin, ref or clone",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "source set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "source update",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -3160,7 +3393,7 @@
     },
     {
       "description": "Clone missing sources and bring the others up to their upstream,\nnever dropping a commit: a branch the upstream is ahead of is\nfast-forwarded; one with commits of its own is rebased onto it only\nwhen that applies cleanly, else left as it is, its commits named,\nwith how to keep them (nothing in anfs resets a source). A source\nwith uncommitted changes is skipped, one with clone: false too. It\nends with a line per source that has unpushed commits. Local paths are\nlinked, never pulled. A source with a ref is brought to it. An\norganisation's default source links its organization.yml, and the\nsources it declares are cloned in the same run; one whose name: is not\nthe organisation's label on this machine is refused. Each source runs\ncore's git hooks: one with no core.hooksPath is pointed at the runner,\none on a runner core left is moved to it, a path of its own is left.\n-n prints the plan (behind and ahead as of the last fetch) and fetches,\nclones, pulls and links nothing",
-      "name": "anfs.source.update",
+      "name": "anfs.source.pull",
       "paramStructure": "by-name",
       "params": [
         {
@@ -3226,7 +3459,7 @@
       },
       "summary": "Clone missing sources and pull the others",
       "x-anfs-aliases": [],
-      "x-anfs-command": "source update",
+      "x-anfs-command": "source pull",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -4134,6 +4367,393 @@
       "summary": "What a shell's rc evals: Homebrew, PATH and the tools' snippets",
       "x-anfs-aliases": [],
       "x-anfs-command": "shell init",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Every service the packages wrote here (a launchd agent on macOS, a\nsystemd user unit on Linux; a timer too, which runs its program now\nand then): its name, its status (running, stopped, not loaded; a\ntimer's waiting between runs), its process, the package that wrote it\nand what it is. --json has its unit's id and file. A service's own\ncommands stay its tool's (anfs bus, anfs ui)",
+      "name": "anfs.service.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose service matches: globs (--service=GLOBS)",
+          "name": "service",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--service",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose pid matches: globs (--pid=GLOBS)",
+          "name": "pid",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--pid",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--description",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "package": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "service": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The services the packages keep running here, and how each is",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "service list",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -4142,7 +4762,183 @@
     },
     {
       "description": "",
-      "name": "anfs.log",
+      "name": "anfs.service.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "service",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "service"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "file": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "package": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pid": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "service": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One service: its status, process, package and unit file",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "service show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Each service named is restarted: launchd kickstart -k (bootstrapped when\nit was not loaded), systemd restart (a timer: its .timer). -n prints the\nplan and changes nothing. Reversible: nothing is asked",
+      "name": "anfs.service.restart",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: each service and how it is now; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "service",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "service..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Restart services: down, then up (one not loaded is loaded)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "service restart",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "",
+      "name": "anfs.logs",
       "paramStructure": "by-name",
       "params": [
         {
@@ -4194,15 +4990,16 @@
       },
       "summary": "Print the log every tool writes; of one tool when named",
       "x-anfs-aliases": [],
-      "x-anfs-command": "log",
+      "x-anfs-command": "logs",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
+      "x-anfs-tool": "anfs",
+      "x-anfs-write-if": "follow"
     },
     {
-      "description": "Notify the person: an OS notification at this machine, through\nANFS_NOTIFY_CMD when it is set, else terminal-notifier or osascript\n(macOS) or notify-send (Linux); and a push to each browser that asked\nfor one (anfs notify subscription list: the ui's Notify me here),\ncarrying only the title and --link. ANFS_NOTIFY=off drops both. One\nline says what happened (sent, dropped, failed) and the log keeps it\nwith the reason. send is the group's default: anfs notify <title>\n<message>. Which of the bus's events reach you is each space's\nrules: (on: <type>, notify: person); anfs bus test-notify tries that\npath through the running anfsd",
+      "description": "Notify the person: an OS notification at this machine, through\nANFS_NOTIFY_CMD when it is set, else terminal-notifier or osascript\n(macOS) or notify-send (Linux); and a push to each browser that asked\nfor one (anfs notify subscription list: the ui's Notify me here),\ncarrying only the title and --link. ANFS_NOTIFY=off drops both. One\nline says what happened (sent, dropped, failed) and the log keeps it\nwith the reason. send is the group's default: anfs notify <title>\n<message>. Which of the bus's events reach you is each space's\nrules: (on: <type>, notify: person); anfs bus test tries that\npath through the running anfsd",
       "name": "anfs.notify.send",
       "paramStructure": "by-name",
       "params": [
@@ -5460,6 +6257,65 @@
         "ls"
       ],
       "x-anfs-command": "event list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "One event of every space and the machine scope (no SPEC, or --all), or the\nspaces SPEC names (resolved by wsm: an id is that space, x/ the subtree), by its id (event ls --json's id): the line as\nthe log stores it (a CloudEvent), --json or not; 69 when no event has\nit",
+      "name": "anfs.event.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "its id",
+          "name": "event",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "event"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "One event, by its id: the line as it is stored",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "event show",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -8011,10 +8867,20 @@
       "x-anfs-tool": "anfs bus"
     },
     {
-      "description": "",
-      "name": "anfs.bus.start",
+      "description": "Start NATS and anfsd, or the one named: a row each (one running is\nkept as it is). -n prints the plan and changes nothing",
+      "name": "anfs.bus.up",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Print the plan: each service and whether it starts; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -8054,7 +8920,7 @@
       },
       "summary": "Start NATS and anfsd, or the one named",
       "x-anfs-aliases": [],
-      "x-anfs-command": "start",
+      "x-anfs-command": "up",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/anfsd",
       "x-anfs-source": "anfs/kernel",
@@ -8062,10 +8928,20 @@
       "x-anfs-tool": "anfs bus"
     },
     {
-      "description": "Stop anfsd and NATS, or the one named (they start again at the next login)",
-      "name": "anfs.bus.stop",
+      "description": "Stop anfsd and NATS, or the one named (they start again at the next\nlogin): a row each. -n prints the plan and changes nothing",
+      "name": "anfs.bus.down",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Print the plan: each service it stops; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -8105,7 +8981,7 @@
       },
       "summary": "Stop anfsd and NATS, or the one named",
       "x-anfs-aliases": [],
-      "x-anfs-command": "stop",
+      "x-anfs-command": "down",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/anfsd",
       "x-anfs-source": "anfs/kernel",
@@ -8113,10 +8989,20 @@
       "x-anfs-tool": "anfs bus"
     },
     {
-      "description": "Write the service again and restart it (nats: server.conf from nats.env\nfirst; anfsd: ANFSD_BIN or the release), both when none is named",
+      "description": "Write the service again and restart it (nats: server.conf from nats.env\nfirst; anfsd: ANFSD_BIN or the release), both when none is named. -n\nprints the plan and changes nothing",
       "name": "anfs.bus.restart",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Print the plan: each service it writes and restarts; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -8164,10 +9050,20 @@
       "x-anfs-tool": "anfs bus"
     },
     {
-      "description": "anfsd (the default): SIGHUP, it reads the dispatch rules again. nats:\nserver.conf rendered from nats.env and the device joins (anfs/dvm: dvm\napprove and revoke run it), then SIGHUP to NATS, which takes it without\ndropping a connection; anfsd is restarted when link.env changed (the\nsources and hubs it reads at its start)",
+      "description": "anfsd (the default): SIGHUP, it reads the dispatch rules again. nats:\nserver.conf rendered from nats.env and the device joins (anfs/dvm: dvm\napprove and revoke run it), then SIGHUP to NATS, which takes it without\ndropping a connection; anfsd is restarted when link.env changed (the\nsources and hubs it reads at its start). -n prints the plan and changes\nnothing",
       "name": "anfs.bus.reload",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Print the plan: the service it asks to read again; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -8278,7 +9174,7 @@
     },
     {
       "description": "Try a notification through the running anfsd: a notify.test event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notify, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
-      "name": "anfs.bus.test_notify",
+      "name": "anfs.bus.test",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8322,7 +9218,7 @@
       },
       "summary": "Try a notification through the running anfsd",
       "x-anfs-aliases": [],
-      "x-anfs-command": "test-notify",
+      "x-anfs-command": "test",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/anfsd",
       "x-anfs-source": "anfs/kernel",
@@ -12123,7 +13019,7 @@
     },
     {
       "description": "Write a new tool into a source's packages/<name>/ (the package\n<org>/<name>): package.yml, the\ncommand on core's libraries (a list, show, the config group; with\n--records install and remove that record who asked, --by), its\n<name>.env, completion, tests/<name>.bats and a README. It installs and\npasses its tests as written; replace its example items with what it\nmanages. The anfs-tool skill has the rules. Refuses a package that is\nthere (73). --commit commits it in the source.",
-      "name": "anfs.tool.new",
+      "name": "anfs.tool.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -12224,8 +13120,10 @@
         }
       },
       "summary": "Write a new tool: a package that installs and passes its tests",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/tool",
       "x-anfs-source": "anfs/kernel",
@@ -14408,7 +15306,7 @@
     },
     {
       "description": "The service (io.anfs.ui on macOS, anfs-ui.service on Linux): running and\nits pid, or not; the address it listens on (ANFS_UI_BIND:ANFS_UI_PORT) and\nwhether it answers there; the app it runs, the Ruby it runs on (Homebrew's,\nor ANFS_UI_RUBY) and its bundle; the plugins it loads. Exit 1 when it is\nnot running or does not answer",
-      "name": "anfs-ui.status",
+      "name": "anfs.ui.status",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14504,11 +15402,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.start",
+      "name": "anfs.ui.up",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14547,16 +15445,16 @@
       },
       "summary": "Load the service: it starts, and at every login",
       "x-anfs-aliases": [],
-      "x-anfs-command": "start",
+      "x-anfs-command": "up",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.stop",
+      "name": "anfs.ui.down",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14595,16 +15493,16 @@
       },
       "summary": "Unload the service (it starts again at the next login)",
       "x-anfs-aliases": [],
-      "x-anfs-command": "stop",
+      "x-anfs-command": "down",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "Write the service's unit again and load it: the app starts again with the\nplugins installed now (ppm list --meta ui.plugin), the settings in\nanfs-ui.env, and the Ruby there is now (its bundle checked first)",
-      "name": "anfs-ui.restart",
+      "name": "anfs.ui.restart",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14648,11 +15546,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.logs",
+      "name": "anfs.ui.logs",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14696,12 +15594,12 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui",
+      "x-anfs-tool": "anfs ui",
       "x-anfs-write-if": "follow"
     },
     {
       "description": "The installed packages' ui plugins (meta: {ui: {plugin: <dir>}}, ppm list\n--meta ui.plugin), in ppm's order: its layer and its directory; --json has\nthe collection its layer is in (the menu's section it shows in; none: Core's,\nwhere a plugin whose collection is not installed goes)",
-      "name": "anfs-ui.plugins",
+      "name": "anfs.ui.plugin.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -14972,17 +15870,96 @@
         }
       },
       "summary": "The installed packages' ui plugins the dashboard loads",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "plugins",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "plugin list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
+    },
+    {
+      "description": "",
+      "name": "anfs.ui.plugin.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "<org>/<name>",
+          "name": "package",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "package"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "collection": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "layer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "package": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One package's ui plugin: its layer, directory and collection",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "plugin show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/ui",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "The collections the installed door packages declare (meta: {ui:\n{collection: ...}}, ppm list --meta ui.collection): each one's key, its\nlabel (TITLE), its door package (FROM), the layers whose packages are its\nmembers and its order (RANK: the menu's sections, lowest first); --json has\nits icon and its dashboard's tiles. A collection whose door is not installed\nis not listed: it has no section",
-      "name": "anfs-ui.collections",
+      "name": "anfs.ui.collection.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15331,17 +16308,114 @@
         }
       },
       "summary": "The installed collections: the menu's sections, in order",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "collections",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "collection list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
+    },
+    {
+      "description": "",
+      "name": "anfs.ui.collection.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "its key",
+          "name": "collection",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "collection"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "collection": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dashboard": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "door": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "layers": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "order": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One collection: its label, door, layers, order, icon and tiles",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "collection show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/ui",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
-      "name": "anfs-ui.config.list",
+      "name": "anfs.ui.config.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15656,11 +16730,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.config.show",
+      "name": "anfs.ui.config.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15707,11 +16781,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.config.update",
+      "name": "anfs.ui.config.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15784,11 +16858,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "",
-      "name": "anfs-ui.config.remove",
+      "name": "anfs.ui.config.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -15861,11 +16935,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "The commits (no merges) that changed the files its kinds declare (their\nfiles:, else a resource's folder), in the repository: COMMIT DATE BY\nSUBJECT RECORDS, the records each changed. NAME: only that record's.\n--rev: what git log takes (main, v0.5.0..main; default HEAD). --trailer\nKEY[=VALUE]: only commits with that trailer (any value, or that one);\ngiven again, every one. --since and --until: git's times (2026-12-01,\n\"2 weeks ago\", @<epoch>). --json also: sha, time, trailers (an object:\neach key's values), files.",
-      "name": "anfs-ui.git.history.list",
+      "name": "anfs.ui.git.history.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -16348,11 +17422,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "The commit's subject, body and trailers, then each of its records it\nchanged: its status (added, changed, removed) and a summary.",
-      "name": "anfs-ui.git.history.show",
+      "name": "anfs.ui.git.history.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -16488,11 +17562,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "What HEAD changes since its merge base with BASE (git diff BASE...HEAD),\nin the files its kinds declare: each record, its status and what it\nneeds. RANGE: BASE..HEAD or BASE...HEAD (the same); default: the default\nbranch...HEAD.",
-      "name": "anfs-ui.git.diff",
+      "name": "anfs.ui.git.diff",
       "paramStructure": "by-name",
       "params": [
         {
@@ -16770,11 +17844,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "Each record whose files have changes not committed, staged or not, or are\nnew: STATUS changed, new or removed; --json also its files.",
-      "name": "anfs-ui.git.status",
+      "name": "anfs.ui.git.status",
       "paramStructure": "by-name",
       "params": [
         {
@@ -17040,11 +18114,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "What it checks of a commit or a push being made, as the hook runner\n(lib/anfs/git-hooks/run) calls it, with the hook's arguments (commit-msg:\nthe message's file). Most tools have none: nothing, exit 0. 1: refused.",
-      "name": "anfs-ui.git.check",
+      "name": "anfs.ui.git.check",
       "paramStructure": "by-name",
       "params": [
         {
@@ -17133,11 +18207,11 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "Its settings: a name its local file or the environment sets that it does\nnot declare (a typo, a setting gone), and a setting the environment\noverrides. Never a value.",
-      "name": "anfs-ui.validate.config",
+      "name": "anfs.ui.validate.config",
       "paramStructure": "by-name",
       "params": [
         {
@@ -17564,7 +18638,7 @@
       "x-anfs-package": "anfs/ui",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs-ui"
+      "x-anfs-tool": "anfs ui"
     },
     {
       "description": "Available packages, and the version installed; an installed package no\nsource has any more too (gone). --status=installed,outdated,gone: what is\ninstalled; --categories=ai: a category's (ppm category list: the\ncategories). --json has who asked for each (by)\n\nWhat is installed (and outdated, and gone) by default; --all adds what the\nsources have that is not installed. --json is every package, always. Inside\nan organisation's folder with ANFS_SCOPE=directory, only its packages; --all,\nevery one's.",
@@ -48361,6 +49435,65 @@
       "x-anfs-tool": "wsm"
     },
     {
+      "description": "One event of the space around . (no SPEC), or the spaces SPEC names: an id\nis that space, x/ the subtree, by its id (event ls --json's id): the line as\nthe log stores it (a CloudEvent), --json or not; 69 when no event has\nit",
+      "name": "wsm.event.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "its id",
+          "name": "event",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "event"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "One event, by its id: the line as it is stored",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "event show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
       "description": "Each policy of each space under SPEC (none: every space the sources define),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here)",
       "name": "wsm.policy.list",
       "paramStructure": "by-name",
@@ -60994,7 +62127,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Pause dispatch: anfsd starts no run until agm resume; what is queued\nwaits, nothing is dropped, working runs go on (agm run stop for them). The\nflag is anfsd's (anfs bus status says it); anfsd's breaker sets it too, after\nANFSD_BREAKER runs failing in a row",
+      "description": "Pause dispatch: anfsd starts no run until agm resume; what is queued\nwaits, nothing is dropped, working runs go on (agm run stop for them). The\npause is on the bus (dispatch.pause in agm's bucket), so it holds with anfsd\ndown; anfsd's breaker pauses too, after ANFSD_BREAKER runs failing in a row.\nWithout the bus nothing is written (anfsd starts no run while it cannot\nread it)",
       "name": "agm.pause",
       "paramStructure": "by-name",
       "params": [
@@ -61117,6 +62250,12 @@
                 "null"
               ]
             },
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "paused": {
               "type": [
                 "boolean",
@@ -61145,7 +62284,7 @@
           "type": "object"
         }
       },
-      "summary": "Whether dispatch is paused, and why",
+      "summary": "Whether dispatch is paused, and why, as anfsd reads the bus",
       "x-anfs-aliases": [],
       "x-anfs-command": "paused",
       "x-anfs-grant": "read",
@@ -84183,7 +85322,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Write the node's entry, nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into one of the organisation's\nsources, move ~/.config/anfs/machine.yml into it as nodes/<node>/machine.yml\nand link it back. The source: the one that has the node's entry already,\nelse --source, else FLEET_SOURCE, else the organisation's default source\n(anfs). The organisation must be on this machine (anfs organization add)\nand the source cloned. A source whose repository is public is said, and\nasked first (-y). <node> defaults to the short host name. An entry already\nthere wins: a local machine.yml that differs is kept as\nmachine.yml.before-fleet (asked first; -y). A node in two of the\norganisation's sources is refused. Never pushes (anfs source push).",
+      "description": "Write the node's entry, nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into one of the organisation's\nsources, move ~/.config/anfs/machine.yml into it as nodes/<node>/machine.yml\nand link it back. The source: the one that has the node's entry already,\nelse --source, else FLEET_SOURCE, else the organisation's default source\n(anfs). The organisation must be on this machine (anfs organization create)\nand the source cloned. A source whose repository is public is said, and\nasked first (-y). <node> defaults to the short host name. An entry already\nthere wins: a local machine.yml that differs is kept as\nmachine.yml.before-fleet (asked first; -y). A node in two of the\norganisation's sources is refused. Never pushes (anfs source push).",
       "name": "fleet.join",
       "paramStructure": "by-name",
       "params": [
@@ -90750,7 +91889,7 @@
       "summary": "tools: write a new one to the standard, and validate them",
       "version": "0.1.0-dev.1"
     },
-    "anfs-ui": {
+    "anfs ui": {
       "description": null,
       "package": "anfs/ui",
       "source": "anfs/kernel",
