@@ -7,17 +7,27 @@ module AnfsSdkGenerator
     # Ruby, so it names things as Ruby does (class_name, type, @schema)
     module Results
       # A result's shape when the schema declares it: [:record, object] (an object with properties) or
-      # [:rows, object] (an array of them); nil when it is open (anything, a string, Messages, an
-      # object without properties)
+      # [:rows, object] (an array of them, or a list's: the array or a Page of it); nil when it is
+      # open (anything, a string, Messages, an object without properties)
       def result_shape(schema)
         schema = @schema.resolve(schema)
         return [:record, schema] if declared_object?(schema)
+        return result_shape(schema["anyOf"].first) if list_result?(schema)
 
         items = schema["items"] && @schema.resolve(schema["items"])
         return [:rows, items] if Array(schema["type"]).include?("array") && declared_object?(items)
 
         nil
       end
+
+      # A list's result: anyOf its rows' array and a Page (core's methods.sh, a --table's)
+      def list_result?(schema)
+        branches = schema["anyOf"]
+        branches.is_a?(Array) && branches.size == 2 && branches.last == { "$ref" => "#/components/schemas/Page" }
+      end
+
+      # Whether the method's result is a list's, which a page of comes as (limit, after or offset)
+      def paged?(method) = list_result?(@schema.resolve(method.result))
 
       def declared_object?(schema)
         schema.is_a?(Hash) && Array(schema["type"]).include?("object") &&
@@ -111,11 +121,17 @@ module AnfsSdkGenerator
         kind, = result_shape(method.result)
         return type(method.result) unless kind
 
-        kind == :rows ? "Array<#{result_constant(method)}>" : result_constant(method)
+        return result_constant(method) unless kind == :rows
+
+        paged?(method) ? "Array<#{result_constant(method)}>, Anfs::SDK::Page" : "Array<#{result_constant(method)}>"
       end
 
       def result_doc(method)
         kind, = result_shape(method.result)
+        if kind == :rows && paged?(method)
+          return "a row each: the fields are #{result_constant(method)}'s; given limit, after or offset, a Page " \
+                 "of them (rows, total, offset, next_cursor; each_page)"
+        end
         return "#{kind == :rows ? "a row each" : "a frozen Data"}: the fields are #{result_constant(method)}'s" if kind
 
         schema = method.result

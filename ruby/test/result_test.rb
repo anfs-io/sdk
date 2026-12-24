@@ -106,6 +106,8 @@ class ResultTest < Minitest::Test
     doc = JSON.parse(File.read(File.join(SDKTest::ROOT, "schema", "anfs.openrpc.json")))
     typed = doc["methods"].count do |method|
       schema = method.dig("result", "schema")
+      # a list's: anyOf its rows' array and a Page (anfs-gptfs Q18)
+      schema = schema["anyOf"].first if schema["anyOf"]&.last == { "$ref" => "#/components/schemas/Page" }
       [schema, schema["items"]].compact.any? { it["type"] == "object" && it["properties"]&.any? }
     end
 
