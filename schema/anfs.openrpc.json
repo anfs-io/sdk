@@ -65343,7 +65343,7 @@
     },
     {
       "description": "Every installed space whose space.yml says cxm.context. LAST is its last run\nhere (-: never), DUE whether its schedule says it is due now (cxm gather\n--due runs those), RECORD its latest record in its docs store.",
-      "name": "cxm.list",
+      "name": "cxm.context.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -65730,7 +65730,7 @@
     },
     {
       "description": "",
-      "name": "cxm.show",
+      "name": "cxm.context.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -65782,7 +65782,7 @@
     },
     {
       "description": "",
-      "name": "cxm.path",
+      "name": "cxm.context.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -65843,7 +65843,7 @@
     },
     {
       "description": "Written into the space's source (where its space.yml is): its cxm: block,\nat the end of the file (or into the block it has); the rest of the file\nas it was. It says the line\nto add to the space's AGENTS.md, and never adds it: people write AGENTS.md.",
-      "name": "cxm.new",
+      "name": "cxm.context.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -65919,8 +65919,10 @@
         }
       },
       "summary": "Give a space a cxm.context in its space.yml, with the defaults",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -65929,7 +65931,7 @@
     },
     {
       "description": "The facts of the window (since: before now): the docs store's items and\ndecisions, the repos' commits and composition, the events, the reports.\nA record is written in the store (and committed there) only when its\ndigest differs from the latest's; CONTEXT.md is rendered from it. Every\nrun is an event: context.gathered, changed true or false. --due: only the\nspaces whose schedule says so (what anfsd runs); -a: every space.",
-      "name": "cxm.gather",
+      "name": "cxm.context.gather",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66044,7 +66046,7 @@
     },
     {
       "description": "",
-      "name": "cxm.render",
+      "name": "cxm.context.render",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66208,7 +66210,7 @@
     },
     {
       "description": "The agent's (agm's, woken by context.gathered), or a person's. The record\nis rewritten and committed in the store, then CONTEXT.md is rendered.",
-      "name": "cxm.summary.set",
+      "name": "cxm.summary.update",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66282,8 +66284,10 @@
         }
       },
       "summary": "Write the latest record's summary (a file, or - for stdin)",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "summary set",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "summary update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -66292,7 +66296,7 @@
     },
     {
       "description": "Oldest first: each is context/<record>.md in its docs store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph).",
-      "name": "cxm.history",
+      "name": "cxm.record.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -66575,8 +66579,10 @@
         }
       },
       "summary": "A space's records: RECORD DATE SUMMARY",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "history",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "record list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/cxm",
       "x-anfs-source": "anfs/kernel",
@@ -68380,7 +68386,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "Each space named (its path, anfs/marketing, or its last word when one\nspace has it; .: the current directory's), or every installed space with\na cxm.context in its space.yml. Each setting is one cxm reads, in its shape\n(schedule, since, repos, events, composition, reports, max_lines; cxm\nhelp contexts): a row a problem, the setting as field. A space named\nwithout cxm.context is a skip (cxm new gives it one).",
+      "description": "Each space named (its path, anfs/marketing, or its last word when one\nspace has it; .: the current directory's), or every installed space with\na cxm.context in its space.yml. Each setting is one cxm reads, in its shape\n(schedule, since, repos, events, composition, reports, max_lines; cxm\nhelp contexts): a row a problem, the setting as field. A space named\nwithout cxm.context is a skip (cxm create gives it one).",
       "name": "cxm.validate.context",
       "paramStructure": "by-name",
       "params": [
