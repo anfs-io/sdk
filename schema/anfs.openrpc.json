@@ -46941,73 +46941,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Switch the clones under SPEC (none: the active space and its subspaces)\nfrom GitHub https to ssh (their origin); space.yml is the source's and is\nnot edited",
-      "name": "wsm.repo.ssh",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
-          "name": "space",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "SPACES",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--space",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "spec",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[spec]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Switch the clones under SPEC from https to ssh",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "repo ssh",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/wsm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "wsm"
-    },
-    {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A space's own repositories only: a\nsource: entry (a source linked into the space) is pushed by anfs source\npush, and naming one says so.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
