@@ -3443,57 +3443,6 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "",
-      "name": "anfs.source.ssh",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "",
-          "name": "source",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-arg": "[source]"
-          },
-          "x-anfs-param": "arg"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Switch the sources' GitHub HTTPS remotes to SSH",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "source ssh",
-      "x-anfs-grant": "write",
-      "x-anfs-package": null,
-      "x-anfs-source": null,
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "anfs"
-    },
-    {
       "description": "Clone missing sources and bring the others up to their upstream,\nnever dropping a commit: a branch the upstream is ahead of is\nfast-forwarded; one with commits of its own is rebased onto it only\nwhen that applies cleanly, else left as it is, its commits named,\nwith how to keep them (nothing in anfs resets a source). A source\nwith uncommitted changes is skipped, one with clone: false too. It\nends with a line per source that has unpushed commits. Local paths are\nlinked, never pulled. A source with a ref is brought to it. An\norganisation's default source links its organization.yml, and the\nsources it declares are cloned in the same run; one whose name: is not\nthe organisation's label on this machine is refused. Each source runs\ncore's git hooks: one with no core.hooksPath is pointed at the runner,\none on a runner core left is moved to it, a path of its own is left.\n-n prints the plan (behind and ahead as of the last fetch) and fetches,\nclones, pulls and links nothing",
       "name": "anfs.source.pull",
       "paramStructure": "by-name",
