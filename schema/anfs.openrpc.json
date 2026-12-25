@@ -3111,6 +3111,108 @@
       "x-anfs-tool": "anfs"
     },
     {
+      "description": "A source's clone (a linked source's link to its checkout): <org>/<label>\nas anfs source list shows it, or a label alone: an organisation's\ndefault source (<org>/anfs) when the word names an organisation, else\nthe one source with that label (two have it: exit 64, naming both).\nNone: the sources' directory, ~/.local/share/anfs/sources. A source not\ncloned here: exit 69, with the pull that clones it",
+      "name": "anfs.source.path",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "<org>/<label>, or a label",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[source]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "Print a source's directory, or the sources' directory",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "source path",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "Where anfs source path says, through the anfs shell function (core's\nsh/10-lib/anfs.sh): a program cannot change its shell's directory.\nNone: the sources' directory",
+      "name": "anfs.source.cd",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "<org>/<label>, or a label",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[source]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Change to a source's directory (needs the shell function)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "source cd",
+      "x-anfs-grant": "terminal",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
       "description": "A source of <org> only this machine has: [origin] is its repository at\nthe organisation's owner (default: <label>), a git URL, or a directory\n(linked at sources/<org>/<label>, never pulled). A source the\norganisation declares but this machine does not clone (clone: false) is\ncloned again. Cloned by the next source pull. -n prints the plan and\nchanges nothing",
       "name": "anfs.source.create",
       "paramStructure": "by-name",
@@ -44324,18 +44426,18 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the current directory (as ls: in\na space, it and its subspaces; outside every organisation, all; --all, all).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all; --all-spaces, all).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
       "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
-          "name": "all",
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-option": "--all",
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -45570,7 +45672,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nspace you are in (anfs/marketing in wsm path anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source.\n\nEvery package that owns a block of space.yml (package.yml meta:\nsection:, the block keyed by its name) and has a command gives its part:\nwith -i each asks its questions at the terminal; without, each takes its\ndefaults, from the machine's, the organisation's and the ancestors'\nsections: maps (by block). wsm writes the blocks in their order, each under\nits package's one-line comment, checks the result against the schemas and\nwrites the file once, silent but for what comes next (-v says which\npackage wrote what). wsm section list shows what would be asked; --answers\ngives the answers, by block",
+      "description": "Create a space in a source: SOURCE/PATH anywhere, or a PATH below\nwhere you are. With ANFS_SCOPE=directory a bare NAME is a child of the\nactive space (anfs/marketing in wsm path anfs), and show, path, cd,\ninstall and remove take one the same way. Installed too when the space\naround it is. --commit commits its space.yml in the source.\n\nEvery package that owns a block of space.yml (package.yml meta:\nsection:, the block keyed by its name) and has a command gives its part:\nwith -i each asks its questions at the terminal; without, each takes its\ndefaults, from the machine's, the organisation's and the ancestors'\nsections: maps (by block). wsm writes the blocks in their order, each under\nits package's one-line comment, checks the result against the schemas and\nwrites the file once, silent but for what comes next (-v says which\npackage wrote what). wsm section list shows what would be asked; --answers\ngives the answers, by block",
       "name": "wsm.space.create",
       "paramStructure": "by-name",
       "params": [
@@ -46348,18 +46450,18 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Its URL is --json only (or --columns=repository,url).",
+      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one). Its URL is\n--json only (or --columns=repository,url).",
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
-          "name": "all",
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-option": "--all",
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -46783,7 +46885,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Clone what the installed spaces under SPEC declare and is missing, or\nthe one REPOSITORY (as repo list names it); nothing is pulled. A source:\nentry's source is cloned where anfs keeps it, and linked",
+      "description": "Clone what the installed spaces under SPEC declare and is missing (none:\nthe active space and its subspaces), or the one REPOSITORY (as repo list\nnames it); nothing is pulled. A source: entry's source is cloned where\nanfs keeps it, and linked",
       "name": "wsm.repo.install",
       "paramStructure": "by-name",
       "params": [
@@ -46795,6 +46897,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -46844,10 +46956,20 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Switch the clones under SPEC from GitHub https to ssh (their origin);\nspace.yml is the source's and is not edited",
+      "description": "Switch the clones under SPEC (none: the active space and its subspaces)\nfrom GitHub https to ssh (their origin); space.yml is the source's and is\nnot edited",
       "name": "wsm.repo.ssh",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -46895,18 +47017,28 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all.",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), every\nspace's with --all-spaces. A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every repository ahead of its upstream",
+          "description": "Every repository ahead of its upstream, in the active space",
           "name": "all",
           "required": false,
           "schema": {
             "type": "boolean"
           },
           "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -47364,7 +47496,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC, or the one REPOSITORY (as repo list names it),\nand its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
+      "description": "Each repository under SPEC (none: the active space's), or the one\nREPOSITORY (as repo list names it), and its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
       "name": "wsm.repo.show",
       "paramStructure": "by-name",
       "params": [
@@ -47376,6 +47508,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--new",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -47642,18 +47784,18 @@
       "x-anfs-write-if": "new"
     },
     {
-      "description": "Each skill a space has, its own and those of the spaces above it while it\ninherits them (psm.inherit: true unless a space says false), and its\nstate there; --json from names the space that states it",
+      "description": "Each skill a space under SPEC has (none: the active space and its\nsubspaces), its own and those of the spaces above it while it inherits them (psm.inherit: true unless a space says false), and its\nstate there; --json from names the space that states it",
       "name": "wsm.skill.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every organisation's, wherever you are (ANFS_SCOPE=directory)",
-          "name": "all",
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
           "required": false,
           "schema": {
             "type": "boolean"
           },
-          "x-anfs-option": "--all",
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -48094,7 +48236,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Install the skills of the installed spaces under SPEC into their\ndirectories, for every detected agent (wsm install does this too)",
+      "description": "Install the skills of the installed spaces under SPEC (none: the active\nspace and its subspaces) into their directories, for every detected agent\n(wsm install does this too)",
       "name": "wsm.skill.install",
       "paramStructure": "by-name",
       "params": [
@@ -48106,6 +48248,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -48155,7 +48307,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Hand each installed space's MCP servers (agm.mcp, as agm mcp list gives\nthem) to every harness adapter (~/.local/lib/wsm.d/<package>/mcp), which\nwrites them where its harness reads a project's (wsm install does this too)",
+      "description": "Hand each installed space's MCP servers under SPEC (none: the active space\nand its subspaces; agm.mcp, as agm mcp list gives them) to every harness adapter (~/.local/lib/wsm.d/<package>/mcp), which\nwrites them where its harness reads a project's (wsm install does this too)",
       "name": "wsm.mcp.apply",
       "paramStructure": "by-name",
       "params": [
@@ -48167,6 +48319,16 @@
             "type": "boolean"
           },
           "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
           "x-anfs-param": "flag"
         },
         {
@@ -49479,10 +49641,20 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each policy of each space under SPEC (none: every space the sources define),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here)",
+      "description": "Each policy of each space under SPEC (none: the active space and its subspaces),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here)",
       "name": "wsm.policy.list",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
+          "name": "all_spaces",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all-spaces",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -79520,7 +79692,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Above: the stores above it, nearest first (its parent spaces' docs), which a\nreader in it reads too. Docs and Register: the stores the space resolves to\n(--space's, else the store's own; a space with none reads its parent's).\nRepos: each one whose commits count for its items, with its clone here and\nits git common directory; Unresolved: the ids that name no repo here;\nPlanned: the repos to come (planned:); Priorities: what each priority means\n(priorities:); adr: where its decision records are (FORMAT.md 2.6);\nDeprecated: the old keys it is read from. --repo or --space in place of\nSTORE: the store that is that repository, or that the space reads; --path:\nthe store a file is in (exit 1 when none); none: the current directory's,\nas dsm list finds it (its files, or a repo whose commits count for it).",
+      "description": "Above: the stores above it, nearest first (its parent spaces' docs), which a\nreader in it reads too. Docs and Register: the stores the space resolves to\n(--space's, else the store's own; a space with none reads its parent's).\nRepos: each one whose commits count for its items, with its clone here and\nits git common directory; Unresolved: the ids that name no repo here;\nPlanned: the repos to come (planned:); Priorities: what each priority means\n(priorities:); adr: where its decision records are (FORMAT.md 2.6);\nDeprecated: the old keys it is read from. STORE: its name, or a space (the\nstore it reads). --repo or --space in place of STORE: the store that is\nthat repository, or that the space reads; --path: the store a file is in (exit 1 when none); none: the current directory's,\nas dsm list finds it (its files, or a repo whose commits count for it).",
       "name": "dsm.store.show",
       "paramStructure": "by-name",
       "params": [
@@ -79579,7 +79751,7 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "",
+          "description": "A store's name, or a space",
           "name": "store",
           "required": false,
           "schema": {
@@ -79806,6 +79978,108 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "store show",
       "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
+      "description": "Its clone (dsm store list's SOURCE): STORE its name (dsm store list's\nSTORE) or a space (the store it reads: its own, else the nearest up the\ntree). None: the current directory's, as dsm store show finds it. A store\nnot found: exit 1",
+      "name": "dsm.store.path",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "A store's name, or a space",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[store]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "Print a docs store's directory",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "store path",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
+      "description": "Where dsm store path says, through dsm's shell function (its\nsh/20-tools/dsm.sh): a program cannot change its shell's directory. None:\nthe current directory's store",
+      "name": "dsm.store.cd",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "A store's name, or a space",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[store]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Change to a docs store's directory (needs the shell function)",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "store cd",
+      "x-anfs-grant": "terminal",
       "x-anfs-package": "anfs/dsm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
