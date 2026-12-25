@@ -15,7 +15,7 @@ class PagerTest < UiTest
   end
 
   test "keeps the page's other params in its links, page 1 and the default per left out" do
-    page = pager(120, page: "2", q: "a b", show: "packages")
+    page = pager(120, page: "2", q: "a b")
 
     assert_equal "/x?q=a+b", page.url(1)
     assert_equal "/x?q=a+b&page=3", page.url(3)

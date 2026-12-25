@@ -24,7 +24,7 @@ test("a page from the host, else the offline page; an asset from the cache; the 
   assert.equal(route(request(`${origin}/admin`, "navigate"), origin), "page")
   assert.equal(route(request(`${origin}/app.js?v=7b35b99747`), origin), "asset")
   assert.equal(route(request(`${origin}/offline.css`), origin), "shell")
-  assert.equal(route(request(`${origin}/updates?show=overview`), origin), null)
+  assert.equal(route(request(`${origin}/updates/overview`), origin), null)
   assert.equal(route(request(`${origin}/admin/items/waiting`), origin), null)
   assert.equal(route(request(`${origin}/app.js?v=7b35b99747`, "cors", "POST"), origin), null)
   assert.equal(route(request("https://cdn.example.com/x.js?v=7b35b99747"), origin), null)

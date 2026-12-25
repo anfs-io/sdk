@@ -52,7 +52,8 @@ class ShellTest < UiTest
   end
 
   test "has no page updates when told" do
-    refute_has page(updates: false), "/updates?show="
-    assert_has page, "/updates?show=nodes"
+    refute_has page(updates: false), "/updates/"
+    assert_has page, 'src="/updates/nodes"' # which page is the path's (anfs-ucuop), never ?show=
+    refute_has page, "show="
   end
 end

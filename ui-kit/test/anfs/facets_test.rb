@@ -84,6 +84,25 @@ class FacetsTest < UiTest
     assert_equal "200", filters("per=999").per
   end
 
+  test "except: inside a place that fixes a facet, the model without it, its sort column and its param" do
+    sorted = Class.new(filters_class) do
+      sorts [Anfs::Sort::Column.new(key: "skill", label: "Skill", value: :skill.to_proc),
+             Anfs::Sort::Column.new(key: "by", label: "By", value: :by.to_proc)], default: %w[by asc]
+    end
+    placed = sorted.except("by")
+    assert_same placed, sorted.except(:by)
+    assert_equal %w[status tags subject], placed.facets.map(&:key)
+    refute placed.key?("by")
+    assert_equal %w[skill], placed.sort_columns.map(&:key)
+    assert_nil placed.sort_default
+    assert_equal %w[by asc], sorted.except("tags").sort_default
+    assert_equal %w[status by tags subject], sorted.facets.map(&:key) # the parent's untouched
+    f = placed.parse("by=vercel&status=ok&sort=by", rows)
+    assert_equal({ "status" => ["ok"] }, f.selected) # by= is not read: the place says it
+    assert_equal %w[chorus find], f.apply.map(&:skill)
+    assert_equal "/x?status=ok&tags=git", f.only("/x", "tags", "git")
+  end
+
   test "lets a subclass add what admits a row, what its links keep and what its rows' text is" do
     subclass = Class.new(filters_class) do
       def self.link_order = %i[facets mine query order per]
