@@ -44426,20 +44426,10 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all; --all-spaces, all).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
       "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
-        {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
-        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -46450,20 +46440,10 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one). Its URL is\n--json only (or --columns=repository,url).",
+      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url).",
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
-        {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
-        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -46900,14 +46880,19 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -46961,14 +46946,19 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -47017,7 +47007,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), every\nspace's with --all-spaces. A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
@@ -47032,14 +47022,19 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Say what would be pushed: the branch, its upstream, the commits",
@@ -47511,14 +47506,19 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -47784,20 +47784,10 @@
       "x-anfs-write-if": "new"
     },
     {
-      "description": "Each skill a space under SPEC has (none: the active space and its\nsubspaces), its own and those of the spaces above it while it inherits them (psm.inherit: true unless a space says false), and its\nstate there; --json from names the space that states it",
+      "description": "Each skill a space under SPEC has (none: the active space and its\nsubspaces), its own and those of the spaces above it while it inherits them (psm.inherit: true unless a space says false), and its\nstate there (--space SPACES: those spaces' in place of the active space;\nall: every space); --json from names the space that states it",
       "name": "wsm.skill.list",
       "paramStructure": "by-name",
       "params": [
-        {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
-        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -48251,14 +48241,19 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -48322,14 +48317,19 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
+          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "name": "space",
           "required": false,
           "schema": {
-            "type": "boolean"
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "SPACES",
+            "x-anfs-repeat": false
           },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
         },
         {
           "description": "Do not ask (-y): every command takes it",
@@ -49641,20 +49641,10 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each policy of each space under SPEC (none: the active space and its subspaces),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here)",
+      "description": "Each policy of each space under SPEC (none: the active space and its subspaces),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here). --space\nSPACES: those spaces' in place of the active space (all: every space)",
       "name": "wsm.policy.list",
       "paramStructure": "by-name",
       "params": [
-        {
-          "description": "Every space's, wherever you are (no SPEC follows the active space: ANFS_SCOPE=directory)",
-          "name": "all_spaces",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--all-spaces",
-          "x-anfs-param": "flag"
-        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
