@@ -242,7 +242,7 @@ module Anfs
               version: nil
 
         attributes(
-          :branch, :job, :number, :repos, :status, :created, :dir, :env
+          :branch, :job, :number, :repos, :status, :created, :dir, :env, :scratch, :vms
         )
 
         # Make a job: a worktree of each repo on a new branch <job> (agm.job.new)
@@ -255,7 +255,7 @@ module Anfs
           run_verb("agm.job.add", "job", [], params, &)
         end
 
-        # The job's directory, or one repo's worktree in it (agm.job.path)
+        # The job's directory, one repo's worktree in it, its scratch or its VMs' (agm.job.path)
         def path(**params, &)
           run_verb("agm.job.path", "job", [], params, &)
         end
