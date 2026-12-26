@@ -41,6 +41,8 @@ cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and gene
 - `result_test.rb`: typed results (fields, nesting, extras tolerated, open results as they are).
 - `request_test.rb`, `fake_test.rb`: requests built unsent; a client given a transport, and
   `Transport::Fake`.
+- `cache_test.rb`: `Cache` (kept, stale while read again, cleared) and a client's cached reads;
+  `Stale` and field errors.
 - `version_test.rb`: the client's version check (the contract's rule, `Compatibility`; core
   AGENTS.md, "The toolkit API"), over `Transport::Fake`. The pipe and socket tests run without
   it (`version_check: false`).
