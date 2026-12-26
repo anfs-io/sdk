@@ -2083,6 +2083,639 @@
       "x-anfs-tool": "anfs"
     },
     {
+      "description": "The paths register (lib/anfs/paths, anfs-61j5z): where every activity's\nfiles go, one row per activity, base and template. A tool, a source, a\nspace and a job each have a directory, and a job's scratch and test VMs\nare under the job, so ending it removes them. Each starts at a root (a\nbase's first directory: data.jobs, cache.scratch, config.tools), the one\nthing a machine may move. LAYER says where the root's directory came from:\nenvironment (ANFS_<BASE>_<WORD>_HOME), machine (machine.yml's paths:, set\nby anfs path update) or register. No tool or agent chooses a directory:\nit asks anfs path show",
+      "name": "anfs.path.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose activity matches: globs (--activity=GLOBS)",
+          "name": "activity",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--activity",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose base matches: globs (--base=GLOBS)",
+          "name": "base",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--base",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose root matches: globs (--root=GLOBS)",
+          "name": "root",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--root",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose layer matches: globs (--layer=GLOBS)",
+          "name": "layer",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--layer",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--path",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose template matches: globs (--template=GLOBS)",
+          "name": "template",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--template",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--dir",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose env matches: globs (--env=GLOBS)",
+          "name": "env",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--env",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose summary matches: globs (--summary=GLOBS)",
+          "name": "summary",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--summary",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "activity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "base": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "dir": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "env": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "layer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "root": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "summary": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "template": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Every activity's directory, and the layer it came from",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "path list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
+      "description": "The directory of an activity of the paths register (anfs path list): a\ntool's own (--tool, or its name; --config, --data, --state or --cache:\nthe base, config by default), a source's (<org>/<label>), a space's (its\nid), a job's (--job, or its name), a job's scratch (--job; a name\nwithout one) or a test VM's pmm project (--job and its name). A value\nnot given ends the path before it: anfs path show job is the jobs root,\nanfs path show vm --job J the job's vms/. The layer it came from is on\nstderr at a terminal, and in --json",
+      "name": "anfs.path.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job it belongs to",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "JOB",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The tool whose files they are",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "TOOL",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "In the config base (a tool's: what the person declares)",
+          "name": "config",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--config",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "In the data base (what it manages)",
+          "name": "data",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--data",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "In the state base (what it records)",
+          "name": "state",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--state",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "In the cache base (what it can rebuild)",
+          "name": "cache",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--cache",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Make the directory, and its parents",
+          "name": "parents",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--parents",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "tool, source, space, job, scratch or vm",
+          "name": "activity",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "activity"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "the activity's own name (a tool, <org>/<label>, a space, a job, a scratch's or a VM's)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[name]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Its own JSON, as written"
+        }
+      },
+      "summary": "Print an activity's directory; -p makes it",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "path show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs",
+      "x-anfs-write-if": "parents"
+    },
+    {
+      "description": "Moves everything under one root (anfs path list's ROOT: data.jobs,\ncache.scratch, data.tools, ...) to <dir>, then writes it in this\nmachine's ~/.config/anfs/machine.yml (paths:), and every tool finds it\nthere. What names the old place follows (the source-move engine,\nlib/anfs/rename.sh): the links into it are made again, ppm's records'\npaths and pmm's and psm's rewritten, its git repositories' worktrees\nrepaired; then each space is installed again (wsm install), so its links\nare right. Refused: a <dir> that is there and not empty, one inside the\nroot or holding it, a root the environment sets. <root>= (no dir) moves\nit back to the register's place. Stop what runs from it first (a VM's\ndisk, a container's volume, a service's state); -n prints the plan",
+      "name": "anfs.path.update",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: the move, machine.yml and what follows; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "<root>=<dir> (data.jobs=/Volumes/fast/jobs)",
+          "name": "root_dir",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "root-dir"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Move a root to another directory: its content, then machine.yml",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "path update",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
       "description": "Every organisation's sources in priority order, each by its id\n<org>/<label> (anfs/kernel; an organisation's default source is\n<org>/anfs): its state, branch, commits ahead of and behind its\nupstream, when it last fetched (--fetch makes it current, pulling\nnothing), its organisation's resolve and priority. The URL, origin,\nlayer, organisation, clone, ui, what it provides and its path are\n--json's (or --columns); anfs source show has everything about one",
       "name": "anfs.source.list",
       "paramStructure": "by-name",
@@ -63273,11 +63906,43 @@
               },
               "type": "array"
             },
+            "scratch": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "status": {
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "vms": {
+              "items": {
+                "properties": {
+                  "machines": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
             }
           },
           "type": "object"
@@ -63293,10 +63958,20 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "",
+      "description": "The job's directory; with a repo, that repo's worktree in it; with scratch,\nwhat the job throws away (in the cache, removed with the job); with vms, where\nits test VMs' pmm projects go (vms/<name>/pmm.yml). Where each is comes from\nthe paths register (anfs path list). -p makes it",
       "name": "agm.job.path",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Make the directory (scratch, vms), and its parents",
+          "name": "parents",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--parents",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -63320,7 +63995,7 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "",
+          "description": "a repo of the job, or scratch, or vms",
           "name": "repo",
           "required": false,
           "schema": {
@@ -63347,14 +64022,15 @@
           "type": "string"
         }
       },
-      "summary": "The job's directory, or one repo's worktree in it",
+      "summary": "The job's directory, one repo's worktree in it, its scratch or its VMs'",
       "x-anfs-aliases": [],
       "x-anfs-command": "job path",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
+      "x-anfs-tool": "agm",
+      "x-anfs-write-if": "parents"
     },
     {
       "description": "It needs agm's shell function (~/.config/sh/20-tools/agm.sh).",
