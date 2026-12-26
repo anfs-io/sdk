@@ -102,6 +102,20 @@ class ReadCacheTest < UiTest
     assert_equal 3, rpc.calls.size
   end
 
+  # One cache for every read through the client (the SDK's, anfs-sbfx0): a plugin's and the ui's
+  # own, and the models'; a write through the client forgets them
+  test "the client's reads share its cache, and a write through it forgets them" do
+    rpc = FakeTools.new { |method| method == "wsm.space.show" ? { "space" => "anfs" } : [] }
+
+    rpc.cached { it.wsm.space.show(space: "anfs") }
+    rpc.models.wsm.space.show(space: "anfs")
+    assert_equal 1, rpc.calls.size
+    rpc.call_streaming(rpc.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"]) }) { nil }
+    rpc.cached { it.wsm.space.show(space: "anfs") }
+
+    assert_equal %w[wsm.space.show wsm.space.show], rpc.calls.map(&:first)
+  end
+
   # After `fleet leave` in a terminal the fleet's ui showed the fleet for STALE_TTL: the read again
   # failed (in no fleet) and was never stored, so the old value stayed served
   test "a read again that the tool answers with its error forgets the value served meanwhile" do

@@ -14,6 +14,12 @@ module Anfs
       # Forget what the cache holds: something changed that the client did not write
       def changed! = cache&.clear
 
+      # Its cache from now on (an app that builds the client before its cache: the ui-kit's RPC)
+      def cache=(cache)
+        @cache = cache
+        @cached = nil
+      end
+
       # A method's result as call answers it, kept in the cache when the method is a read
       # (client.cached's calls); any other method as call
       def call_cached(method, params = {}, &)

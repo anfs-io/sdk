@@ -4,7 +4,6 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - "ruby/vendor/**/*"
-    - "model/vendor/**/*"
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
