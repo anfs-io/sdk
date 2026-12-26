@@ -32,10 +32,10 @@ class LiveTest < Minitest::Test
   def test_a_docs_stores_items
     skip "no docs store at #{docs}" unless File.directory?(docs)
 
-    rows = @client.dsm.item.list(dir: docs, columns: %w[id state])
+    rows = @client.wim.item.list(dir: docs, columns: %w[id state])
 
     refute_empty rows
-    assert(rows.all?(Anfs::SDK::Tools::Dsm::Item::ListResult))
+    assert(rows.all?(Anfs::SDK::Tools::Wim::Item::ListResult))
     assert(rows.all?(&:id), "the columns asked for are the fields given; the others are nil")
     assert(rows.all? { it.title.nil? })
   end

@@ -10,11 +10,11 @@ class RequestTest < Minitest::Test
     client = Anfs.client(exec: "/nonexistent/anfs")
 
     args = { id: "anfs-x", assignment: ["state=done"], repo: "anfs-dev/docs" }
-    request = client.request { it.dsm.item.update(**args, yes: nil) }
+    request = client.request { it.wim.item.update(**args, yes: nil) }
 
-    assert_equal Anfs::SDK::Request.of("dsm.item.update", **args), request
+    assert_equal Anfs::SDK::Request.of("wim.item.update", **args), request
     assert_equal({ "id" => "anfs-x", "assignment" => ["state=done"], "repo" => "anfs-dev/docs" }, request.params)
-    assert_equal(request, Anfs::SDK.request { it.dsm.item.update(**args) })
+    assert_equal(request, Anfs::SDK.request { it.wim.item.update(**args) })
   end
 
   def test_a_group_and_a_streaming_method_build_too
@@ -24,9 +24,9 @@ class RequestTest < Minitest::Test
   end
 
   def test_the_methods_keywords_are_checked_as_when_sending
-    assert_raises(ArgumentError) { Anfs::SDK.request { it.dsm.item.update(id: "anfs-x") } }
+    assert_raises(ArgumentError) { Anfs::SDK.request { it.wim.item.update(id: "anfs-x") } }
     assert_raises(ArgumentError) do
-      Anfs::SDK.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"], nope: 1) }
+      Anfs::SDK.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"], nope: 1) }
     end
   end
 
@@ -42,17 +42,17 @@ class RequestTest < Minitest::Test
   end
 
   def test_its_words
-    request = Anfs::SDK::Request.of("dsm.item.list", repo: "anfs-dev/docs", state: %w[draft ready])
+    request = Anfs::SDK::Request.of("wim.item.list", repo: "anfs-dev/docs", state: %w[draft ready])
 
-    assert_equal ["dsm.item.list", "repo=anfs-dev/docs", "state=draft,ready"], request.words
-    assert_equal "dsm.item.list repo=anfs-dev/docs state=draft,ready", request.to_s
+    assert_equal ["wim.item.list", "repo=anfs-dev/docs", "state=draft,ready"], request.words
+    assert_equal "wim.item.list repo=anfs-dev/docs state=draft,ready", request.to_s
   end
 
   def test_call_sends_a_request
     @client = fake_client
-    request = @client.request { it.dsm.item.list(state: "draft") }
+    request = @client.request { it.wim.item.list(state: "draft") }
 
-    expected = { "method" => "dsm.item.list", "params" => { "state" => "draft" }, "grant" => "read" }
+    expected = { "method" => "wim.item.list", "params" => { "state" => "draft" }, "grant" => "read" }
 
     assert_equal expected, @client.call(request)
   end

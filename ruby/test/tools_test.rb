@@ -11,9 +11,9 @@ class ToolsTest < Minitest::Test
   end
 
   def test_a_tools_method_sends_its_name_and_the_params_given
-    sent = @client.dsm.item.list(state: %w[draft ready], up: true)
+    sent = @client.wim.item.list(state: %w[draft ready], up: true)
 
-    expected = { "method" => "dsm.item.list", "params" => { "state" => %w[draft ready], "up" => true },
+    expected = { "method" => "wim.item.list", "params" => { "state" => %w[draft ready], "up" => true },
                  "grant" => "read" }
 
     assert_equal expected, sent
@@ -31,7 +31,7 @@ class ToolsTest < Minitest::Test
   end
 
   def test_an_unknown_param_is_refused_before_anything_is_sent
-    assert_raises(ArgumentError) { @client.dsm.item.list(no_such: 1) }
+    assert_raises(ArgumentError) { @client.wim.item.list(no_such: 1) }
   end
 
   def test_a_param_ruby_spells_otherwise_goes_by_its_wire_name
@@ -75,13 +75,13 @@ class ToolsTest < Minitest::Test
     assert_equal([nil, "anfs/kernel"], doc["methods"].map { it["x-anfs-source"] }.uniq.sort_by(&:to_s))
     # a package's anfs-<name> is its own tool, "anfs <name>" (anfs/anfsd's anfs bus)
     assert_equal "anfs bus", doc["methods"].find { it["name"] == "anfs.bus.status" }["x-anfs-tool"]
-    assert_equal "anfs/dsm", doc["methods"].find { it["name"] == "dsm.item.list" }["x-anfs-package"]
+    assert_equal "anfs/wim", doc["methods"].find { it["name"] == "wim.item.list" }["x-anfs-package"]
     assert_equal doc["methods"].map { it["x-anfs-tool"] }.uniq.sort, doc["x-anfs-tools"].keys.sort
     assert(doc["x-anfs-tools"].values.all? { !it["summary"].to_s.empty? }, "every tool has its summary")
   end
 
   def test_grants_and_the_schema_version
-    assert_equal "read", Anfs::SDK::GRANTS.fetch("dsm.item.list")
+    assert_equal "read", Anfs::SDK::GRANTS.fetch("wim.item.list")
     assert_equal "write", Anfs::SDK::GRANTS.fetch("ppm.package.install")
     assert_equal Anfs::SDK::VERSION, Anfs::SDK::SCHEMA_VERSION, "the SDK is released in lockstep with the schema's anfs"
   end
