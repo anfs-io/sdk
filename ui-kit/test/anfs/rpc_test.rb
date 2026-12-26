@@ -19,11 +19,11 @@ class RPCTest < UiTest
 
   test "reads any shape but a text result, and calls any method by name (a stack tool's) as it returns" do
     rpc = tools({ ["psm.skill.show", { "skill" => "anfs/hi" }] => { "skill" => "anfs/hi" },
-                  ["dsm.item.show", { "ref" => "notes/a.md" }] => "# A\n", "kit.serve.list" => [] })
+                  ["dsm.record.show", { "ref" => "notes/a.md" }] => "# A\n", "kit.serve.list" => [] })
 
     assert_equal "anfs/hi", rpc.read { it.psm.skill.show(skill: "anfs/hi") }.rows.skill
-    assert_equal "dsm: output was not JSON", rpc.read { it.dsm.item.show(ref: "notes/a.md") }.error
-    assert_equal "# A\n", rpc.call("dsm.item.show", ref: "notes/a.md").rows
+    assert_equal "dsm: output was not JSON", rpc.read { it.dsm.record.show(ref: "notes/a.md") }.error
+    assert_equal "# A\n", rpc.call("dsm.record.show", ref: "notes/a.md").rows
     assert_equal [], rpc.call("kit.serve.list").rows
   end
 
@@ -74,14 +74,14 @@ class RPCTest < UiTest
   end
 
   test "records a typed call as its request without sending it; the stubs check its params" do
-    request = Anfs::RPC.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs", note: nil) }
+    request = Anfs::RPC.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs", note: nil) }
 
-    assert_equal Anfs::Request.of("dsm.item.update", id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs"),
+    assert_equal Anfs::Request.of("wim.item.update", id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs"),
                  request
-    assert_equal ["dsm.item.update", "repo=anfs/docs", "id=anfs-x", "assignment=state=done"], request.words
+    assert_equal ["wim.item.update", "repo=anfs/docs", "id=anfs-x", "assignment=state=done"], request.words
     assert_nil(Anfs::RPC.request { nil })
-    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.item.update(id: "anfs-x") } }
-    assert_raises(ArgumentError) { Anfs::RPC.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"], nope: 1) } }
+    assert_raises(ArgumentError) { Anfs::RPC.request { it.wim.item.update(id: "anfs-x") } }
+    assert_raises(ArgumentError) { Anfs::RPC.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"], nope: 1) } }
   end
 
   test "is the socket in the container (ANFS_RPC_URL), else a pipe to the installed anfs rpc" do
