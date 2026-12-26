@@ -1,0 +1,55 @@
+# frozen_string_literal: true
+
+# Generated from schema/anfs.openrpc.json (<%= @schema.title %>, <%= @schema.version %>) by
+# generator/ (bin/generate model): do not edit; regenerate.
+
+module Anfs
+  module Model
+    # The <%= tool %> tool's records
+    module <%= tool_module(tool) %>
+<% list.each_with_index do |noun, i| -%>
+<%= "\n" unless i.zero? -%>
+<% docs("#{noun.summary.empty? ? noun.words.join(" ") : noun.summary} (#{noun.words.join(" ")}: its key #{noun.key})", 6).each do |line| -%>
+      <%= line %>
+<% end -%>
+      class <%= noun.class_name %> < ::Anfs::Model::Base
+        model <%= ruby(noun.words.join(".")) %>,
+              key: <%= ruby(noun.key.to_sym) %>,
+              list: <%= ruby(noun.list, 14) %>,
+              show: <%= ruby(noun.show, 14) %>,
+<% if noun.create -%>
+              create: <%= ruby(noun.create, 14) %>,
+<% end -%>
+<% if noun.update -%>
+              update: <%= ruby(noun.update, 14) %>,
+<% end -%>
+<% if noun.remove -%>
+              remove: <%= ruby(noun.remove, 14) %>,
+<% end -%>
+              scope: <%= ruby(noun.scope, 14) %>,
+              version: <%= ruby(noun.version&.to_sym) %>
+
+        attributes(
+<% AnfsSdkGenerator.wrap(noun.attributes.map { ":#{it}" }.join(", "), 88).each_with_index do |line, i| -%>
+          <%= line %><%= "," if noun.renamed.any? && i == AnfsSdkGenerator.wrap(noun.attributes.map { ":#{it}" }.join(", "), 88).size - 1 %>
+<% end -%>
+<% if noun.renamed.any? -%>
+          renamed: <%= ruby(noun.renamed.transform_keys(&:to_sym), 10) %>
+<% end -%>
+        )
+<% noun.verbs.each do |verb| -%>
+
+        # <%= verb.summary %> (<%= verb.method %>)
+<% if verb.instance -%>
+        def <%= verb.name %>(**params, &)
+          run_verb(<%= ruby(verb.method) %>, <%= ruby(verb.key_param) %>, <%= ruby(verb.scope) %>, params, &)
+        end
+<% else -%>
+        def self.<%= verb.name %>(**params, &) = client.call(<%= ruby(verb.method) %>, wire(params), &)
+<% end -%>
+<% end -%>
+      end
+<% end -%>
+    end
+  end
+end

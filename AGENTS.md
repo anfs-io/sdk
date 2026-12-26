@@ -22,11 +22,17 @@ names a stack tool.
   public in-process transport for tests, loaded only by `require "anfs/sdk/fake"`); `lib/anfs/sdk/generated/` is generated and checked in:
   never edit it, change a template or the schema and run `bin/generate`.
 
+- `model/`: the gem `anfs-model` (anfs-sbfx0): `lib/anfs/model/` its runtime by hand (Base,
+  Relation, the overrides), `lib/anfs/model/generated/` generated from the schema
+  (`generator/lib/anfs_sdk_generator/model.rb`, `templates/model/`) and checked in. Its bundle is
+  the machine's gems (`bundle install --local`): activemodel and the SDK at `../ruby`.
+
 ## When core's API changes
 
 ```sh
 bin/export-schema && bin/generate        # then review the diff of schema/ and generated/
 cd ruby && bundle exec rake              # Minitest, then RuboCop (bin/ and generator/ too)
+cd model && bundle exec rake             # the models' tests, then RuboCop
 ```
 
 ## Tests (Minitest)

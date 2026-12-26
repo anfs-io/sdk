@@ -3,14 +3,15 @@
 
 # The SDKs' generated stubs from schema/anfs.openrpc.json (generator/).
 #
-#   bin/generate                      every language into its tree (ruby/lib/anfs/sdk/generated)
+#   bin/generate                      every language into its tree (ruby/lib/anfs/sdk/generated,
+#                                     model/lib/anfs/model/generated: anfs-model's models)
 #   bin/generate ruby --out DIR       one language, into DIR (the drift test's temp dir)
 
 require "optparse"
 require_relative "../generator/lib/anfs_sdk_generator"
 
 ROOT = File.expand_path("..", __dir__)
-TARGETS = { "ruby" => "ruby/lib/anfs/sdk/generated" }.freeze
+TARGETS = { "ruby" => "ruby/lib/anfs/sdk/generated", "model" => "model/lib/anfs/model/generated" }.freeze
 
 out = nil
 schema = File.join(ROOT, "schema", "anfs.openrpc.json")

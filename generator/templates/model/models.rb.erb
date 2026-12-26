@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+# Generated from schema/anfs.openrpc.json (<%= @schema.title %>, <%= @schema.version %>) by
+# generator/ (bin/generate model): do not edit; regenerate.
+
+<% models.map(&:tool).uniq.each do |tool| -%>
+require_relative "<%= tool %>"
+<% end -%>
+
+module Anfs
+  # A noun one tool alone has, by its own name (Anfs::Space is Anfs::Model::Wsm::Space)
+<% aliases(models).each do |name, target| -%>
+  <%= name %> = <%= target %>
+<% end -%>
+end

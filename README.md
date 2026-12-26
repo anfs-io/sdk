@@ -9,6 +9,7 @@ uses anfs's tools as methods rather than the wire. One schema, exported from anf
 | `schema/anfs.openrpc.json` | the API's methods as the installed anfs serves them |
 | `generator/` | the generator and its ERB templates, one directory per language |
 | `ruby/` | the gem `anfs-sdk`: [ruby/README.md](ruby/README.md) |
+| `model/` | the gem `anfs-model`: ActiveModel models over it, generated too: [model/README.md](model/README.md) |
 
 Python and TypeScript come later, from the same schema and generator.
 

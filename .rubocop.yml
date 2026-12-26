@@ -4,6 +4,7 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - "ruby/vendor/**/*"
+    - "model/vendor/**/*"
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
@@ -23,6 +24,8 @@ Metrics:
   Exclude:
     - "ruby/lib/anfs/sdk/generated/**/*"
     - "ruby/test/**/*"
+    - "model/lib/anfs/model/generated/**/*"
+    - "model/test/**/*"
 
 # A command's params are the schema's names (-n, -f): the generated keywords keep them
 Naming/MethodParameterName:
@@ -33,6 +36,7 @@ Naming/MethodParameterName:
 Naming/FileName:
   Exclude:
     - "ruby/lib/anfs-sdk.rb"
+    - "model/lib/anfs-model.rb"
 
 # A transport's read loop and a generator's docs read better whole than split to the defaults
 Metrics/AbcSize:
