@@ -44375,7 +44375,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space). --json's sources are the\nsources each space works on (its source: entries, linked in), by path:\nsource, name, dir (the source's clone), status (the link's).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
       "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
@@ -44849,6 +44849,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose sources matches: globs (--sources=GLOBS)",
+          "name": "sources",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sources",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -45080,6 +45100,12 @@
                     ]
                   },
                   "sections": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "sources": {
                     "type": [
                       "object",
                       "null"
