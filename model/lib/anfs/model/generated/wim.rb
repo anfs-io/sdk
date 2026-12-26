@@ -16,7 +16,7 @@ module Anfs
                 filters: %w[
                   id alias kind state progress unit title path needs needs_line needs_at blocks
                   aliases created closed priority assignee tags repos merged unmerged branches
-                  commits tasks_done tasks_total url store blocked blocked_by depth unblocks
+                  commits tasks_done tasks_total url store blocked blocked_by depth unblocks version
                 ],
                 options: %w[
                   unblocked after_item up at repo space sort columns limit after offset dir
@@ -39,18 +39,20 @@ module Anfs
               update: {
                 method: "wim.item.update",
                 key: "id",
-                params: %w[repo space no_commit message trailer note yes id assignment],
+                params: %w[
+                  repo space no_commit message trailer note if yes id assignment
+                ],
                 assignment: "assignment",
-                if: nil
+                if: "if"
               },
               scope: %w[repo space],
-              version: nil
+              version: :version
 
         attributes(
           :after, :alias, :aliases, :assignee, :blocked, :blocked_by, :blocks, :branches, :closed,
           :commits, :created, :depth, :id, :kind, :merged, :needs, :needs_at, :needs_line, :path,
           :priority, :progress, :repos, :state, :store, :tags, :tasks_done, :tasks_total, :title,
-          :unblocks, :unit, :unmerged, :url, :attached_to, :backlinks, :body, :catalog,
+          :unblocks, :unit, :unmerged, :url, :version, :attached_to, :backlinks, :body, :catalog,
           :commit_log, :date, :decision_makers, :decisions, :description, :documents, :features,
           :fields, :files, :frozen, :generated, :items, :justifies, :linked_from, :links_to,
           :refs, :sections, :status, :superseded_by, :supersedes, :type, :updated, :verified

@@ -45008,7 +45008,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space). --json's sources are the\nsources each space works on (its source: entries, linked in), by path:\nsource, name, dir (the source's clone), status (the link's).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space). --json's sources are the\nsources each space works on (its source: entries, linked in), by path:\nsource, name, dir (the source's clone), status (the link's); version its\nspace.yml's blob (what a command that rewrites it takes as --if).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
       "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
@@ -45502,6 +45502,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
+          "name": "version",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--version",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -45768,6 +45788,12 @@
                       "null"
                     ]
                   },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "wrong": {
                     "type": [
                       "string",
@@ -45797,7 +45823,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written. The other packages' blocks are theirs (sections:\ndsm.stores, agm.hooks, ...); parent, stamp and sections are wsm ls --json's",
+      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written, and its version (--json: space.yml's blob). The other\npackages' blocks are theirs (sections: dsm.stores, agm.hooks, ...); parent,\nstamp, sections and version are wsm ls --json's too",
       "name": "wsm.space.show",
       "paramStructure": "by-name",
       "params": [
@@ -46087,6 +46113,12 @@
               ]
             },
             "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
               "type": [
                 "string",
                 "null"
@@ -90281,7 +90313,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --repo's or --space's, else the current directory's (FORMAT.md).\nALIAS is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --assignee 'agent*';\n--sort=priority, --columns. --json has every key (blocked, blocked_by, depth and\nunblocks derived from after:, FORMAT.md 7.1; url its page in the anfs ui). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --repo's or --space's, else the current directory's (FORMAT.md).\nALIAS is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepos:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --assignee 'agent*';\n--sort=priority, --columns. --json has every key (blocked, blocked_by, depth and\nunblocks derived from after:, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -90995,6 +91027,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
+          "name": "version",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--version",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -91314,6 +91366,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -91338,7 +91396,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), an alias (falcon, machines/09: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, date, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter); a unit's catalog,\nfeatures (its rows: wim feature list has every column), items, documents\nand body. url: its page in the anfs ui (DSM_UI_URL; a catalog's row: its\nunit's page); --url prints only that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).",
+      "description": "REF is an id (anfs-7k3q), an alias (falcon, machines/09: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, date, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter); a unit's catalog,\nfeatures (its rows: wim feature list has every column), items, documents\nand body. url: its page in the anfs ui (DSM_UI_URL; a catalog's row: its\nunit's page); --url prints only that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -92021,6 +92079,12 @@
               ]
             },
             "verified": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
               "type": [
                 "string",
                 "null"
@@ -94678,7 +94742,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed:\n(done, dropped; taken out otherwise) and a line in its ## Log (the date,\nwho, --note); done is refused while the item's commits are on a branch not\nmerged (it names the branch), and warned of when no commit in the space's\nrepos names it yet. priority 0 (highest) to 4; assignee an actor; unit a\nunit's id; after item ids, comma-separated (each must be an item); tags\ncomma-separated words; alias its names, comma-separated (FORMAT.md 2.4:\nnone another active item has; the word it is said by first). An empty\nvalue, or -, takes the field out. A closed item made active again keeps its\nalias unless an active item has it now: then it is given a new one. Its\nunit's list of items is rewritten (both units' when unit changes).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed:\n(done, dropped; taken out otherwise) and a line in its ## Log (the date,\nwho, --note); done is refused while the item's commits are on a branch not\nmerged (it names the branch), and warned of when no commit in the space's\nrepos names it yet. priority 0 (highest) to 4; assignee an actor; unit a\nunit's id; after item ids, comma-separated (each must be an item); tags\ncomma-separated words; alias its names, comma-separated (FORMAT.md 2.4:\nnone another active item has; the word it is said by first). An empty\nvalue, or -, takes the field out. A closed item made active again keeps its\nalias unless an active item has it now: then it is given a new one. Its\nunit's list of items is rewritten (both units' when unit changes).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [
@@ -94778,6 +94842,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--note",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Only if the item is at this version (75 when not)",
+          "name": "if",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "version",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--if",
           "x-anfs-param": "value"
         },
         {
