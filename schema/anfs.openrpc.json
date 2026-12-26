@@ -40075,7 +40075,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Make the host's networks from ~/.config/pmm/networks.yml. A machine's\nnetworks are made with it; a project's own with its machines",
+      "description": "Make the host's networks from ~/.config/anfs/tools/pmm/networks.yml. A machine's\nnetworks are made with it; a project's own with its machines",
       "name": "pmm.network.install",
       "paramStructure": "by-name",
       "params": [
@@ -48709,7 +48709,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/wsm/space.schema.yml, with each installed package's block\nschema): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. Each package's block is checked against its package's\nschema (package.yml meta: section:); a block whose package is not installed\nhere is a warning, kept; the old shape is an error (wsm migrate). Two checks\ndown the tree (anfs-r43pk): the guard's except names only the space's own\nrepositories (another space's is an error: its own space.yml states it, wsm\nmigrate moves it), and a policy (lib/anfs/policies: the guard's level,\nanfsd.approvals) a subspace tightens only: a looser value than a space above\nstates is a warning (not applied: the stricter stands, wsm policy ls), an\nerror where its reader takes each space's own yet. Exit 1 on an error",
+      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/anfs/tools/wsm/space.schema.yml, with each installed package's block\nschema): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. Each package's block is checked against its package's\nschema (package.yml meta: section:); a block whose package is not installed\nhere is a warning, kept; the old shape is an error (wsm migrate). Two checks\ndown the tree (anfs-r43pk): the guard's except names only the space's own\nrepositories (another space's is an error: its own space.yml states it, wsm\nmigrate moves it), and a policy (lib/anfs/policies: the guard's level,\nanfsd.approvals) a subspace tightens only: a looser value than a space above\nstates is a warning (not applied: the stricter stands, wsm policy ls), an\nerror where its reader takes each space's own yet. Exit 1 on an error",
       "name": "wsm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -64043,7 +64043,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Create one candidate: a line appended to\n~/.local/state/agm/interactions/<YYYY-MM>.jsonl, with the space it is run\nfrom and the session. Changes nothing else and asks nobody. In a\ndispatched run it prints the line instead (a warning, exit 0)",
+      "description": "Create one candidate: a line appended to\n~/.local/state/anfs/tools/agm/interactions/<YYYY-MM>.jsonl, with the space it is run\nfrom and the session. Changes nothing else and asks nobody. In a\ndispatched run it prints the line instead (a warning, exit 0)",
       "name": "agm.interaction.create",
       "paramStructure": "by-name",
       "params": [
@@ -71392,7 +71392,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The index (anfs-adru2) is a SQLite database of the source in dsm's cache\n($XDG_CACHE_HOME/dsm/<store id>.sqlite3), never in the repo: its items,\nunits and catalogs, documents, attachments, Q&A questions, the project's\ncommits (and their Dsm-Item trailers) and the event log's lines of its\nspaces; bodies, titles, questions and commit subjects in FTS5. Each row is\nstamped with the git blob (and commit) it came from. Git is the truth: it\nholds nothing that cannot be read again, and deleting it loses nothing. Every\nread (dsm list, the ui's lists) brings it current first, reading only what\nchanged; this does so now and says what it read: --json db, source, version\n(the store's, as dsm count gives it: it moves whenever its records may have;\nwhat a tool keeps what it derived from them under), read and the rows' counts.\n--rebuild builds it from nothing; --check says whether it is current (exit 1\nwhen not), changing nothing; --path prints its file.\ndsm index show [dir]: per store (the source's and each above it; --here:\nits own), its state: where it is, whether it is current, its schema, size\nand rows by type, and its last build's time and kind; --json. Changes\nnothing.",
+      "description": "The index (anfs-adru2) is a SQLite database of the source in dsm's cache\n($XDG_CACHE_HOME/anfs/tools/dsm/<store id>.sqlite3), never in the repo: its items,\nunits and catalogs, documents, attachments, Q&A questions, the project's\ncommits (and their Dsm-Item trailers) and the event log's lines of its\nspaces; bodies, titles, questions and commit subjects in FTS5. Each row is\nstamped with the git blob (and commit) it came from. Git is the truth: it\nholds nothing that cannot be read again, and deleting it loses nothing. Every\nread (dsm list, the ui's lists) brings it current first, reading only what\nchanged; this does so now and says what it read: --json db, source, version\n(the store's, as dsm count gives it: it moves whenever its records may have;\nwhat a tool keeps what it derived from them under), read and the rows' counts.\n--rebuild builds it from nothing; --check says whether it is current (exit 1\nwhen not), changing nothing; --path prints its file.\ndsm index show [dir]: per store (the source's and each above it; --here:\nits own), its state: where it is, whether it is current, its schema, size\nand rows by type, and its last build's time and kind; --json. Changes\nnothing.",
       "name": "dsm.index",
       "paramStructure": "by-name",
       "params": [
