@@ -51,15 +51,18 @@ module AnfsSdkGenerator
       Ruby.instance_variable_set(:@schema, schema)
       models = schema.tools.each_value.flat_map { nouns(it) }
       out = {}
-      models.group_by(&:tool).each { |tool, list| out["#{tool}.rb"] = render("tool.rb", binding) }
+      models.group_by(&:tool).each { |tool, list| out["#{tool}.rb"] = tool_file(tool, list) }
       out["models.rb"] = render("models.rb", binding)
       out
     end
 
+    # A tool's file: its nouns (list, the template's), in Anfs::Model::<Tool>
+    def tool_file(tool, list) = render("tool.rb", binding)
+
     # One model: its noun's words, tool, the names it is defined by, its spec and its verbs
     Noun = Data.define(:words, :tool, :class_name, :alias_name, :key, :list, :show, :create, :update,
                        :remove, :scope, :version, :attributes, :renamed, :verbs, :summary)
-    Verb = Data.define(:name, :method, :key_param, :scope, :summary, :instance)
+    Verb = Data.define(:name, :rpc, :key_param, :scope, :summary, :instance)
 
     def nouns(node)
       own = node.methods.map(&:leaf)
@@ -68,40 +71,54 @@ module AnfsSdkGenerator
     end
 
     def noun(node)
-      words = node.words
-      return if NOT_RECORDS.include?(words.last)
+      return if NOT_RECORDS.include?(node.words.last)
 
       methods = node.methods.to_h { [it.leaf, it] }
-      list = methods.fetch("list")
-      show = methods.fetch("show")
-      override = OVERRIDES.fetch(words.join("."), {})
-      args = show.params.select(&:arg)
-      return unless args.size == 1
-
-      key_param = args.first.name
-      rows = fields(list)
-      detail = fields(show)
-      key = override[:key] || key_field(key_param, rows)
+      override = OVERRIDES.fetch(node.words.join("."), {})
+      key_param, key = keys_of(methods, override)
       return unless key
 
-      filters = list.params.map(&:name).select { rows.include?(it) } - HOW
-      options = list.params.map(&:name) - filters - %w[yes streaming]
-      scope = (list.params.map(&:name) & show.params.map(&:name)) - filters - [key_param] - HOW
-      all = (rows + detail).uniq
-      renamed = all.select { INSTANCE_TAKEN.include?(it) || Base::RESERVED.include?(it) }
-                   .to_h { [it, "#{it}_field"] }
-      version = override[:version] || ("version" if all.include?("version"))
-      keys = [key_param, key, *[methods["update"], methods["remove"]].compact.map { key_arg(it) }].compact.uniq
-      verbs = (methods.keys - %w[list show create update remove]).map { verb(methods[it], keys, scope) }
-      Noun.new(words:, tool: words.first, class_name: class_name(node, override), alias_name: nil,
-               key:, list: { method: list.name, filters:, options: },
-               show: { method: show.name, key: key_param, params: names(show) },
-               create: methods["create"] && create_spec(methods["create"], [key_param, key]),
-               update: methods["update"] && update_spec(methods["update"]),
-               remove: methods["remove"] && { method: methods["remove"].name, key: key_arg(methods["remove"]),
-                                              params: names(methods["remove"]) },
-               scope:, version:, attributes: all.map { renamed.fetch(it, it) }, renamed:, verbs:,
-               summary: list.summary)
+      reads = reads(methods, key_param)
+      Noun.new(words: node.words, tool: node.words.first, class_name: class_name(node, override), alias_name: nil,
+               key:, **reads.slice(:list, :show, :scope, :attributes, :renamed),
+               **writes(methods, key_param, key), version: override[:version] || reads[:version],
+               verbs: verbs(methods, [key_param, key], reads[:scope]), summary: methods["list"].summary)
+    end
+
+    # The show's one argument, and the key's field it names (none: no model)
+    def keys_of(methods, override)
+      args = methods.fetch("show").params.select(&:arg)
+      return [] unless args.size == 1
+
+      key_param = args.first.name
+      [key_param, override[:key] || key_field(key_param, fields(methods.fetch("list")))]
+    end
+
+    # Its list's filters and options, its show, its scope, its fields (a reserved one renamed)
+    def reads(methods, key_param)
+      list, show = methods.values_at("list", "show")
+      rows = fields(list)
+      filters = names(list).select { rows.include?(it) } - HOW
+      all = (rows + fields(show)).uniq
+      renamed = all.select { INSTANCE_TAKEN.include?(it) || Base::RESERVED.include?(it) }.to_h { [it, "#{it}_field"] }
+      { list: { method: list.name, filters:, options: names(list) - filters - %w[yes streaming] },
+        show: { method: show.name, key: key_param, params: names(show) },
+        scope: (names(list) & names(show)) - filters - [key_param] - HOW,
+        attributes: all.map { renamed.fetch(it, it) }, renamed:, version: ("version" if all.include?("version")) }
+    end
+
+    def writes(methods, key_param, key)
+      remove = methods["remove"]
+      { create: methods["create"] && create_spec(methods["create"], [key_param, key]),
+        update: methods["update"] && update_spec(methods["update"]),
+        remove: remove && { method: remove.name, key: key_arg(remove), params: names(remove) } }
+    end
+
+    # Its other verbs; one is the record's when an argument is a key (the show's, the update's,
+    # the remove's or the key's field)
+    def verbs(methods, keys, scope)
+      keys = [*keys, *methods.values_at("update", "remove").compact.map { key_arg(it) }].compact.uniq
+      (methods.keys - %w[list show create update remove]).map { verb(methods[it], keys, scope) }
     end
 
     # A verb: on the record when one of its arguments is the key (the show's, the update's or
@@ -111,7 +128,7 @@ module AnfsSdkGenerator
       taken = arg ? INSTANCE_TAKEN : CLASS_TAKEN
       name = Ruby.method_name(method)
       name = "#{name}_" if taken.include?(name)
-      Verb.new(name:, method: method.name, key_param: arg&.name, scope: scope & names(method),
+      Verb.new(name:, rpc: method.name, key_param: arg&.name, scope: scope & names(method),
                summary: method.summary, instance: !arg.nil?)
     end
 

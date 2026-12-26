@@ -70,7 +70,9 @@ module Anfs
               key: :repository,
               list: {
                 method: "wsm.repo.list",
-                filters: %w[repository status url ahead space path dir name],
+                filters: %w[
+                  repository status url ahead space path dir name source source_dir
+                ],
                 options: %w[sort columns limit after offset spec]
               },
               show: {
@@ -85,7 +87,8 @@ module Anfs
               version: nil
 
         attributes(
-          :ahead, :dir, :name, :path, :repository, :space, :status, :url, :id
+          :ahead, :dir, :name, :path, :repository, :source, :source_dir, :space, :status, :url,
+          :id
         )
 
         # Clone the repositories installed spaces declare (wsm.repo.install)

@@ -39,13 +39,13 @@ module Anfs
         )
 <% noun.verbs.each do |verb| -%>
 
-        # <%= verb.summary %> (<%= verb.method %>)
+        # <%= verb.summary %> (<%= verb.rpc %>)
 <% if verb.instance -%>
         def <%= verb.name %>(**params, &)
-          run_verb(<%= ruby(verb.method) %>, <%= ruby(verb.key_param) %>, <%= ruby(verb.scope) %>, params, &)
+          run_verb(<%= ruby(verb.rpc) %>, <%= ruby(verb.key_param) %>, <%= ruby(verb.scope) %>, params, &)
         end
 <% else -%>
-        def self.<%= verb.name %>(**params, &) = client.call(<%= ruby(verb.method) %>, wire(params), &)
+        def self.<%= verb.name %>(**params, &) = client.call(<%= ruby(verb.rpc) %>, wire(params), &)
 <% end -%>
 <% end -%>
       end
