@@ -45164,7 +45164,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written. The other packages' blocks are theirs (sections:\ndsm.stores, agm.hooks, ...); parent, stamp and sections are wsm ls --json's",
+      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name; a source linked in too,\nits source named), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written. The other packages' blocks are theirs (sections:\ndsm.stores, agm.hooks, ...); parent, stamp and sections are wsm ls --json's",
       "name": "wsm.space.show",
       "paramStructure": "by-name",
       "params": [
@@ -46415,7 +46415,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url).",
+      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url). A space's own repositories: a\nsource linked into it (a source: entry) is anfs source's (anfs source ls),\nleft out of every repo command.",
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
@@ -46589,46 +46589,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose source matches: globs (--source=GLOBS)",
-          "name": "source",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--source",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose source_dir matches: globs (--source_dir=GLOBS)",
-          "name": "source_dir",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--source_dir",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -46787,18 +46747,6 @@
                       "null"
                     ]
                   },
-                  "source": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "source_dir": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
                   "space": {
                     "type": [
                       "string",
@@ -46840,7 +46788,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Clone what the installed spaces under SPEC declare and is missing (none:\nthe active space and its subspaces), or the one REPOSITORY (as repo list\nnames it); nothing is pulled. A source: entry's source is cloned where\nanfs keeps it, and linked",
+      "description": "Clone what the installed spaces under SPEC declare and is missing (none:\nthe active space and its subspaces), or the one REPOSITORY (as repo list\nnames it); nothing is pulled. A source: entry is anfs source's and not\nlisted, but its link is made when it is missing, its source cloned where\nanfs keeps it first when it is not cloned yet",
       "name": "wsm.repo.install",
       "paramStructure": "by-name",
       "params": [
@@ -46916,7 +46864,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A space's own repositories only: a\nsource: entry (a source linked into the space) is pushed by anfs source\npush, and naming one says so.",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A space's own repositories only: a\nsource: entry (a source linked into the space) is pushed by anfs source\npush.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
@@ -47284,7 +47232,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Move REPOSITORY (as repo list names it, or a bare name from the directory)\nto SPACE: its entry leaves its space's space.yml for SPACE's, comments and\nkeys kept, and its clone moves in one rename, so its uncommitted changes,\nstashes, branches and worktrees go with it (the worktrees elsewhere are\nrepaired). A source: entry's link moves; the source stays where anfs keeps\nit. Refused when something is at the new place, or it is on another\nfilesystem. As mv: silent when it is done, -v says each step as it is\ndone, -n each step it would take; it asks first only with -i. --commit\ncommits the two space.yml in their sources",
+      "description": "Move REPOSITORY (as repo list names it, or a bare name from the directory)\nto SPACE: its entry leaves its space's space.yml for SPACE's, comments and\nkeys kept, and its clone moves in one rename, so its uncommitted changes,\nstashes, branches and worktrees go with it (the worktrees elsewhere are\nrepaired). A source: entry is anfs source's, never moved. Refused when\nsomething is at the new place, or it is on another filesystem. As mv: silent when it is done, -v says each step as it is\ndone, -n each step it would take; it asks first only with -i. --commit\ncommits the two space.yml in their sources",
       "name": "wsm.repo.move",
       "paramStructure": "by-name",
       "params": [
@@ -47400,7 +47348,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC (none: the active space's), or the one\nREPOSITORY (as repo list names it), and its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
+      "description": "Each repository under SPEC (none: the active space's), or the one\nREPOSITORY (as repo list names it), and its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned. A source: entry is anfs source's: its\nid is the source's (anfs source ls)",
       "name": "wsm.repo.show",
       "paramStructure": "by-name",
       "params": [
@@ -71526,7 +71474,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root, one a store: FORMAT.md 2.13), note (notes/), or one\nof the project's types (docs.types, at docs.<type>.dir). --from: the whole\ndocument as a tool writes it (also report, release, context: reports/,\nreleases/, context/), checked; --name its file (default: the title's slug).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: path, type, exists, url; 73 as the write).\n--attach research|review|findings <id> [description]: a typed attachment of\nthe record (<id>-<slug>.<type>.md beside it), its description given.",
+      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root, one a store: FORMAT.md 2.13), note (notes/), or one\nof the project's types (docs.types, at docs.<type>.dir). --from: the whole\ndocument as a tool writes it (also report, release, context: reports/,\nreleases/, context/), checked; --name its file (default: the title's slug).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: path, type, exists, url; 73 as the write).\n--attach <type> <id> [description]: an attachment of the record beside it.",
       "name": "dsm.doc.create",
       "paramStructure": "by-name",
       "params": [
@@ -71546,7 +71494,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "research, review or findings: an attachment of the id given",
+          "description": "research, review or findings: of the id given",
           "name": "attach",
           "required": false,
           "schema": {
@@ -97870,7 +97818,7 @@
       "package": "anfs/wsm",
       "source": "anfs/kernel",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0-dev.2"
     }
   }
 }
