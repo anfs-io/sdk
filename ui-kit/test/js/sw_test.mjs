@@ -7,7 +7,7 @@ import vm from "node:vm"
 // (outside a service worker it adds no listener)
 const context = vm.createContext({ URL })
 vm.runInContext(readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8"), context)
-const { hashedAsset, safeLink, notice, route } = context
+const { hashedAsset, safeLink, notice, route, badgeOf, applyBadge } = context
 const origin = "https://box.tail.ts.net"
 
 test("keeps only the assets by content", () => {
@@ -43,4 +43,20 @@ test("a push's title and link; a default title", () => {
     { title: "anfs: 2 approvals waiting", link: "/admin" })
   assert.deepEqual({ ...notice({}, origin) }, { title: "anfs", link: "/" })
   assert.equal(notice({ title: "x".repeat(500) }, origin).title.length, 200)
+})
+
+test("a push's app_badge: a whole number, 0 clears; anything else leaves the icon", async () => {
+  assert.equal(badgeOf({ title: "t", app_badge: 3 }), 3)
+  assert.equal(badgeOf({ app_badge: 0 }), 0)
+  for (const bad of [undefined, -1, 2.5, "3", null]) assert.equal(badgeOf({ app_badge: bad }), null)
+  assert.equal(badgeOf(null), null)
+
+  const calls = []
+  const nav = { setAppBadge: async (n) => calls.push(["set", n]), clearAppBadge: async () => calls.push(["clear"]) }
+  assert.equal(await applyBadge(nav, 3), "set")
+  assert.equal(await applyBadge(nav, 0), "cleared")
+  assert.equal(await applyBadge(nav, null), "none")
+  assert.deepEqual(calls, [["set", 3], ["clear"]])
+  assert.equal(await applyBadge({}, 3), "none")
+  assert.equal(await applyBadge({ setAppBadge: async () => { throw new Error("denied") } }, 3), "none")
 })
