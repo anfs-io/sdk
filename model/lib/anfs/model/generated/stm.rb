@@ -1,30 +1,30 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.1) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
   module Model
     # The stm tool's records
     module Stm
-      # Every stack in every source: STACK STATUS VERSION (stm: its key stack)
+      # Every stack in every source: STACK STATUS VERSION (stm stack: its key stack)
       class Stack < ::Anfs::Model::Base
-        model "stm",
+        model "stm.stack",
               key: :stack,
               list: {
-                method: "stm.list",
+                method: "stm.stack.list",
                 filters: %w[stack status version],
                 options: %w[sort columns limit after offset pattern]
               },
               show: {
-                method: "stm.show",
+                method: "stm.stack.show",
                 key: "stack",
                 params: %w[
                   yes resource kind declared actual from sort columns limit after offset stack
                 ]
               },
               remove: {
-                method: "stm.remove",
+                method: "stm.stack.remove",
                 key: "stack",
                 params: %w[dry_run yes target stack]
               },
@@ -35,14 +35,14 @@ module Anfs
           :stack, :status, :version, :actual, :declared, :from, :kind, :resource
         )
 
-        # Install stacks, and the stacks they depend on (stm.install)
+        # Install stacks, and the stacks they depend on (stm.stack.install)
         def install(**params, &)
-          run_verb("stm.install", "stack", [], params, &)
+          run_verb("stm.stack.install", "stack", [], params, &)
         end
 
-        # Print a stack's directory (stm.path)
+        # Print a stack's directory (stm.stack.path)
         def path(**params, &)
-          run_verb("stm.path", "stack", [], params, &)
+          run_verb("stm.stack.path", "stack", [], params, &)
         end
       end
 

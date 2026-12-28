@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.1) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -127,7 +127,7 @@ module Anfs
         end
       end
 
-      # The docs stores: STORE SPACE KIND SOURCE REPOS (dsm store: its key store)
+      # The document stores: STORE SPACE KIND SOURCE REPOS (dsm store: its key store)
       class Store < ::Anfs::Model::Base
         model "dsm.store",
               key: :store,
@@ -153,12 +153,12 @@ module Anfs
           :priorities, :register, :unresolved
         )
 
-        # Print a docs store's directory (dsm.store.path)
+        # Print a document store's directory (dsm.store.path)
         def path(**params, &)
           run_verb("dsm.store.path", "store", [], params, &)
         end
 
-        # Change to a docs store's directory (needs the shell function) (dsm.store.cd)
+        # Change to a document store's directory (needs the shell function) (dsm.store.cd)
         def cd(**params, &)
           run_verb("dsm.store.cd", "store", [], params, &)
         end

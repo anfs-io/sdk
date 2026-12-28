@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.1) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -53,7 +53,7 @@ module Anfs
               key: :kind,
               list: {
                 method: "anfs.kind.list",
-                filters: %w[kind type noun tool manifest package flags],
+                filters: %w[kind type noun tool manifest package flags path],
                 options: %w[sort columns limit after offset pattern]
               },
               show: {
@@ -65,7 +65,7 @@ module Anfs
               version: nil
 
         attributes(
-          :flags, :kind, :manifest, :noun, :package, :tool, :type, :summary
+          :flags, :kind, :manifest, :noun, :package, :path, :tool, :type, :summary
         )
       end
 

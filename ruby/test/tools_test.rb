@@ -53,7 +53,7 @@ class ToolsTest < Minitest::Test
   end
 
   def test_the_apis_own_methods
-    assert_equal "anfs.version", @client.request { it.anfs.version }.method
+    assert_equal "anfs.version.show", @client.request { it.anfs.version.show }.method
     assert_equal "rpc.discover", @client.rpc.discover["method"], "its result is open: the JSON as it is"
     refute_respond_to @client.anfs, :run, "anfs.run is gone: a tool's method instead"
   end

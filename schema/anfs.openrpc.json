@@ -127,7 +127,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.52.0-dev.1"
+    "version": "0.52.0-dev.2"
   },
   "methods": [
     {
@@ -148,7 +148,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "name": "anfs.version",
+      "name": "anfs.version.show",
       "paramStructure": "by-name",
       "params": [],
       "result": {
@@ -186,7 +186,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "name": "anfs.detach",
+      "name": "anfs.call.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -213,7 +213,7 @@
           }
         },
         {
-          "description": "Lowercase letters, digits and -: anfs.detached asks by it",
+          "description": "Lowercase letters, digits and -: anfs.call.show asks by it",
           "name": "name",
           "required": false,
           "schema": {
@@ -231,10 +231,10 @@
         }
       ],
       "result": {
-        "name": "detached",
+        "name": "call",
         "schema": {
           "properties": {
-            "detached": {
+            "name": {
               "type": "string"
             }
           },
@@ -249,7 +249,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "name": "anfs.detached",
+      "name": "anfs.call.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -261,7 +261,7 @@
         }
       ],
       "result": {
-        "name": "status",
+        "name": "call",
         "schema": {
           "properties": {
             "command": {
@@ -269,9 +269,6 @@
                 "type": "string"
               },
               "type": "array"
-            },
-            "detached": {
-              "type": "string"
             },
             "ended": {
               "type": "integer"
@@ -281,6 +278,9 @@
             },
             "exit": {
               "type": "integer"
+            },
+            "name": {
+              "type": "string"
             },
             "status": {
               "enum": [
@@ -1621,7 +1621,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Every kind anfs keeps, core's (lib/anfs/kinds) then those the installed\npackages declare (package.yml meta: kinds): its name (a source's folder,\nor a docs store's word), its class (resource: a definition in a source,\none folder each holding its manifest; record: a dsm type in a space's\ndocs store; state: a machine's working data a tool keeps), the noun of\none, the tool that owns it, its manifest, its flags (installed, nested,\nentries) and the package that declares it. Every name is a space's\nresource in the ui's URLs: no space may be called one",
+      "description": "Every kind anfs keeps, core's (lib/anfs/kinds) then those the installed\npackages declare (package.yml meta: kinds): its name (a source's folder,\nor a document store's word), its class (resource: a definition in a source,\none folder each holding its manifest; record: a dsm type in a space's\ndocument store; state: a machine's working data a tool keeps), the noun of\none, the tool that owns it, its manifest, its flags (installed, nested,\nentries) and the package that declares it. Every name is a space's\nresource in the ui's URLs: no space may be called one",
       "name": "anfs.kind.list",
       "paramStructure": "by-name",
       "params": [
@@ -1772,6 +1772,26 @@
             ]
           },
           "x-anfs-option": "--flags",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--path",
           "x-anfs-param": "filter"
         },
         {
@@ -1947,6 +1967,12 @@
                       "null"
                     ]
                   },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "tool": {
                     "type": [
                       "string",
@@ -2051,6 +2077,12 @@
                 "null"
               ]
             },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "summary": {
               "type": [
                 "string",
@@ -2083,7 +2115,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The paths register (lib/anfs/paths, anfs-61j5z): where every activity's\nfiles go, one row per activity, base and template. A tool, a source, a\nspace and a job each have a directory, and a job's scratch and test VMs\nare under the job, so ending it removes them. Each starts at a root (a\nbase's first directory: data.jobs, cache.scratch, config.tools), the one\nthing a machine may move. LAYER says where the root's directory came from:\nenvironment (ANFS_<BASE>_<WORD>_HOME), machine (machine.yml's paths:, set\nby anfs path update) or register. No tool or agent chooses a directory:\nit asks anfs path show",
+      "description": "The paths register (lib/anfs/paths, anfs-61j5z): where every activity's\nfiles go, one row per activity, base and template. A tool, a source and\nan organisation each have a directory; what an organisation runs here\n(its spaces, jobs, machines and containers) is in its own, and a job's\nscratch and test VMs are under the job, so ending it removes them. Each\nstarts at a root (a base's first directory: data.organizations,\ncache.images, config.tools), the one thing a machine may move. LAYER says where the root's directory came from:\nenvironment (ANFS_<BASE>_<WORD>_HOME), machine (machine.yml's paths:, set\nby anfs path update) or register. No tool or agent chooses a directory:\nit asks anfs path show",
       "name": "anfs.path.list",
       "paramStructure": "by-name",
       "params": [
@@ -2496,7 +2528,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "The directory of an activity of the paths register (anfs path list): a\ntool's own (--tool, or its name; --config, --data, --state or --cache:\nthe base, config by default), a source's (<org>/<label>), a space's (its\nid), a job's (--job, or its name), a job's scratch (--job; a name\nwithout one) or a test VM's pmm project (--job and its name). A value\nnot given ends the path before it: anfs path show job is the jobs root,\nanfs path show vm --job J the job's vms/. The layer it came from is on\nstderr at a terminal, and in --json",
+      "description": "The directory of an activity of the paths register (anfs path list): a\ntool's own (--tool, or its name; --config, --data, --state or --cache:\nthe base, config by default), a source's (<org>/<label>), an\norganisation's (its name), a space's (its path, <org>/<rest>), a job's\n(--job, or its name: its organisation is the one that has it), a job's\nscratch (--job; a name without one), a test VM's pmm project (--job and\nits name), a machine's or a container's (--org and its name) or a built\nimage's (<org>/<name>/<arch>). A value not given ends the path before it:\nanfs path show organization is the organisations' root, anfs path show\nvm --job J the job's machines/. The layer it came from is on\nstderr at a terminal, and in --json",
       "name": "anfs.path.show",
       "paramStructure": "by-name",
       "params": [
@@ -2513,6 +2545,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The organisation it is in (a machine's, a container's)",
+          "name": "org",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "ORG",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--org",
           "x-anfs-param": "value"
         },
         {
@@ -2590,7 +2637,7 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "tool, source, space, job, scratch or vm",
+          "description": "tool, source, organization, space, job, scratch, vm, machine, container or image",
           "name": "activity",
           "required": true,
           "schema": {
@@ -2603,7 +2650,7 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "the activity's own name (a tool, <org>/<label>, a space, a job, a scratch's or a VM's)",
+          "description": "the activity's own name (a tool, <org>/<label>, an organisation, a space's path, a job, a scratch's, a VM's, a machine's, a container's, <org>/<image>/<arch>)",
           "name": "name",
           "required": false,
           "schema": {
@@ -2652,7 +2699,7 @@
       "x-anfs-write-if": "parents"
     },
     {
-      "description": "Moves everything under one root (anfs path list's ROOT: data.jobs,\ncache.scratch, data.tools, ...) to <dir>, then writes it in this\nmachine's ~/.config/anfs/machine.yml (paths:), and every tool finds it\nthere. What names the old place follows (the source-move engine,\nlib/anfs/rename.sh): the links into it are made again, ppm's records'\npaths and pmm's and psm's rewritten, its git repositories' worktrees\nrepaired; then each space is installed again (wsm install), so its links\nare right. Refused: a <dir> that is there and not empty, one inside the\nroot or holding it, a root the environment sets. <root>= (no dir) moves\nit back to the register's place. Stop what runs from it first (a VM's\ndisk, a container's volume, a service's state); -n prints the plan",
+      "description": "Moves everything under one root (anfs path list's ROOT:\ndata.organizations, cache.scratch, data.tools, ...) to <dir>, then writes it in this\nmachine's ~/.config/anfs/machine.yml (paths:), and every tool finds it\nthere. What names the old place follows (the source-move engine,\nlib/anfs/rename.sh): the links into it are made again, ppm's records'\npaths and pmm's and psm's rewritten, its git repositories' worktrees\nrepaired; then each space is installed again (wsm install), so its links\nare right. Refused: a <dir> that is there and not empty, one inside the\nroot or holding it, a root the environment sets. <root>= (no dir) moves\nit back to the register's place. Stop what runs from it first (a VM's\ndisk, a container's volume, a service's state); -n prints the plan",
       "name": "anfs.path.update",
       "paramStructure": "by-name",
       "params": [
@@ -2677,7 +2724,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "<root>=<dir> (data.jobs=/Volumes/fast/jobs)",
+          "description": "<root>=<dir> (data.organizations=/Volumes/fast/organizations)",
           "name": "root_dir",
           "required": true,
           "schema": {
@@ -4580,6 +4627,55 @@
       "x-anfs-tool": "anfs"
     },
     {
+      "description": "Moves what is on this host to where the paths register (anfs path list)\nputs it, and everything that names the old places: what an organisation\nruns here (its spaces, jobs, machines and containers) to\norganizations/<org>/, built images to the cache, tools/ a tool's own\nfiles only (anfs-384f5). Each installed package's step moves its own\ndata and rewrites its records (package.yml meta: migrate), in order;\nthen the links, the git worktrees, anfs's settings and records and the\nservices' units naming an old place are made to name the new. Refused,\nnothing moved, while a service, machine or container runs: each is said\nwith the command that stops it. Ends with anfs validate installed (its\nlayout rows: nothing left at an old place). Run again, it\nfinds nothing to move. -n prints every move",
+      "name": "anfs.migrate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: every move and every rewrite; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Move this host's data to where the paths register puts it",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "migrate",
+      "x-anfs-grant": "write",
+      "x-anfs-package": null,
+      "x-anfs-source": null,
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs"
+    },
+    {
       "description": "Make the installed anfs yours (install.sh runs it after brew install\nanfs-io/tap/anfs-agents; again is safe), then ask your steps. The install:\nGitHub's host keys, the source core (cloned at the tag of this anfs's\nrelease, so the packages and anfs are in step; a pre-release follows\nmain), core's base packages (anfs/ppm, anfs/core), your repo (--repo\nURL), the other sources, then the toolkit (stm install system) and what\n--install names. --dev makes this a developer's machine: ~/.local/bin/\n{anfs,ppm,stm} and ANFS_LIB are the core checkout's distro/, so a pull\nof core is live. Writes nothing into your shell's config.\n\nYour steps, at a terminal or with -y (without either, the install only):\nthose of the profile onboard-full's packages (your name, an ssh key,\nGitHub, your repo, a password manager) unless --profile names another\n(ask: pick one), and of what is installed. Each looks at the machine\nfirst, so a rerun does only what is missing. --steps, a step named,\n--check, --collect, --answers or -n: the steps only, no install.\n--collect asks the questions and writes the answers, acting on nothing;\n--answers FILE applies them (-y: unattended; -n: says what it would do).",
       "name": "anfs.setup",
       "paramStructure": "by-name",
@@ -5683,8 +5779,8 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "Notify the person: an OS notification at this machine, through\nANFS_NOTIFY_CMD when it is set, else terminal-notifier or osascript\n(macOS) or notify-send (Linux); and a push to each browser that asked\nfor one (anfs notify subscription list: the ui's Notify me here),\ncarrying only the title and --link. ANFS_NOTIFY=off drops both. One\nline says what happened (sent, dropped, failed) and the log keeps it\nwith the reason. send is the group's default: anfs notify <title>\n<message>. Which of the bus's events reach you is each space's\nrules: (on: <type>, notify: person); anfs bus test tries that\npath through the running anfsd",
-      "name": "anfs.notify.send",
+      "description": "Notify the person: an OS notification at this machine, through\nANFS_NOTIFY_CMD when it is set, else terminal-notifier or osascript\n(macOS) or notify-send (Linux); and a push to each browser that asked\nfor one (anfs subscription list: the ui's Notify me here),\ncarrying only the title, --link and --badge. ANFS_NOTIFY=off drops both. One\nline says what happened (sent, dropped, failed) and the log keeps it\nwith the reason. Which of the bus's events reach you is each space's\nrules: (on: <type>, notify: person); anfs bus test tries that\npath through the running anfsd",
+      "name": "anfs.notification.send",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5730,6 +5826,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--link",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "What waits on the person, the count a push puts on the installed app's icon (0 clears it)",
+          "name": "badge",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "N",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--badge",
           "x-anfs-param": "value"
         },
         {
@@ -5794,7 +5905,7 @@
       },
       "summary": "Notify the person: at this machine, and the browsers that asked",
       "x-anfs-aliases": [],
-      "x-anfs-command": "notify send",
+      "x-anfs-command": "notification send",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5803,7 +5914,7 @@
     },
     {
       "description": "The channels a notification goes on: the OS notifier this machine has\n(or why none), whether Web Push can send (its VAPID key pair named in\nthe secrets manager, openssl and curl; the private key is read only\nwhen sending), the VAPID public key a browser subscribes with, and how\nmany browsers are subscribed",
-      "name": "anfs.notify.show",
+      "name": "anfs.notification.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -5858,7 +5969,7 @@
       },
       "summary": "The channels: the OS notifier, Web Push and its public key",
       "x-anfs-aliases": [],
-      "x-anfs-command": "notify show",
+      "x-anfs-command": "notification show",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -5867,7 +5978,7 @@
     },
     {
       "description": "",
-      "name": "anfs.notify.subscription.list",
+      "name": "anfs.subscription.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6141,7 +6252,7 @@
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "notify subscription list",
+      "x-anfs-command": "subscription list",
       "x-anfs-grant": "read",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -6150,7 +6261,7 @@
     },
     {
       "description": "Push this host's notifications to a browser: its push subscription (the\nendpoint, and the keys it encrypts with), as the browser's PushManager\ngave it. The endpoint is https and at a push service\n(ANFS_NOTIFY_PUSH_HOSTS); the id is its SHA-256's first 12 hex digits.\nThe same endpoint again replaces its keys. Removed by subscription\nremove (and by send, once the push service says it is gone)",
-      "name": "anfs.notify.subscription.create",
+      "name": "anfs.subscription.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6251,7 +6362,7 @@
       "x-anfs-aliases": [
         "new"
       ],
-      "x-anfs-command": "notify subscription create",
+      "x-anfs-command": "subscription create",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -6260,7 +6371,7 @@
     },
     {
       "description": "",
-      "name": "anfs.notify.subscription.remove",
+      "name": "anfs.subscription.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -6314,7 +6425,7 @@
       "x-anfs-aliases": [
         "rm"
       ],
-      "x-anfs-command": "notify subscription remove",
+      "x-anfs-command": "subscription remove",
       "x-anfs-grant": "write",
       "x-anfs-package": null,
       "x-anfs-source": null,
@@ -9857,7 +9968,7 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "Try a notification through the running anfsd: a notify.test event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notify, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
+      "description": "Try a notification through the running anfsd: a notify.test event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notification send, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
       "name": "anfs.bus.test",
       "paramStructure": "by-name",
       "params": [
@@ -9904,6 +10015,367 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "test",
       "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/anfsd",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "anfs bus"
+    },
+    {
+      "description": "The notify routes of the installed spaces, anfsd's own (space.yml's\nanfsd.routes: - {on: <event>, notify: person}): which events the person is\ntold of. ROUTE STATUS SPACE ON (ok, disabled, invalid; the reason in --json). The routes that wake a coordinator are agm's: agm route list",
+      "name": "anfs.bus.route.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose route matches: globs (--route=GLOBS)",
+          "name": "route",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--route",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose on matches: globs (--on=GLOBS)",
+          "name": "on",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--on",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose notify matches: globs (--notify=GLOBS)",
+          "name": "notify",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--notify",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--reason",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
+          "name": "space_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "notify": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "route": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The notify routes of the installed spaces (space.yml's anfsd.routes)",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "route list",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/anfsd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -30310,7 +30782,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Down, then delete everything pcm created for it: containers,\nnetworks, built images, its data under ${PCM_VOLUMES_HOME}/<name>/;\nruns dependencies' unbind hooks; lets go of the packages its\ncontainer.yml depends: on (each removed once nobody else asks for it).\nThe resource is kept. The plan comes first; -n prints only it, with\nppm's plan for the packages it lets go of (ppm remove -n).",
+      "description": "Down, then delete everything pcm created for it: containers,\nnetworks, built images, its data (its organisation's containers/<name>/);\nruns dependencies' unbind hooks; lets go of the packages its\ncontainer.yml depends: on (each removed once nobody else asks for it).\nThe resource is kept. The plan comes first; -n prints only it, with\nppm's plan for the packages it lets go of (ppm remove -n).",
       "name": "pcm.container.remove",
       "paramStructure": "by-name",
       "params": [
@@ -45008,7 +45480,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and its subspaces; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space). --json's sources are the\nsources each space works on (its source: entries, linked in), by path:\nsource, name, dir (the source's clone), status (the link's); version its\nspace.yml's blob (what a command that rewrites it takes as --if).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm session show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in the spaces home: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
+      "description": "The spaces the sources define, at and below the active space (the current\ndirectory's, as ls: in a space, it and the spaces below it; outside every\norganisation, all). --space SPACES lists those in its place (a comma list:\nids, names, an organisation's; all: every space). --json's sources are the\nsources each space works on (its source: entries, linked in), by path:\nsource, name, dir (the source's clone), status (the link's); version its\nspace.yml's blob (what a command that rewrites it takes as --if).\nHARNESS is the kind of the coordinator lease's holder (the word its\nadapter gives, or shell; agm coordinator show <space>), LEASE that lease: live and its last renewal, expired and\nwhen, dead (its holder's process is gone), - (never held, or free). NEXT is\nthe command that fixes the row, why in parentheses. STATE:\n  ok             installed as space.yml says\n  not installed  not in its organisation's spaces/: wsm install SPACE\n  incomplete     installed, and something space.yml declares is missing or\n                 wrong on disk (a link, a clone, a source's or a skill's link,\n                 a leftover, a path in the way, no id): wsm install (-f moves\n                 what is in the way aside), wsm id create for an id\n  stale          installed from an older space.yml: what install records\n                 beside it (coordinator policy, wsm.anfs) differs: wsm install\n  invalid        space.yml does not validate: wsm validate SPACE (or migrate)\n  not in the source  installed, its source dropped it: wsm remove SPACE\nIncomplete and stale: incomplete, NEXT naming both (wsm help spaces: --json)",
       "name": "wsm.space.list",
       "paramStructure": "by-name",
       "params": [
@@ -46138,7 +46610,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Link spaces into ~/.local/share/anfs/spaces/<id> and clone their repositories,\ndependencies first. SPEC is an id (org, org/path, or a path) or a\nprefix ending in / (org/, org/path/); none is the space at .",
+      "description": "Link spaces into ~/.local/share/anfs/organizations/<org>/spaces/<rest> (the\nspace <org>/<rest>; its root space's: spaces/) and clone their repositories,\ndependencies first. SPEC is an id (org, org/path, or a path) or a\nprefix ending in / (org/, org/path/); none is the space at .",
       "name": "wsm.space.install",
       "paramStructure": "by-name",
       "params": [
@@ -47080,7 +47552,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC, none: the active space's and its subspaces'\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url).",
+      "description": "Each repository under SPEC, none: the active space's and those of the spaces below it\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url).",
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
@@ -47505,7 +47977,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Clone what the installed spaces under SPEC declare and is missing (none:\nthe active space and its subspaces), or the one REPOSITORY (as repo list\nnames it); nothing is pulled. A source: entry's source is cloned where\nanfs keeps it, and linked",
+      "description": "Clone what the installed spaces under SPEC declare and is missing (none:\nthe active space and the spaces below it), or the one REPOSITORY (as repo list\nnames it); nothing is pulled. A source: entry's source is cloned where\nanfs keeps it, and linked",
       "name": "wsm.repo.install",
       "paramStructure": "by-name",
       "params": [
@@ -47520,7 +47992,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "description": "These spaces and the spaces below them, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
           "name": "space",
           "required": false,
           "schema": {
@@ -47581,7 +48053,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and its subspaces' (the current directory's), or the\n--space SPACES' (all: every space's). A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
+      "description": "Push the current branch of each clone to its upstream (plain git\npush: never forced, no --set-upstream); one with uncommitted changes\nstill pushes its commits. Name repositories (as repo list does), or specs\n(an id: that space's; a prefix like cnfs/: every space under it), or --all:\nthe active space's and those of the spaces below it (the current directory's), or the\n--space SPACES' (all: every space's). A source: entry (a source linked into the space)\nis the source's clone, pushed as anfs source push pushes it.",
       "name": "wsm.repo.push",
       "paramStructure": "by-name",
       "params": [
@@ -47596,7 +48068,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "description": "These spaces and the spaces below them, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
           "name": "space",
           "required": false,
           "schema": {
@@ -48065,7 +48537,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC (none: the active space's), or the one\nREPOSITORY (as repo list names it), and its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a docs store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
+      "description": "Each repository under SPEC (none: the active space's), or the one\nREPOSITORY (as repo list names it), and its id: the file .anfs/id on its default branch, one line of 10 of\na-z0-9, never changed (a document store's index is named by it). STATUS ok, no\nid, uncommitted (in the working tree, not on the default branch yet),\ninvalid id, duplicate id, not cloned",
       "name": "wsm.repo.show",
       "paramStructure": "by-name",
       "params": [
@@ -48080,7 +48552,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "description": "These spaces and the spaces below them, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
           "name": "space",
           "required": false,
           "schema": {
@@ -48358,7 +48830,7 @@
       "x-anfs-write-if": "new"
     },
     {
-      "description": "Each skill a space under SPEC has (none: the active space and its\nsubspaces), its own and those of the spaces above it while it inherits them (psm.inherit: true unless a space says false), and its\nstate there (--space SPACES: those spaces' in place of the active space;\nall: every space); --json from names the space that states it",
+      "description": "Each skill a space under SPEC has (none: the active space and the\nspaces below it), its own and those of the spaces above it while it inherits them (psm.inherit: true unless a space says false), and its\nstate there (--space SPACES: those spaces' in place of the active space;\nall: every space); --json from names the space that states it",
       "name": "wsm.skill.list",
       "paramStructure": "by-name",
       "params": [
@@ -48800,7 +49272,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Install the skills of the installed spaces under SPEC (none: the active\nspace and its subspaces) into their directories, for every detected agent\n(wsm install does this too)",
+      "description": "Install the skills of the installed spaces under SPEC (none: the active\nspace and the spaces below it) into their directories, for every detected agent\n(wsm install does this too)",
       "name": "wsm.skill.install",
       "paramStructure": "by-name",
       "params": [
@@ -48815,7 +49287,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "description": "These spaces and the spaces below them, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
           "name": "space",
           "required": false,
           "schema": {
@@ -48876,7 +49348,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Hand each installed space's MCP servers under SPEC (none: the active space\nand its subspaces; agm.mcp, as agm mcp list gives them) to every harness adapter (~/.local/lib/wsm.d/<package>/mcp), which\nwrites them where its harness reads a project's (wsm install does this too)",
+      "description": "Hand each installed space's MCP servers under SPEC (none: the active space\nand the spaces below it; agm.mcp, as agm mcp list gives them) to every harness adapter (~/.local/lib/wsm.d/<package>/mcp), which\nwrites them where its harness reads a project's (wsm install does this too)",
       "name": "wsm.mcp.apply",
       "paramStructure": "by-name",
       "params": [
@@ -48891,7 +49363,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "These spaces and their subspaces, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
+          "description": "These spaces and the spaces below them, in place of the active space: a comma list of ids or names (an organisation's: its spaces; all: every space)",
           "name": "space",
           "required": false,
           "schema": {
@@ -49374,7 +49846,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/anfs/tools/wsm/space.schema.yml, with each installed package's block\nschema): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. Each package's block is checked against its package's\nschema (package.yml meta: section:); a block whose package is not installed\nhere is a warning, kept; the old shape is an error (wsm migrate). Two checks\ndown the tree (anfs-r43pk): the guard's except names only the space's own\nrepositories (another space's is an error: its own space.yml states it, wsm\nmigrate moves it), and a policy (lib/anfs/policies: the guard's level,\nanfsd.approvals) a subspace tightens only: a looser value than a space above\nstates is a warning (not applied: the stricter stands, wsm policy ls), an\nerror where its reader takes each space's own yet. Exit 1 on an error",
+      "description": "Check each space.yml SPEC names (none: the space at .) against its schema\n(~/.local/share/anfs/tools/wsm/space.schema.yml, with each installed package's block\nschema): a row per finding, naming the field,\nwith the schema's description; ok when there is none. Errors are what wsm\nrefuses or the schema does not allow; warnings, what is kept and read as none\nor not read at all. Each package's block is checked against its package's\nschema (package.yml meta: section:); a block whose package is not installed\nhere is a warning, kept; the old shape is an error (wsm migrate). Two checks\ndown the tree (anfs-r43pk): the guard's except names only the space's own\nrepositories (another space's is an error: its own space.yml states it, wsm\nmigrate moves it), and a policy (lib/anfs/policies: the guard's level,\nanfsd.approvals) a child space tightens only: a looser value than a space above\nstates is a warning (not applied: the stricter stands, wsm policy ls), an\nerror where its reader takes each space's own yet. Exit 1 on an error",
       "name": "wsm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -50215,7 +50687,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each policy of each space under SPEC (none: the active space and its subspaces),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here). --space\nSPACES: those spaces' in place of the active space (all: every space)",
+      "description": "Each policy of each space under SPEC (none: the active space and the spaces below it),\nmerged down the spaces from the root space: FIELD its path in space.yml, VALUE\nthe one in force (none: no space states it, its reader's default), FROM the\nspace that states it, DECLARED the space's own (one that differs from VALUE is\nlooser, not applied: the stricter stands), BY the tool that reads it (agm: the guard's level, with its machine's defaults and\noverrides on top, agm guard show; anfsd: anfsd.approvals, from here). --space\nSPACES: those spaces' in place of the active space (all: every space)",
       "name": "wsm.policy.list",
       "paramStructure": "by-name",
       "params": [
@@ -50555,6 +51027,485 @@
         "ls"
       ],
       "x-anfs-command": "policy list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Make the bus hold what the installed spaces' files declare: wsm's projection\nof them in wsm's KV bucket, each space's row of wsm ls --json --space all\n(its blocks as sections) with its rows of wsm policy ls --json, the key\nspace.<host>.<space id>, and the list of them, spaces.<host>. A row each:\npublished (new or changed), kept (as it is) or removed (no longer\ninstalled). Without the list anfsd loads no space. Run when wsm installs or\nremoves a space, by anfs bus up, restart and reload, and every 5 minutes\n(anfsd's clock: an edit or a pull); 69 without the bus. -n prints the plan",
+      "name": "wsm.projection.apply",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: each key it would publish or remove; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Publish the installed spaces on the bus",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "projection apply",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "Is the bus as the installed spaces' files say (anfs-1e99h Q13)? A row each:\nok (in step), fail (not on the bus, or not as its files say: anfsd loads it as\nthe bus says, or not at all), warn (a key of a space no longer installed);\nskip without the bus. Only reads; exit 1 on a fail (--strict: a warn too)",
+      "name": "wsm.projection.validate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every row on a terminal, the ok ones too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "A warn fails too",
+          "name": "strict",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--strict",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose thing matches: globs (--thing=GLOBS)",
+          "name": "thing",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--thing",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose line matches: globs (--line=GLOBS)",
+          "name": "line",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--line",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose field matches: globs (--field=GLOBS)",
+          "name": "field",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--field",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "field": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Compare wsm's projection on the bus with the spaces' files",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "projection validate",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -52445,7 +53396,7 @@
     },
     {
       "description": "Every stack in every source: STACK STATUS VERSION (installed, partial, -)",
-      "name": "stm.list",
+      "name": "stm.stack.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -52702,7 +53653,7 @@
     },
     {
       "description": "A stack's resources through the stacks it depends on, in install\norder: declared and actual status, and the stack that brought each in",
-      "name": "stm.show",
+      "name": "stm.stack.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -52995,7 +53946,7 @@
     },
     {
       "description": "Install stacks: the stacks they depend on, then packages, skills,\ncontainers and machines, each kind by its tool, then the status:\nentries. Recorded, for remove. The plan comes first; -n prints only\nit, with each tool's own install -n where it has one.",
-      "name": "stm.install",
+      "name": "stm.stack.install",
       "paramStructure": "by-name",
       "params": [
         {
@@ -53096,7 +54047,7 @@
     },
     {
       "description": "Undo stacks: what their install put here that was not here before\nand no other installed stack holds, in reverse order. The plan comes\nfirst; -n prints only it, with each tool's own plan where its remove has\none (ppm remove -n: the packages, their links, the software that goes and\nwhat brew's autoremove would take)",
-      "name": "stm.remove",
+      "name": "stm.stack.remove",
       "paramStructure": "by-name",
       "params": [
         {
@@ -53189,7 +54140,7 @@
     },
     {
       "description": "",
-      "name": "stm.path",
+      "name": "stm.stack.path",
       "paramStructure": "by-name",
       "params": [
         {
@@ -56115,7 +57066,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Each session agm started on the session host (or an hc template, through agm\nsession create): SESSION its friendly name (the space's path and a number, by\nstart order: anfs/marketing/2), HOST the session host's, COORDINATOR yes when\nit holds its space's coordinator (agm session claim), STATUS running, idle,\nblocked, exited or unknown (the host's word), AGE since its start. Then each\nheadless session anfsd started with a brief for an event (its route's): SESSION\nits id's last 8, HOST headless, STATUS its state (held:rate or held:queue\nwhile it waits; a landing one's step), and in --json its route, job and what\nit cost in USD (spent: ~ estimated, its whole allowance). Without --all the\nheadless ones not ended and those that ended in the last day. --headless: the\nheadless ones alone. name (--json) is the host's (the space's id and a random\nsuffix) or the headless one's whole id; agm session attach takes either, or a\nspace's path for its coordinator's",
+      "description": "Each session agm started on the session host (or an hc template, through agm\nsession create): SESSION its friendly name (the space's path and a number, by\nstart order: anfs/marketing/2), HOST the session host's, COORDINATOR yes when\nit holds its space's coordinator (agm coordinator claim), STATUS running, idle,\nblocked, exited or unknown (the host's word), AGE since its start. Then each\nheadless session anfsd started with a brief for an event (its route's): SESSION\nits id's last 8, HOST headless, STATUS its state (held:rate or held:queue\nwhile it waits; a landing one's step), and in --json its route, job and what\nit cost in USD (spent: ~ estimated, its whole allowance). Without --all the\nheadless ones not ended and those that ended in the last day. --headless: the\nheadless ones alone. name (--json) is the host's (the space's id and a random\nsuffix) or the headless one's whole id; agm session attach takes either, or a\nspace's path for its coordinator's",
       "name": "agm.session.list",
       "paramStructure": "by-name",
       "params": [
@@ -56756,7 +57707,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A headless one (its id\nor the id's last 8): its record, the event and route that started it, its\ncommand line, its job, what it cost, its landing. A space's path: the harness\nwhose sessions take its coordinator (the cascade: agm help coordinator) and\nits lease (lib/anfs/lease.sh): the holder (an actor), its status (listening,\nworking: live; free, expired, dead: takeable), the session holding it when\nagm started that one, since and renewed; none given, the space at .'s. Exit 0\nwhen found (a space: its coordinator is live), 1 not",
+      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A headless one (its id\nor the id's last 8): its record, the event and route that started it, its\ncommand line, its job, what it cost, its landing. A space's coordinator is agm\ncoordinator show <space>. Exit 0 when found, 1 not",
       "name": "agm.session.show",
       "paramStructure": "by-name",
       "params": [
@@ -56772,13 +57723,13 @@
         {
           "description": "",
           "name": "session",
-          "required": false,
+          "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "[session]"
+            "x-anfs-arg": "session"
           },
           "x-anfs-param": "arg"
         },
@@ -56802,12 +57753,6 @@
               "type": "array"
             },
             "attempt": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "claim": {
               "type": [
                 "string",
                 "null"
@@ -56867,19 +57812,7 @@
                 "null"
               ]
             },
-            "harness_from": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "held": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "holder_session": {
               "type": [
                 "string",
                 "null"
@@ -56897,12 +57830,6 @@
                 "null"
               ]
             },
-            "kind": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "land": {
               "type": [
                 "string",
@@ -56914,12 +57841,6 @@
                 "type": "string"
               },
               "type": "array"
-            },
-            "listener": {
-              "type": [
-                "string",
-                "null"
-              ]
             },
             "model": {
               "type": [
@@ -56940,12 +57861,6 @@
               ]
             },
             "redispatch": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "renewed": {
               "type": [
                 "string",
                 "null"
@@ -57016,24 +57931,12 @@
                 "string",
                 "null"
               ]
-            },
-            "ttl": {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "work_ttl": {
-              "type": [
-                "number",
-                "null"
-              ]
             }
           },
           "type": "object"
         }
       },
-      "summary": "One session, or a space's coordinator: who holds it, since when",
+      "summary": "One session: its space, harness, host, status and whether it holds its coordinator",
       "x-anfs-aliases": [],
       "x-anfs-command": "session show",
       "x-anfs-grant": "read",
@@ -57094,246 +57997,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The session it runs in claims the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a headless session (ANFS_RUN)",
-      "name": "agm.session.claim",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "The holder's process (default: agm's caller)",
-          "name": "pid",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "pid",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--pid",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The holder's session (default agm:<name> in an agm session, else pid:<pid>)",
-          "name": "session",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "words",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--session",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The adapter's word (default shell)",
-          "name": "kind",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "word",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--kind",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Its life while it listens (default 90s)",
-          "name": "ttl",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "duration",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--ttl",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Its life while it works (default 2h)",
-          "name": "work_ttl",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "duration",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--work-ttl",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Print the plan: the lease now and what the claim would do; change nothing",
-          "name": "dry_run",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--dry-run",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "object"
-            }
-          ],
-          "description": "The document as written, or a check's result"
-        }
-      },
-      "summary": "Claim the coordinator of the space here, for this session",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "session claim",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "The space's coordinator, released: this session's (--session, as claim\ndefaults it), or the claim --claim names. Never ends the session. 0 also when\nthe claim had already lost it or nothing holds it",
-      "name": "agm.session.release",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "description": "The claim id session claim printed (another session's)",
-          "name": "claim",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--claim",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The holder's session (default: as claim's)",
-          "name": "session",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "words",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--session",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The holder's process, for --session's default",
-          "name": "pid",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "pid",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--pid",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "explicit (default), session-end or clear",
-          "name": "reason",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "word",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--reason",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "Print the plan: the lease now and what the release would do; change nothing",
-          "name": "dry_run",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-option": "--dry-run",
-          "x-anfs-param": "flag"
-        },
-        {
-          "description": "Do not ask (-y): every command takes it",
-          "name": "yes",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          },
-          "x-anfs-param": "yes"
-        },
-        {
-          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
-          "name": "streaming",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/Messages"
-        }
-      },
-      "summary": "Give up the coordinator of the space here; the session goes on",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "session release",
-      "x-anfs-grant": "write",
-      "x-anfs-package": "anfs/agm",
-      "x-anfs-source": "anfs/kernel",
-      "x-anfs-stability": "experimental",
-      "x-anfs-tool": "agm"
-    },
-    {
-      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm session claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`.\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN). -n prints the plan and starts nothing",
+      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm coordinator claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`.\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN). -n prints the plan and starts nothing",
       "name": "agm.session.create",
       "paramStructure": "by-name",
       "params": [
@@ -57733,7 +58397,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Follow the host's events for agm's sessions (one space's, given one): a\nsession turning idle runs the idle hook (and what waits in its outbox goes\nin, one a turn), blocked the waiting hook, ended the stop hook, each from its\ndirectory; a session's end ends what it left running. One a machine: anfsd\nkeeps it running (ANFSD_WATCH); a second is refused (75). Runs until the\nhost's connection ends",
+      "description": "Follow the host's events for agm's sessions (one space's, given one): a\nsession turning idle runs the idle hook (and what waits in its outbox goes\nin, one a turn), blocked the waiting hook, ended the stop hook, each from its\ndirectory; a session's end ends what it left running. One a machine: agm's\nown service keeps it running (io.anfs.agm-watch, anfs-agm-watch.service:\nagm validate installed); a second is refused (75). Runs until the host's\nconnection ends",
       "name": "agm.session.watch",
       "paramStructure": "by-name",
       "params": [
@@ -57857,6 +58521,394 @@
       "summary": "A message to a session: on the bus, in when it is idle",
       "x-anfs-aliases": [],
       "x-anfs-command": "session send",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "A space's path (none: the space at .'s): the harness whose sessions take its\ncoordinator (the cascade: agm help coordinators) and its lease\n(lib/anfs/lease.sh): the holder (an actor), its status (listening, working:\nlive; free, expired, dead: takeable), the session holding it when agm started\nthat one, since and renewed. Exit 0 when its coordinator is live, 1 not",
+      "name": "agm.coordinator.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[space]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "claim": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coordinator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "harness": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "harness_from": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "holder_session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "listener": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pid": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "renewed": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "space": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "space_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ttl": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "work_ttl": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "A space's coordinator: who holds it, since when",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "coordinator show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The session it runs in claims the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a headless session (ANFS_RUN)",
+      "name": "agm.coordinator.claim",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The holder's process (default: agm's caller)",
+          "name": "pid",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "pid",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--pid",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The holder's session (default agm:<name> in an agm session, else pid:<pid>)",
+          "name": "session",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "words",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--session",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The adapter's word (default shell)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "word",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Its life while it listens (default 90s)",
+          "name": "ttl",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "duration",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--ttl",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Its life while it works (default 2h)",
+          "name": "work_ttl",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "duration",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--work-ttl",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: the lease now and what the claim would do; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "Claim the coordinator of the space here, for this session",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "coordinator claim",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The space's coordinator, released: this session's (--session, as claim\ndefaults it), or the claim --claim names. Never ends the session. 0 also when\nthe claim had already lost it or nothing holds it",
+      "name": "agm.coordinator.release",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The claim id coordinator claim printed (another session's)",
+          "name": "claim",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--claim",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The holder's session (default: as claim's)",
+          "name": "session",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "words",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--session",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The holder's process, for --session's default",
+          "name": "pid",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "pid",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--pid",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "explicit (default), session-end or clear",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "word",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--reason",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: the lease now and what the release would do; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Give up the coordinator of the space here; the session goes on",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "coordinator release",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -58243,7 +59295,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The guard in effect on each installed space (the before-edit hook's guard\naction: agm.hooks.before-edit.guard, in the hooks' cascade, then\nAGM_GUARD_LEVEL): LEVEL block, warn or off (- when no layer states one: not\ngoverned), FROM the layer that says it (a space, the machine's, an\nenvironment variable), REPOS the repositories it covers (the space's own, but\nits docs stores and the guard's except). agm help guard",
+      "description": "The guard in effect on each installed space (the before-edit hook's guard\naction: agm.hooks.before-edit.guard, in the hooks' cascade, then\nAGM_GUARD_LEVEL): LEVEL block, warn or off (- when no layer states one: not\ngoverned), FROM the layer that says it (a space, the machine's, an\nenvironment variable), REPOS the repositories it covers (the space's own, but\nits document stores and the guard's except). agm help guard",
       "name": "agm.guard.list",
       "paramStructure": "by-name",
       "params": [
@@ -61876,8 +62928,56 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The routes of the installed spaces: ROUTE STATUS SPACE ON HARNESS TOOLS (ok,\ninvalid, disabled, unavailable: valid, but this machine lacks its harness or\nagm, or its harness cannot be held to a tool set; off: the space's dispatcher\nis none; the reason, overflow and hold in --json). TOOLS is what a headless\nsession may use: the route's or the coordinator's tools:, or the read-only\ndefault",
-      "name": "agm.dispatch.route.list",
+      "description": "Make the bus hold what the installed spaces' files declare: agm's projection\nof each space's coordinator and routes (space.yml's agm.coordinator and\nagm.routes), the key routes.<host>.<space id> in agm's KV bucket, where\nanfsd reads them. A row each: published (new or changed), kept (as it is) or\nremoved (the space is no longer installed). A space with no key dispatches\nnothing. Run by anfs bus up, restart and reload, and when wsm installs or\nremoves a space; 69 without the bus. -n prints the plan",
+      "name": "agm.route.apply",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: each key it would publish or remove; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Publish each installed space's coordinator and routes on the bus",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "route apply",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The routes of the installed spaces, as anfsd reads them from agm's\nprojection on the bus (agm route apply): ROUTE STATUS SPACE ON HARNESS\nTOOLS (ok, invalid, disabled, unavailable: valid, but this machine lacks its\nharness or agm, or its harness cannot be held to a tool set; off: the space's\ndispatcher is none; missing: the space's projection is not on the bus, so\nnone of its routes dispatches; the reason, overflow and hold in --json).\nTOOLS is what a headless session may use: the route's or the coordinator's\ntools:, or the read-only default. The notify routes are anfsd's (anfs bus\nroute list)",
+      "name": "agm.route.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -62303,11 +63403,11 @@
           ]
         }
       },
-      "summary": "The routes of the installed spaces (space.yml's anfsd.routes)",
+      "summary": "The routes of the installed spaces (space.yml's agm.routes)",
       "x-anfs-aliases": [
         "ls"
       ],
-      "x-anfs-command": "dispatch route list",
+      "x-anfs-command": "route list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -62315,8 +63415,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "What each route would do with an event, starting and writing nothing: an\nevent line (--event FILE, - for stdin) or one built from --type, --subject,\n--data K=V (again for more) and --space; the space.yml files to read instead\nof the installed spaces' may follow. Typed agm dispatch -n. It takes -n only:\nanfsd dispatches an event as it arrives, and a headless session for an event of\nthe log is agm session create --event <id>",
-      "name": "agm.dispatch.dispatch",
+      "description": "What each route would do with an event, starting and writing nothing (anfsd\nmatch): an event line (--event FILE, - for stdin) or one built from --type,\n--subject, --data K=V (again for more) and --space; the space.yml files to\nread instead of the installed spaces' may follow. anfsd dispatches an event\nas it arrives; a headless session for an event of the log is agm session\ncreate --event <id>",
+      "name": "agm.route.check",
       "paramStructure": "by-name",
       "params": [
         {
@@ -62329,8 +63429,8 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "",
-          "name": "args",
+          "description": "--event FILE, or --type, --subject, --data K=V, --space; then space.yml files",
+          "name": "event",
           "required": false,
           "schema": {
             "anyOf": [
@@ -62351,7 +63451,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[args...]"
+            "x-anfs-arg": "[event...]"
           },
           "x-anfs-param": "arg"
         },
@@ -62393,10 +63493,10 @@
           "description": "Its own JSON, as written"
         }
       },
-      "summary": "What each route would do with an event (-n), writing nothing",
+      "summary": "What each route would do with an event, starting and writing nothing",
       "x-anfs-aliases": [],
-      "x-anfs-command": "dispatch dispatch",
-      "x-anfs-grant": "write",
+      "x-anfs-command": "route check",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -63319,8 +64419,8 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The branches are cut from REF (default: each repo's main). A repo is a source,\nby its id (anfs/kernel, rjayroach/anfs) or by its label alone when one source\nhas it (kernel), or a repository an installed space clones (docs). A source's\nworktree is named for it: its label (kernel), its organisation's name for an\norganisation's default source (rjayroach). With no repo: anfs/kernel. -n\nprints the plan (the directory, each worktree and branch) and makes nothing",
-      "name": "agm.job.new",
+      "description": "The branches are cut from REF (default: each repo's main). A repo is a source,\nby its id (anfs/kernel, rjayroach/anfs) or by its label alone when one source\nhas it (kernel), or a repository an installed space clones (docs). A source's\nworktree is named for it: its label (kernel), its organisation's name for an\norganisation's default source (rjayroach). With no repo: anfs/kernel.\n\n--item names the job for its item (wim show: an id or an alias): every\nargument is then a repo, and the job is <alias>-<word>, the item's first\nalias and --name's word (-i asks for it); without a word the alias alone,\n<alias>-2 and on when that is taken. The item is recorded (.job.yml, list,\nshow), and each commit in the job's worktrees that names no item gets its\nDsm-Item: (agm's commit-msg check). -n prints the plan (the directory, each\nworktree and branch) and makes nothing",
+      "name": "agm.job.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -63349,6 +64449,36 @@
           "x-anfs-param": "value"
         },
         {
+          "description": "The item the job is for (wim show): it names the job, and its commits' Dsm-Item:",
+          "name": "item",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--item",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "With --item: the word after the item's alias (venture-workflow)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "word",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--name",
+          "x-anfs-param": "value"
+        },
+        {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
           "required": false,
@@ -63358,15 +64488,15 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "",
+          "description": "the job's name (none with --item: every argument is a repo)",
           "name": "job",
-          "required": true,
+          "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "job"
+            "x-anfs-arg": "[job]"
           },
           "x-anfs-param": "arg"
         },
@@ -63413,8 +64543,10 @@
         }
       },
       "summary": "Make a job: a worktree of each repo on a new branch <job>",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "job new",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "job create",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63422,12 +64554,12 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Another repo joins a job: a worktree on the job's branch. -n prints the\nplan and makes nothing",
-      "name": "agm.job.add",
+      "description": "Each <field>=<value>: name, a new name for the job: each repo's branch\n(git branch -m), its worktree (git worktree move), the job's directory and\nits scratch move to it, and .job.yml says it; refused while an agent works\nin the job (agm sandbox show), a headless session of its is not ended,\na shell or any process is in its directory or scratch (the person's\nsandbox among them), or it has test VMs. item, the item the job is for\n(wim show: an id or an alias; item= takes it off). -n prints the plan and\nchanges nothing",
+      "name": "agm.job.update",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Print the plan: each worktree and branch; make nothing",
+          "description": "Print the plan: each branch, worktree and directory that moves; change nothing",
           "name": "dry_run",
           "required": false,
           "schema": {
@@ -63459,8 +64591,8 @@
           "x-anfs-param": "arg"
         },
         {
-          "description": "",
-          "name": "repo",
+          "description": "name=<new> or item=<id>",
+          "name": "field",
           "required": true,
           "schema": {
             "anyOf": [
@@ -63481,7 +64613,7 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "repo..."
+            "x-anfs-arg": "field..."
           },
           "x-anfs-param": "arg"
         },
@@ -63500,9 +64632,11 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Another repo joins a job: a worktree on the job's branch",
-      "x-anfs-aliases": [],
-      "x-anfs-command": "job add",
+      "summary": "Rename a job, or set its item",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "job update",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -63621,6 +64755,26 @@
             ]
           },
           "x-anfs-option": "--number",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose item matches: globs (--item=GLOBS)",
+          "name": "item",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--item",
           "x-anfs-param": "filter"
         },
         {
@@ -63772,6 +64926,12 @@
                       "null"
                     ]
                   },
+                  "item": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "job": {
                     "type": [
                       "string",
@@ -63875,6 +65035,12 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "item": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "job": {
               "type": [
@@ -63990,7 +65156,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The job's directory; with a repo, that repo's worktree in it; with scratch,\nwhat the job throws away (in the cache, removed with the job); with vms, where\nits test VMs' pmm projects go (vms/<name>/pmm.yml). Where each is comes from\nthe paths register (anfs path list). -p makes it",
+      "description": "The job's directory; with a repo, that repo's worktree in it; with scratch,\nwhat the job throws away (in the cache, removed with the job); with vms, where\nits test VMs' pmm projects go (machines/<name>/pmm.yml). Where each is comes from\nthe paths register (anfs path list). -p makes it",
       "name": "agm.job.path",
       "paramStructure": "by-name",
       "params": [
@@ -64744,6 +65910,805 @@
         "rm"
       ],
       "x-anfs-command": "job remove",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "A repo joins a job: a worktree on the job's branch, named for the repo as\nagm job create names one. --job names the job (default: the one the current\ndirectory is in). A repo in the job already stays. -n prints the plan and\nmakes nothing",
+      "name": "agm.worktree.create",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job (default: the one the current directory is in)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "job",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: each worktree and branch; make nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "repo",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "repo..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "A repo joins a job: a worktree on the job's branch",
+      "x-anfs-aliases": [
+        "new"
+      ],
+      "x-anfs-command": "worktree create",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "Each repo of the job (--job, default: the one the current directory is in):\nits worktree, the branch it is on, its commits not in main, its status\n(missing, dirty, ahead N, clean, merged) and the clone it came from",
+      "name": "agm.worktree.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job (default: the one the current directory is in)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "job",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose repo matches: globs (--repo=GLOBS)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--path",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose branch matches: globs (--branch=GLOBS)",
+          "name": "branch",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--branch",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose ahead matches: globs (--ahead=GLOBS)",
+          "name": "ahead",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--ahead",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose origin matches: globs (--origin=GLOBS)",
+          "name": "origin",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--origin",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose main matches: globs (--main=GLOBS)",
+          "name": "main",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--main",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose base matches: globs (--base=GLOBS)",
+          "name": "base",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--base",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "ahead": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "base": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "branch": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "main": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "origin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "repo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "A job's worktrees: REPO PATH BRANCH AHEAD STATUS",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "worktree list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "A repo leaves a job (--job, default: the one the current directory is in):\nits worktree is removed, the job's branch in its clone deleted when merged\ninto main, and .job.yml no longer lists it. Refuses a dirty worktree or\ncommits not in main; -f removes it anyway (asking first, -y not). -n prints\nthe plan and removes nothing",
+      "name": "agm.worktree.remove",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job (default: the one the current directory is in)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "job",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: each worktree and branch that goes; remove nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Remove anyway: its uncommitted changes and commits not in main are lost",
+          "name": "force",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--force",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "With -f, do not ask before losing the work",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--yes",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "",
+          "name": "repo",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "repo..."
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "A repo leaves a job: its worktree, and the job's branch there when merged",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "worktree remove",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The job (--job, default: the one the current directory is in, or the one on\nin this shell): its sandbox's directory, whether it is on in this shell, the\nagents working in the job, and, when on, every variable the shell's hook\nchanged: NAME BEFORE AFTER ((unset) when it was not set; PATH: the entries\nadded first)",
+      "name": "agm.sandbox.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job (default: the one here, or on in this shell)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "job",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "agents": {
+              "items": {
+                "properties": {
+                  "idle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "changes": {
+              "items": {
+                "properties": {
+                  "after": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "before": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "job": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "made": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "Whether a job's sandbox is on in this shell, and what it changed",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "sandbox show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The job's sandbox (--job, default: the job the current directory is in),\nwith everything made in it; the next entry makes a new one. Refused while it\nis on in this shell (leave the job first). agm job remove takes it with the\njob's scratch",
+      "name": "agm.sandbox.remove",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The job (default: the one here)",
+          "name": "job",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "job",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--job",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Print the plan: the sandbox's directory that goes; remove nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Delete a job's sandbox: what was made in its homes",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "sandbox remove",
       "x-anfs-grant": "write",
       "x-anfs-package": "anfs/agm",
       "x-anfs-source": "anfs/kernel",
@@ -66121,7 +68086,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Every installed space whose space.yml says cxm.context. LAST is its last run\nhere (-: never), DUE whether its schedule says it is due now (cxm gather\n--due runs those), RECORD its latest record in its docs store.",
+      "description": "Every installed space whose space.yml says cxm.context. LAST is its last run\nhere (-: never), DUE whether its schedule says it is due now (cxm gather\n--due runs those), RECORD its latest record in its document store.",
       "name": "cxm.context.list",
       "paramStructure": "by-name",
       "params": [
@@ -66565,7 +68530,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The latest record in the docs store instead",
+          "description": "The latest record in the document store instead",
           "name": "record",
           "required": false,
           "schema": {
@@ -66709,7 +68674,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "The facts of the window (since: before now): the docs store's items and\ndecisions, the repos' commits and composition, the events, the reports.\nA record is written in the store (and committed there) only when its\ndigest differs from the latest's; CONTEXT.md is rendered from it. Every\nrun is an event: context.gathered, changed true or false. --due: only the\nspaces whose schedule says so (what anfsd runs); -a: every space.",
+      "description": "The facts of the window (since: before now): the document store's items and\ndecisions, the repos' commits and composition, the events, the reports.\nA record is written in the store (and committed there) only when its\ndigest differs from the latest's; CONTEXT.md is rendered from it. Every\nrun is an event: context.gathered, changed true or false. --due: only the\nspaces whose schedule says so (what anfsd runs); -a: every space.",
       "name": "cxm.context.gather",
       "paramStructure": "by-name",
       "params": [
@@ -67074,7 +69039,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "Oldest first: each is context/<record>.md in its docs store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph).",
+      "description": "Oldest first: each is context/<record>.md in its document store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph).",
       "name": "cxm.record.list",
       "paramStructure": "by-name",
       "params": [
@@ -70107,7 +72072,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -70926,7 +72891,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -71509,7 +73474,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -72160,7 +74125,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -72234,7 +74199,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root, one a store: FORMAT.md 2.13), note (notes/), or one\nof the project's types (docs.types, at docs.<type>.dir). --from: the whole\ndocument as a tool writes it (also report, release, context: reports/,\nreleases/, context/), checked; --name its file (default: the title's slug).\nPrints its path (FORMAT.md 2.9), then its link in the anfs ui when\nDSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: path, type, exists, url; 73 as the write).\n--attach <type> <id> [description]: an attachment of the record beside it.",
+      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root: FORMAT.md 2.13), note (notes/), or the project's\n(docs.types, at docs.<type>.dir). --from: the document whole, as a tool writes\nit (also report, release, context: reports/, releases/, context/), checked;\n--name its file (default: the title's slug). Prints its path, then its ui link\nwhen DSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: exists too; 73 as the write). --attach <type>\n<id> [description]: the record's attachment beside it, a document as above (-n,\n--from: its front matter merged, --replace, --commit: Dsm-Item: <id>).",
       "name": "dsm.doc.create",
       "paramStructure": "by-name",
       "params": [
@@ -72319,7 +74284,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Commit it, a Dsm-Item: per --items id",
+          "description": "Commit it, Dsm-Item: per --items id or --attach's",
           "name": "commit",
           "required": false,
           "schema": {
@@ -72447,7 +74412,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -72612,7 +74577,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -73382,7 +75347,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -74044,7 +76009,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -74242,7 +76207,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -74367,7 +76332,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -74881,7 +76846,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -74976,7 +76941,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -75185,7 +77150,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -75395,7 +77360,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -75498,7 +77463,7 @@
     },
     {
       "description": "Every record's <id>.qa.yml's questions, the oldest asked first. --state\nopen,discuss filters. --json: a row per question: item (the record's id),\ntitle, item_state (its state: field), unit, url (the record's page), file,\nround, id, prompt, type, options, state,\nvalue (true/false, a string, a list), note, asked_by, session, asked_at,\nanswered_by, answered_at.",
-      "name": "dsm.record.question.list",
+      "name": "dsm.question.list",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75517,7 +77482,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -75607,7 +77572,7 @@
     },
     {
       "description": "Record ID's question QUESTION (Q<n>), from its <id>.qa.yml: its fields as\ndsm question list's row, the record's title and state, its link in the\nanfs ui (the record's page, where the answer panel is). --json: the row.",
-      "name": "dsm.record.question.show",
+      "name": "dsm.question.show",
       "paramStructure": "by-name",
       "params": [
         {
@@ -75626,7 +77591,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -75810,7 +77775,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Written to the register the asking space resolves to (its dsm.stores.register,\nup the tree; the top's docs store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.posted event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the poster is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe poster is it or above it, or its space.yml (or one above it) grants it\n(dsm.notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice finalize; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
+      "description": "Written to the register the asking space resolves to (its dsm.stores.register,\nup the tree; the top's document store by default) as notices/<id>.yml, an id with\nthe register's prefix; one commit with Dsm-Item: <id>, then a\nnotice.posted event. --summary is what it says, enough to act on without\nthe document; --document the canonical one, {store, id} (FORMAT.md 2.11).\n--audience all (the default) or spaces; RACI: --responsible must act (an item\nof theirs whose refs: names the notice), --consulted must respond (dsm\nnotice respond), --informed are told; the poster is accountable. Anyone\nmay inform; naming a space Responsible or Consulted needs authority over it:\nthe poster is it or above it, or its space.yml (or one above it) grants it\n(dsm.notices.demand). --comment-by (or --proposed): a proposal, final with\ndsm notice finalize; else final now. --supersedes: an earlier notice, out of\nforce once this one is final. --expires: in force through that day.",
       "name": "dsm.notice.post",
       "paramStructure": "by-name",
       "params": [
@@ -75830,7 +77795,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -76123,7 +78088,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -77024,7 +78989,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -77116,7 +79081,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -77290,7 +79255,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -77409,7 +79374,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A docs store's wsm repository id: its space asks",
+          "description": "A document store's wsm repo id: its space asks",
           "name": "repo",
           "required": false,
           "schema": {
@@ -78247,7 +80212,7 @@
           ]
         }
       },
-      "summary": "The docs stores: STORE SPACE KIND SOURCE REPOS",
+      "summary": "The document stores: STORE SPACE KIND SOURCE REPOS",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -78541,7 +80506,7 @@
           "type": "object"
         }
       },
-      "summary": "One docs store: its space, id, settings and repos",
+      "summary": "One document store: its space, id, settings and repos",
       "x-anfs-aliases": [],
       "x-anfs-command": "store show",
       "x-anfs-grant": "read",
@@ -78592,7 +80557,7 @@
           "type": "string"
         }
       },
-      "summary": "Print a docs store's directory",
+      "summary": "Print a document store's directory",
       "x-anfs-aliases": [],
       "x-anfs-command": "store path",
       "x-anfs-grant": "read",
@@ -78643,7 +80608,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change to a docs store's directory (needs the shell function)",
+      "summary": "Change to a document store's directory (needs the shell function)",
       "x-anfs-aliases": [],
       "x-anfs-command": "store cd",
       "x-anfs-grant": "terminal",
@@ -79318,7 +81283,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store: the docs store of this wsm space",
+          "description": "The store: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -79760,7 +81725,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -80303,7 +82268,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -80473,7 +82438,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -80785,7 +82750,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -81085,7 +83050,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -81208,7 +83173,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source: the docs store of this wsm space",
+          "description": "The store's source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -90383,7 +92348,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -91384,7 +93349,7 @@
           ]
         }
       },
-      "summary": "The items of a docs store: ITEM ALIAS KIND STATE PROGRESS UNIT TITLE",
+      "summary": "The items of a document store: ITEM ALIAS KIND STATE PROGRESS UNIT TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -91441,7 +93406,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -92139,7 +94104,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -92750,7 +94715,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -93287,7 +95252,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -93957,7 +95922,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -94370,7 +96335,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -94665,7 +96630,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -94762,7 +96727,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -94935,8 +96900,8 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "The line goes in its ## Log (FORMAT.md 2.5) under today's entry, newest\nfirst (the section and the entry made when missing), --more's text indented\nunder it; a line its log has already changes nothing (a retry). One commit,\nas update's. Its prose is yours to write by hand; its state is wim update's.",
-      "name": "wim.item.log.create",
+      "description": "The line goes in ITEM's ## Log (FORMAT.md 2.5) under today's entry, newest\nfirst (the section and the entry made when missing), --more's text indented\nunder it; a line its log has already changes nothing (a retry). One commit,\nas update's: Dsm-Item: ITEM, and each --trailer. Its prose is yours to write\nby hand; its state is wim update's.",
+      "name": "wim.log.create",
       "paramStructure": "by-name",
       "params": [
         {
@@ -94955,7 +96920,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -95048,14 +97013,14 @@
         },
         {
           "description": "",
-          "name": "id",
+          "name": "item",
           "required": true,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-arg": "id"
+            "x-anfs-arg": "item"
           },
           "x-anfs-param": "arg"
         },
@@ -95133,7 +97098,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -95267,7 +97232,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source: the docs store of this wsm space",
+          "description": "The source: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -95451,7 +97416,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store: the docs store of this wsm space",
+          "description": "The store: this wsm space's document store",
           "name": "space",
           "required": false,
           "schema": {
@@ -98520,7 +100485,7 @@
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0-dev.2"
     },
     "anfs bus": {
       "description": null,
@@ -98561,7 +100526,7 @@
       "description": null,
       "package": "anfs/dsm",
       "source": "anfs/kernel",
-      "summary": "the document store manager: a space's docs stores, their records, documents, questions and register",
+      "summary": "the document store manager: a space's document stores, records, documents, questions and register",
       "version": "0.52.0-dev.1"
     },
     "fleet": {
@@ -98590,7 +100555,7 @@
       "package": null,
       "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0-dev.2"
     },
     "psm": {
       "description": null,
@@ -98604,7 +100569,7 @@
       "package": null,
       "source": null,
       "summary": "stacks: manifests of packages, skills, containers and machines, applied together",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0-dev.2"
     },
     "tsm": {
       "description": null,
@@ -98617,7 +100582,7 @@
       "description": null,
       "package": "anfs/wim",
       "source": "anfs/kernel",
-      "summary": "the work item manager: a docs store's items and units, their progress and graph",
+      "summary": "the work item manager: a document store's items and units, their progress and graph",
       "version": "0.52.0-dev.1"
     },
     "wsm": {

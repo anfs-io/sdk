@@ -93,14 +93,14 @@ class CollectionsTest < UiTest
 
   test "a field, a row, a read's own answer, and a failure each say what they are" do
     reads = Reads.new(
-      "anfs.version" => ok({ "version" => "0.52.0" }),
+      "anfs.version.show" => ok({ "version" => "0.52.0" }),
       ["anfs.bus.status", { "service" => "nats" }] => ok([{ "service" => "nats", "status" => "ok", "detail" => "v2" }]),
       ["anfs.bus.status", {}] => Result.new(rows: nil, error: "exit 1", exit_code: 1),
       "fleet.node.list" => Result.new(rows: nil, error: "next: fleet join", exit_code: 1),
       "tsm.list" => Result.new(rows: nil, error: "no method tsm.list", exit_code: nil, code: -32_601)
     )
     figures = Anfs::Dashboard.new(collection: collection(
-      { "label" => "Version", "read" => "anfs.version", "field" => "version" },
+      { "label" => "Version", "read" => "anfs.version.show", "field" => "version" },
       { "label" => "Hub", "read" => "anfs.bus.status", "params" => { "service" => "nats" },
         "row" => { "service" => "nats" } },
       { "label" => "The bus", "read" => "anfs.bus.status", "status" => true },

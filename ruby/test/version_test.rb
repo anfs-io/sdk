@@ -12,8 +12,8 @@ class VersionTest < Minitest::Test
   NEEDS = "anfs-sdk #{Anfs::SDK::VERSION} needs anfs #{LINE}.x".freeze
   MAJOR, MINOR = LINE.split(".").map(&:to_i)
 
-  # A fake whose check is a request: anfs.version returns versions (a Hash), recorded in asked
-  def asking(versions, results = {}) = Fake.new({ "anfs.version" => versions }.merge(results), version: nil)
+  # A fake whose check is a request: anfs.version.show returns versions (a Hash), recorded in asked
+  def asking(versions, results = {}) = Fake.new({ "anfs.version.show" => versions }.merge(results), version: nil)
 
   def test_the_rule_is_the_same_major_minor_a_pre_release_on_its_base
     assert Compatibility.compatible?("0.51.0", "0.51.0")
@@ -34,7 +34,7 @@ class VersionTest < Minitest::Test
     anfs.wim.item.list
     anfs.wim.item.list
 
-    assert_equal %w[anfs.version wim.item.list wim.item.list], fake.asked.map(&:method)
+    assert_equal %w[anfs.version.show wim.item.list wim.item.list], fake.asked.map(&:method)
     assert_equal "#{LINE}.9", anfs.server_version
   end
 
@@ -47,7 +47,7 @@ class VersionTest < Minitest::Test
     assert_equal "#{MAJOR}.#{MINOR - 1}.0", error.server_version
     assert_kind_of Anfs::SDK::Error, error
     assert_raises(Anfs::SDK::Incompatible) { anfs.call("wim.item.list") }
-    assert_equal %w[anfs.version], fake.asked.map(&:method)
+    assert_equal %w[anfs.version.show], fake.asked.map(&:method)
   end
 
   def test_an_anfs_without_a_version_key_is_read_by_its_release_then_its_own
@@ -69,7 +69,7 @@ class VersionTest < Minitest::Test
     fake = Fake.new(version: nil) do |method, _params|
       next Fake.unreachable("down") unless reached
 
-      method == "anfs.version" ? { "version" => Anfs::SDK::SCHEMA_VERSION } : "ok"
+      method == "anfs.version.show" ? { "version" => Anfs::SDK::SCHEMA_VERSION } : "ok"
     end
     anfs = Anfs.client(transport: fake)
 
@@ -77,7 +77,7 @@ class VersionTest < Minitest::Test
     reached = true
 
     assert_equal "ok", anfs.call("x.y")
-    assert_equal %w[anfs.version anfs.version x.y], fake.asked.map(&:method)
+    assert_equal %w[anfs.version.show anfs.version.show x.y], fake.asked.map(&:method)
   end
 
   def test_the_fake_says_the_sdks_version_without_a_request_or_the_one_it_is_given
@@ -107,6 +107,6 @@ class VersionTest < Minitest::Test
     anfs.call("x.y")
     anfs.with(timeout: 5).call("x.y")
 
-    assert_equal %w[anfs.version x.y x.y], fake.asked.map(&:method)
+    assert_equal %w[anfs.version.show x.y x.y], fake.asked.map(&:method)
   end
 end

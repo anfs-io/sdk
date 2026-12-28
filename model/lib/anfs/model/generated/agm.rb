@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.1) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -69,21 +69,14 @@ module Anfs
         attributes(
           :age, :coordinator, :harness, :host, :job, :model, :name, :org, :reason, :route,
           :session, :since, :space, :spent, :spent_usd, :state, :status, :approvals, :attempt,
-          :claim, :command, :cwd, :ended, :event, :event_record, :events, :files, :harness_from,
-          :held, :holder_session, :kind, :land, :landed, :listener, :pid, :redispatch, :renewed,
-          :repos, :space_id, :started, :submitted, :summary, :ttl, :work_ttl
+          :command, :cwd, :ended, :event, :event_record, :events, :files, :held, :land, :landed,
+          :pid, :redispatch, :repos, :space_id, :started, :submitted, :summary
         )
 
         # Join a session at your terminal (a space: its coordinator's) (agm.session.attach)
         def attach(**params, &)
           run_verb("agm.session.attach", "session", [], params, &)
         end
-
-        # Claim the coordinator of the space here, for this session (agm.session.claim)
-        def self.claim(**params, &) = client.call("agm.session.claim", wire(params), &)
-
-        # Give up the coordinator of the space here; the session goes on (agm.session.release)
-        def self.release(**params, &) = client.call("agm.session.release", wire(params), &)
 
         # A session's output: the host's screen and history, or a headless one's stream (agm.session.logs)
         def logs(**params, &)
@@ -225,13 +218,26 @@ module Anfs
               key: :job,
               list: {
                 method: "agm.job.list",
-                filters: %w[job branch repos status number],
+                filters: %w[job branch repos status number item],
                 options: %w[sort columns limit after offset pattern]
               },
               show: {
                 method: "agm.job.show",
                 key: "job",
                 params: %w[yes job]
+              },
+              create: {
+                method: "agm.job.create",
+                key: "job",
+                params: %w[dry_run from item name yes job repo],
+                fields: nil
+              },
+              update: {
+                method: "agm.job.update",
+                key: "job",
+                params: %w[dry_run yes job field],
+                assignment: nil,
+                if: nil
               },
               remove: {
                 method: "agm.job.remove",
@@ -242,18 +248,8 @@ module Anfs
               version: nil
 
         attributes(
-          :branch, :job, :number, :repos, :status, :created, :dir, :env, :scratch, :vms
+          :branch, :item, :job, :number, :repos, :status, :created, :dir, :env, :scratch, :vms
         )
-
-        # Make a job: a worktree of each repo on a new branch <job> (agm.job.new)
-        def new(**params, &)
-          run_verb("agm.job.new", "job", [], params, &)
-        end
-
-        # Another repo joins a job: a worktree on the job's branch (agm.job.add)
-        def add(**params, &)
-          run_verb("agm.job.add", "job", [], params, &)
-        end
 
         # The job's directory, one repo's worktree in it, its scratch or its VMs' (agm.job.path)
         def path(**params, &)

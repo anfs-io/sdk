@@ -13,7 +13,7 @@ class LiveTest < Minitest::Test
   end
 
   def test_anfs_version
-    versions = @client.anfs.version
+    versions = @client.anfs.version.show
 
     assert_equal Anfs::SDK::SCHEMA_VERSION, versions.release
     assert_kind_of Hash, versions.tools
@@ -57,7 +57,7 @@ class LiveTest < Minitest::Test
   def test_the_socket_when_there_is_one
     client = Anfs.client(socket: true, grant: "read")
     begin
-      versions = client.anfs.version
+      versions = client.anfs.version.show
     rescue Anfs::SDK::ConnectionError => e
       skip "no socket: #{e.message}"
     end
