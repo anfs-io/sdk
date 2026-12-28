@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -89,6 +89,11 @@ module Anfs
 
         # Create and start machines (pmm.machine.install)
         def self.install(**params, &) = client.call("pmm.machine.install", wire(params), &)
+
+        # Machines against their rules: machine.yml or a pmm.yml; up runs it first (pmm.machine.validate)
+        def validate(**params, &)
+          run_verb("pmm.machine.validate", "machine", [], params, &)
+        end
       end
 
       # Images, a row per built arch: IMAGE STATUS ARCH BUILT HELD (pmm image: its key image)
@@ -169,6 +174,11 @@ module Anfs
         def cd(**params, &)
           run_verb("pmm.image.cd", "image", [], params, &)
         end
+
+        # Images against their rules: image.yml, from:, the ISO (build runs it) (pmm.image.validate)
+        def validate(**params, &)
+          run_verb("pmm.image.validate", "image", [], params, &)
+        end
       end
 
       # Networks: NETWORK STATUS KIND SUBNET MACHINES (pmm network: its key network)
@@ -212,6 +222,11 @@ module Anfs
         # Make the host's networks from networks.yml (pmm.network.install)
         def install(**params, &)
           run_verb("pmm.network.install", "network", [], params, &)
+        end
+
+        # Networks against their rules: networks.yml's (pmm's config) (pmm.network.validate)
+        def validate(**params, &)
+          run_verb("pmm.network.validate", "network", [], params, &)
         end
       end
 

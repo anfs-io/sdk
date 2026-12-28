@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -125,6 +125,9 @@ module Anfs
         def withdraw(**params, &)
           run_verb("dsm.notice.withdraw", "id", %w[space repo], params, &)
         end
+
+        # Its register against their rules: those named, or every one (dsm.notice.validate)
+        def self.validate(**params, &) = client.call("dsm.notice.validate", wire(params), &)
       end
 
       # The document stores: STORE SPACE KIND SOURCE REPOS (dsm store: its key store)

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -62,6 +62,11 @@ module Anfs
         # Move a package to another source, with its history (ppm.package.move)
         def move(**params, &)
           run_verb("ppm.package.move", "package", [], params, &)
+        end
+
+        # Packages against their rules: the manifest, the layer, no depends cycle (ppm.package.validate)
+        def validate(**params, &)
+          run_verb("ppm.package.validate", "package", [], params, &)
         end
       end
 

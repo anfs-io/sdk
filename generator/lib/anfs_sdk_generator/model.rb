@@ -34,9 +34,12 @@ module AnfsSdkGenerator
     # The params that say how, never what: no filter, no scope
     HOW = %w[yes streaming sort columns limit after offset].freeze
 
-    # What a verb may not be named as on a record or its class (a record's own, Ruby's, ActiveModel's)
+    # What a verb may not be named as on a record or its class (a record's own, Ruby's, ActiveModel's).
+    # validate is not among them: a record's validate is its kind's command (pmm image validate, the
+    # validate family's rows; anfs-gptfs Q23 b), in place of ActiveModel's (an alias of valid?: a
+    # model validates nothing, the command is the authority)
     INSTANCE_TAKEN = %w[
-      attributes changes changed errors model_name valid? validate save destroy reload persisted? key
+      attributes changes changed errors model_name valid? save destroy reload persisted? key
       scope client hash freeze display method send class object_id inspect then tap preloaded
     ].freeze
     CLASS_TAKEN = %w[

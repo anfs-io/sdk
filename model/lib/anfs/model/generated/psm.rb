@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -45,6 +45,11 @@ module Anfs
 
         # Remove npx skills nobody recorded, and links whose skill is gone (psm.skill.prune)
         def self.prune(**params, &) = client.call("psm.skill.prune", wire(params), &)
+
+        # Its skills against their rules: those named, or every one (psm.skill.validate)
+        def validate(**params, &)
+          run_verb("psm.skill.validate", "skill", [], params, &)
+        end
       end
 
       # The commits that touched its records, newest first (psm git history: its key commit)

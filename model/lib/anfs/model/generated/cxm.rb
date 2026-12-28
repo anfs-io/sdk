@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -47,6 +47,11 @@ module Anfs
         # Write CONTEXT.md from the latest record, when it differs (cxm.context.render)
         def render(**params, &)
           run_verb("cxm.context.render", "space", [], params, &)
+        end
+
+        # Spaces' cxm.context against what cxm reads (cxm.context.validate)
+        def validate(**params, &)
+          run_verb("cxm.context.validate", "space", [], params, &)
         end
       end
 

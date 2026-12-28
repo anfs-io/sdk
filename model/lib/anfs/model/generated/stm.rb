@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -43,6 +43,11 @@ module Anfs
         # Print a stack's directory (stm.stack.path)
         def path(**params, &)
           run_verb("stm.stack.path", "stack", [], params, &)
+        end
+
+        # Its stacks against their rules: those named, or every one (stm.stack.validate)
+        def validate(**params, &)
+          run_verb("stm.stack.validate", "stack", [], params, &)
         end
       end
 

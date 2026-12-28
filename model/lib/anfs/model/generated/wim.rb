@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -68,6 +68,9 @@ module Anfs
         def verify(**params, &)
           run_verb("wim.item.verify", "id", %w[repo space], params, &)
         end
+
+        # Items against their own rules: front matter, type, id, title, kind, state (wim.item.validate)
+        def self.validate(**params, &) = client.call("wim.item.validate", wire(params), &)
       end
 
       # The commits that touched its records, newest first (wim git history: its key commit)

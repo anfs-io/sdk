@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -59,6 +59,9 @@ module Anfs
 
         # Print that path; no QUERY means the installed space containing . (wsm.space.path)
         def self.path(**params, &) = client.call("wsm.space.path", wire(params), &)
+
+        # Check space.yml against its schema (wsm.space.validate)
+        def self.validate(**params, &) = client.call("wsm.space.validate", wire(params), &)
 
         # Move a space to another source, with its history (wsm.space.move)
         def self.move(**params, &) = client.call("wsm.space.move", wire(params), &)

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -108,6 +108,11 @@ module Anfs
         # Upgrade a container's image, carrying its data over (pcm.container.upgrade)
         def upgrade(**params, &)
           run_verb("pcm.container.upgrade", "container", [], params, &)
+        end
+
+        # Containers against pcm's rules: the definition alone; up runs it first (pcm.container.validate)
+        def validate(**params, &)
+          run_verb("pcm.container.validate", "container", [], params, &)
         end
       end
 

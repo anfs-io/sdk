@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -27,6 +27,11 @@ module Anfs
         attributes(
           :arch, :host, :joined, :node, :os, :path, :source, :this, :organizations
         )
+
+        # Its nodes against their rules: those named, or every one (fleet.node.validate)
+        def validate(**params, &)
+          run_verb("fleet.node.validate", "node", [], params, &)
+        end
       end
 
       # The commits that touched its records, newest first (fleet git history: its key commit)

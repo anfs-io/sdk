@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.2) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -138,6 +138,9 @@ module Anfs
         def install(**params, &)
           run_verb("anfs.source.install", "source", [], params, &)
         end
+
+        # Core's repository rules on a checkout: layering, ownership, calls (anfs.source.validate)
+        def self.validate(**params, &) = client.call("anfs.source.validate", wire(params), &)
       end
 
       # The services the packages keep running here, and how each is (anfs service: its key service)
@@ -191,6 +194,9 @@ module Anfs
         attributes(
           :actor, :by, :domain, :event, :host, :severity, :source, :space, :subject, :type
         )
+
+        # The event log against the event spec, through anfsd validate (anfs.event.validate)
+        def self.validate(**params, &) = client.call("anfs.event.validate", wire(params), &)
       end
 
       # The commits that touched its records, newest first (anfs git history: its key commit)
