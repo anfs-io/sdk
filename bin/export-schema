@@ -33,7 +33,7 @@ OptionParser.new do |o|
 end.parse!
 options[:sources] = ENV.fetch("ANFS_SDK_SOURCES", "anfs/kernel").split if options[:sources].empty?
 
-bin_dir = ENV.fetch("ANFS_BIN_DIR", File.join(Dir.home, ".local", "bin"))
+bin_dir = ENV.fetch("_ANFS_BIN_DIR", File.join(Dir.home, ".local", "bin"))
 anfs = File.join(bin_dir, "anfs")
 abort "export-schema: no anfs at #{anfs} (install anfs/anfs)" unless File.executable?(anfs)
 

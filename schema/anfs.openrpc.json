@@ -11588,7 +11588,7 @@
       "x-anfs-tool": "anfs bus"
     },
     {
-      "description": "Write the service again and restart it (nats: server.conf from nats.env\nfirst; anfsd: ANFSD_BIN or the release), both when none is named. -n\nprints the plan and changes nothing",
+      "description": "Write the service again and restart it (nats: server.conf from nats.env\nfirst; anfsd: ANFS_ANFSD_BIN or the release), both when none is named. -n\nprints the plan and changes nothing",
       "name": "anfs.bus.restart",
       "paramStructure": "by-name",
       "params": [
@@ -22863,7 +22863,7 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Let go of packages: each is removed (with the software ppm installed\nfor it) once nobody else asks for it. Removing what installed packages\ndepend on is refused, naming them. -f removes it anyway. The plan comes\nfirst, and -n prints only it: each package, the links it takes away, its\nhooks, each brew formula and cask that goes or stays (and why), the mise\ntools that stay, and what brew's autoremove would take after it. ppm's\nbrew never autoremoves (PPM_BREW_AUTOREMOVE): what it would take is\nnamed, and left. What a remove took comes back with ppm install (the\nrun ends saying the command): the links, and the software the packages\ndeclare.",
+      "description": "Let go of packages: each is removed (with the software ppm installed\nfor it) once nobody else asks for it. Removing what installed packages\ndepend on is refused, naming them. -f removes it anyway. The plan comes\nfirst, and -n prints only it: each package, the links it takes away, its\nhooks, each brew formula and cask that goes or stays (and why), the mise\ntools that stay, and what brew's autoremove would take after it. ppm's\nbrew never autoremoves (ANFS_PPM_BREW_AUTOREMOVE): what it would take is\nnamed, and left. What a remove took comes back with ppm install (the\nrun ends saying the command): the links, and the software the packages\ndeclare.",
       "name": "ppm.package.remove",
       "paramStructure": "by-name",
       "params": [
@@ -32639,7 +32639,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "PCM_DEPENDENT, who it is for (default: external)",
+          "description": "ANFS_PCM_DEPENDENT, who it is for (default: external)",
           "name": "as",
           "required": false,
           "schema": {
@@ -32742,7 +32742,7 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "PCM_DEPENDENT, who it was for (default: external)",
+          "description": "ANFS_PCM_DEPENDENT, who it was for (default: external)",
           "name": "as",
           "required": false,
           "schema": {
@@ -34170,7 +34170,7 @@
       "x-anfs-tool": "pcm"
     },
     {
-      "description": "Upgrade a container to a newer image tag: the newest its dependents'\ncontainer.yml requires: allows (--to: that one). Pulls it, stops the\nservice, backs up its volume ($PCM_DATA_HOME/upgrades/<name>/), pins the\ntag in its local.env, runs its upgrade hook (the data migration; a new\nmajor needs one), starts it and waits healthy; on a failure, restores the\nbackup and the old pin. Refused while a dependent runs. One container.\n-n changes nothing: a row per image tag of each named (none: every one),\nfrom its registry: STATUS current, minor, major, blocked or unknown;\nSUPPORT its release line's at endoflife.date (supported, ended, unknown),\nkept in $PCM_STATE_HOME/outdated.json for pcm validate; with one\ncontainer, its upgrade_check's steps too",
+      "description": "Upgrade a container to a newer image tag: the newest its dependents'\ncontainer.yml requires: allows (--to: that one). Pulls it, stops the\nservice, backs up its volume ($ANFS_PCM_DATA_HOME/upgrades/<name>/), pins the\ntag in its local.env, runs its upgrade hook (the data migration; a new\nmajor needs one), starts it and waits healthy; on a failure, restores the\nbackup and the old pin. Refused while a dependent runs. One container.\n-n changes nothing: a row per image tag of each named (none: every one),\nfrom its registry: STATUS current, minor, major, blocked or unknown;\nSUPPORT its release line's at endoflife.date (supported, ended, unknown),\nkept in $ANFS_PCM_STATE_HOME/outdated.json for pcm validate; with one\ncontainer, its upgrade_check's steps too",
       "name": "pcm.container.upgrade",
       "paramStructure": "by-name",
       "params": [
@@ -41302,7 +41302,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "A new resource, in $PMM_IMAGES_HOME: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy).\nWith --source, --commit commits it there",
+      "description": "A new resource, in $_PMM_IMAGES_DIR: a child of an image (--from), or\na copy of one to change, which is how a root image is started (--copy).\nWith --source, --commit commits it there",
       "name": "pmm.image.create",
       "paramStructure": "by-name",
       "params": [
@@ -41631,7 +41631,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "There (default: $PMM_DATA_HOME/exports/<image>-<arch>-<key>.qcow2)",
+          "description": "There (default: $ANFS_PMM_DATA_HOME/exports/<image>-<arch>-<key>.qcow2)",
           "name": "output",
           "required": false,
           "schema": {
@@ -43097,7 +43097,7 @@
       "x-anfs-tool": "pmm"
     },
     {
-      "description": "Create and start machines; source/ is everything that source defines:\nits images are built, then its machines (`anfs\ninstall` uses this). PMM_INSTALL=create starts nothing, PMM_INSTALL=validate\nonly validates",
+      "description": "Create and start machines; source/ is everything that source defines:\nits images are built, then its machines (`anfs\ninstall` uses this). ANFS_PMM_INSTALL=create starts nothing, ANFS_PMM_INSTALL=validate\nonly validates",
       "name": "pmm.machine.install",
       "paramStructure": "by-name",
       "params": [
@@ -48059,7 +48059,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nWSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written, and its version (--json: space.yml's blob). The other\npackages' blocks are theirs (sections: dsm.stores, agm.hooks, ...); parent,\nstamp, sections and version are wsm ls --json's too",
+      "description": "One space by its id (as wsm ls names it, not a prefix): wsm ls's keys and\nits files and links, then each skill and repository it declares (as skill ls\nand repo ls list them, a repository by its name), its policy\n(agm.coordinator and wsm.anfs, each value's layer named: space.yml,\nANFS_WSM_ANFS or wsm's default; --json merged: values, provenance, layers), its\nsettings (wsm:, inherited down the spaces, each value's layer named; --json\nsettings), the policy wsm install recorded beside that policy, and its\nspace.yml as written, and its version (--json: space.yml's blob). The other\npackages' blocks are theirs (sections: dsm.stores, agm.hooks, ...); parent,\nstamp, sections and version are wsm ls --json's too",
       "name": "wsm.space.show",
       "paramStructure": "by-name",
       "params": [
@@ -48389,7 +48389,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Move what is in the way aside ($WSM_STATE_HOME/backup) and link",
+          "description": "Move what is in the way aside ($ANFS_WSM_STATE_HOME/backup) and link",
           "name": "force",
           "required": false,
           "schema": {
@@ -60791,7 +60791,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A session of the host: the host stops it; then each process still carrying\nits name in its environment (AGM_SESSION_NAME: a harness's own daemons, as a\nbackground service, which outlive the terminal) is ended: TERM, then KILL. A\nheadless one (its id's last 8; --all: every one not ended): the cancel marker,\nTERM to its process group (a systemd unit: every process of the unit), KILL\n30 s later, anfsd says run.canceled; one that has not started is canceled\nbefore it starts, one waiting on an approval leaves it to expire. Its job\nstays. -n prints the plan and changes nothing; without -y the plan comes\nbefore the question",
+      "description": "A session of the host: the host stops it; then each process still carrying\nits name in its environment (ANFS_AGM_SESSION_NAME: a harness's own daemons, as a\nbackground service, which outlive the terminal) is ended: TERM, then KILL. A\nheadless one (its id's last 8; --all: every one not ended): the cancel marker,\nTERM to its process group (a systemd unit: every process of the unit), KILL\n30 s later, anfsd says run.canceled; one that has not started is canceled\nbefore it starts, one waiting on an approval leaves it to expire. Its job\nstays. -n prints the plan and changes nothing; without -y the plan comes\nbefore the question",
       "name": "agm.session.remove",
       "paramStructure": "by-name",
       "params": [
@@ -61303,7 +61303,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The session it runs in claims the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a headless session (ANFS_RUN)",
+      "description": "The session it runs in claims the space's coordinator (its lease, keyed by the\nspace): --pid the holder's process (default agm's caller), --session its\nwords (default agm:<ANFS_AGM_SESSION_NAME> in a session agm started, else\npid:<pid>), --kind its adapter's word (default shell). Prints the claim id.\nRefused (75) while another live session holds it, naming the holder: release\nit there, or wait for its lease to end (a headless holder's handover is\nanfs-5biq8's follow-up); refused (77) in a headless session (ANFS_RUN)",
       "name": "agm.coordinator.claim",
       "paramStructure": "by-name",
       "params": [
@@ -61542,7 +61542,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Give every installed harness what is declared for it: your instructions file\n(AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm apply: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks. -n says what it\nwould do (agm installation validate's rows)",
+      "description": "Give every installed harness what is declared for it: your instructions file\n(ANFS_AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm apply: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks. -n says what it\nwould do (agm installation validate's rows)",
       "name": "agm.apply",
       "paramStructure": "by-name",
       "params": [
@@ -61921,7 +61921,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The guard in effect on each installed space (the before-edit hook's guard\naction: agm.hooks.before-edit.guard, in the hooks' cascade, then\nAGM_GUARD_LEVEL): LEVEL block, warn or off (- when no layer states one: not\ngoverned), FROM the layer that says it (a space, the machine's, an\nenvironment variable), REPOS the repositories it covers (the space's own, but\nits document stores and the guard's except). agm help guard",
+      "description": "The guard in effect on each installed space (the before-edit hook's guard\naction: agm.hooks.before-edit.guard, in the hooks' cascade, then\nANFS_AGM_GUARD_LEVEL): LEVEL block, warn or off (- when no layer states one: not\ngoverned), FROM the layer that says it (a space, the machine's, an\nenvironment variable), REPOS the repositories it covers (the space's own, but\nits document stores and the guard's except). agm help guard",
       "name": "agm.guard.list",
       "paramStructure": "by-name",
       "params": [
@@ -62503,7 +62503,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The person's to run, at a terminal, never an agent's: refused over the API,\nand when AGM_AGENT or DSM_AGENT is set (77). `agm skip <reason>` is this.\nIt covers the space (default: the current directory's) and the spaces below\nit that inherit its guard",
+      "description": "The person's to run, at a terminal, never an agent's: refused over the API,\nand when ANFS_ACTOR is set (77). `agm skip <reason>` is this.\nIt covers the space (default: the current directory's) and the spaces below\nit that inherit its guard",
       "name": "agm.skip.create",
       "paramStructure": "by-name",
       "params": [
@@ -65367,7 +65367,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Pause dispatch: anfsd starts no headless session until agm dispatch resume;\nwhat is queued waits, nothing is dropped, working sessions go on (agm session\nrm for them). The pause is on the bus (dispatch.pause in agm's bucket), so it\nholds with anfsd down; anfsd's breaker pauses too, after ANFSD_BREAKER failing\nin a row. Without the bus nothing is written (anfsd starts none while it cannot\nread it)",
+      "description": "Pause dispatch: anfsd starts no headless session until agm dispatch resume;\nwhat is queued waits, nothing is dropped, working sessions go on (agm session\nrm for them). The pause is on the bus (dispatch.pause in agm's bucket), so it\nholds with anfsd down; anfsd's breaker pauses too, after ANFS_ANFSD_BREAKER failing\nin a row. Without the bus nothing is written (anfsd starts none while it cannot\nread it)",
       "name": "agm.dispatch.pause",
       "paramStructure": "by-name",
       "params": [
@@ -67921,7 +67921,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "After unset ANFS_JOB ANFS_JOB_SAID ANFS_EVENT_SPOOL:\neval \"$(agm job env <job>)\"",
+      "description": "After unset ANFS_JOB _ANFS_JOB_SAID ANFS_EVENT_SPOOL_DIR:\neval \"$(agm job env <job>)\"",
       "name": "agm.job.env",
       "paramStructure": "by-name",
       "params": [
@@ -76947,7 +76947,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root: FORMAT.md 2.13), note (notes/), or the project's\n(docs.types, at docs.<type>.dir). --from: the document whole, as a tool writes\nit (also report, release, context: reports/, releases/, context/), checked;\n--name its file (default: the title's slug). Prints its path, then its ui link\nwhen DSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: exists too; 73 as the write). --attach <type>\n<id> [description]: the record's attachment beside it, a document as above (-n,\n--from: its front matter merged, --replace, --commit: Dsm-Item: <id>).",
+      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root: FORMAT.md 2.13), note (notes/), or the project's\n(docs.types, at docs.<type>.dir). --from: the document whole, as a tool writes\nit (also report, release, context: reports/, releases/, context/), checked;\n--name its file (default: the title's slug). Prints its path, then its ui link\nwhen ANFS_DSM_UI_URL is set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: exists too; 73 as the write). --attach <type>\n<id> [description]: the record's attachment beside it, a document as above (-n,\n--from: its front matter merged, --replace, --commit: Dsm-Item: <id>).",
       "name": "dsm.doc.create",
       "paramStructure": "by-name",
       "params": [
@@ -78035,7 +78035,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Print only its link in the anfs ui (DSM_UI_URL)",
+          "description": "Print only its link in the anfs ui (ANFS_DSM_UI_URL)",
           "name": "url",
           "required": false,
           "schema": {
@@ -78594,7 +78594,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--from: its text whole (front matter and body: its tool's), type: its\ntype's noun when given. dsm places it (the type's place:), gives its id\n(the store's prefix and a hash; a named type's: --name, else its front\nmatter's id) and its alias by the type's alias: rule (a record that holds a\nword and has none is given one: a word of core's list none holds), and\nwrites generated: for an agent (DSM_AGENT). 73: its file is there, or a\ngiven alias is held. Prints its path, then its link in the anfs ui; --json:\nid, type, alias, path, url, commit.",
+      "description": "--from: its text whole (front matter and body: its tool's), type: its\ntype's noun when given. dsm places it (the type's place:), gives its id\n(the store's prefix and a hash; a named type's: --name, else its front\nmatter's id) and its alias by the type's alias: rule (a record that holds a\nword and has none is given one: a word of core's list none holds), and\nwrites generated: for an agent (ANFS_ACTOR). 73: its file is there, or a\ngiven alias is held. Prints its path, then its link in the anfs ui; --json:\nid, type, alias, path, url, commit.",
       "name": "dsm.record.create",
       "paramStructure": "by-name",
       "params": [
@@ -79669,7 +79669,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "A round of questions in <id>.qa.yml beside the record (FORMAT.md 2.10: any\nrecord with an id), numbered on from its last (Q1, Q2, ...: the record's\nprose refers to them): one\nfrom --question (--type bool, select, multi or text, the default; --options\na,b,c for select and multi), or every one of --from FILE (- is stdin; YAML: a\nlist of {prompt, type, options}, or {questions: [...]}). One commit of the\nfile with Dsm-Item: <id>, then a question.asked event. Prints the ids and\nthe record's link in the anfs ui (DSM_UI_URL), where the answer panel is;\nthen run dsm wait <id> in the background. --json: {id, path, round,\nquestions, commit, url}.",
+      "description": "A round of questions in <id>.qa.yml beside the record (FORMAT.md 2.10: any\nrecord with an id), numbered on from its last (Q1, Q2, ...: the record's\nprose refers to them): one\nfrom --question (--type bool, select, multi or text, the default; --options\na,b,c for select and multi), or every one of --from FILE (- is stdin; YAML: a\nlist of {prompt, type, options}, or {questions: [...]}). One commit of the\nfile with Dsm-Item: <id>, then a question.asked event. Prints the ids and\nthe record's link in the anfs ui (ANFS_DSM_UI_URL), where the answer panel is;\nthen run dsm wait <id> in the background. --json: {id, path, round,\nquestions, commit, url}.",
       "name": "dsm.record.ask",
       "paramStructure": "by-name",
       "params": [
@@ -79817,7 +79817,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Who asks (default DSM_AGENT, else human:<user>)",
+          "description": "Who asks (default ANFS_ACTOR, else human:<user>)",
           "name": "by",
           "required": false,
           "schema": {
@@ -80001,7 +80001,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Who answers (default DSM_AGENT, else human:<user>)",
+          "description": "Who answers (default ANFS_ACTOR, else human:<user>)",
           "name": "by",
           "required": false,
           "schema": {
@@ -81752,7 +81752,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Print only its link in the anfs ui (DSM_UI_URL)",
+          "description": "Print only its link in the anfs ui (ANFS_DSM_UI_URL)",
           "name": "url",
           "required": false,
           "schema": {
@@ -88096,12 +88096,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Write the node's entry, nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into one of the organisation's\nsources, move ~/.config/anfs/machine.yml into it as nodes/<node>/machine.yml\nand link it back. The source: the one that has the node's entry already,\nelse --source, else FLEET_SOURCE, else the organisation's default source\n(anfs). The organisation must be on this machine (anfs organization create)\nand the source cloned. A source whose repository is public is said, and\nasked first (-y). <node> defaults to the short host name. An entry already\nthere wins: a local machine.yml that differs is kept as\nmachine.yml.before-fleet (asked first; -y). A node in two of the\norganisation's sources is refused. Never pushes (anfs source push).",
+      "description": "Write the node's entry, nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into one of the organisation's\nsources, move ~/.config/anfs/machine.yml into it as nodes/<node>/machine.yml\nand link it back. The source: the one that has the node's entry already,\nelse --source, else ANFS_FLEET_SOURCE, else the organisation's default source\n(anfs). The organisation must be on this machine (anfs organization create)\nand the source cloned. A source whose repository is public is said, and\nasked first (-y). <node> defaults to the short host name. An entry already\nthere wins: a local machine.yml that differs is kept as\nmachine.yml.before-fleet (asked first; -y). A node in two of the\norganisation's sources is refused. Never pushes (anfs source push).",
       "name": "fleet.join",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The organisation's source to write the entry into (default: FLEET_SOURCE, else anfs)",
+          "description": "The organisation's source to write the entry into (default: ANFS_FLEET_SOURCE, else anfs)",
           "name": "source",
           "required": false,
           "schema": {
@@ -96109,12 +96109,12 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), an alias (falcon, machines/09: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, date, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter); a unit's catalog,\nfeatures (its rows: wim feature list has every column), items, documents\nand body. url: its page in the anfs ui (DSM_UI_URL; a catalog's row: its\nunit's page); --url prints only that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
+      "description": "REF is an id (anfs-7k3q), an alias (falcon, machines/09: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, date, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter); a unit's catalog,\nfeatures (its rows: wim feature list has every column), items, documents\nand body. url: its page in the anfs ui (ANFS_DSM_UI_URL; a catalog's row: its\nunit's page); --url prints only that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Print only its link in the anfs ui (DSM_UI_URL)",
+          "description": "Print only its link in the anfs ui (ANFS_DSM_UI_URL)",
           "name": "url",
           "required": false,
           "schema": {
@@ -99144,7 +99144,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Prints its path, then its link in the anfs ui when DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given an alias (FORMAT.md 2.4): a word of dsm's list no\nactive item has, unless --alias gives one; one another active item has (or an\nid, a unit's) is refused (73). Its research: dsm doc create --attach <id>.",
+      "description": "Prints its path, then its link in the anfs ui when ANFS_DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given an alias (FORMAT.md 2.4): a word of dsm's list no\nactive item has, unless --alias gives one; one another active item has (or an\nid, a unit's) is refused (73). Its research: dsm doc create --attach <id>.",
       "name": "wim.item.create",
       "paramStructure": "by-name",
       "params": [
@@ -99960,7 +99960,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "The person's, never an agent's (refused under DSM_AGENT, 77): a report\nmarks a claim resting on a document an agent generated and nobody verified\nsince (FORMAT.md 2.1). One commit, as update's.",
+      "description": "The person's, never an agent's (refused under ANFS_ACTOR, 77): a report\nmarks a claim resting on a document an agent generated and nobody verified\nsince (FORMAT.md 2.1). One commit, as update's.",
       "name": "wim.item.verify",
       "paramStructure": "by-name",
       "params": [

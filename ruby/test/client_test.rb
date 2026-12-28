@@ -126,7 +126,7 @@ class ClientTest < Minitest::Test
 
     assert_equal url, client.url
     assert_equal "x.y", client.call("x.y")["method"]
-    assert_equal "exec:/opt/anfs/bin/anfs rpc --grant read", Anfs.client(env: { "ANFS_BIN" => "/opt/anfs/bin" }).url
+    assert_equal "exec:/opt/anfs/bin/anfs rpc --grant read", Anfs.client(env: { "ANFS_BIN_DIR" => "/opt/anfs/bin" }).url
   end
 
   def test_a_url_is_tcp_unix_or_exec

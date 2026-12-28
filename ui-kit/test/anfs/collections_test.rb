@@ -23,15 +23,15 @@ class CollectionsTest < UiTest
   def ok(rows) = Result.new(rows:, error: nil, exit_code: 0)
 
   def env(dir)
-    { "ANFS_UI_COLLECTIONS" => JSON.generate(
+    { "_ANFS_UI_COLLECTIONS" => JSON.generate(
       [{ collection: "agents", label: "Agents", door: "anfs/agents", layers: %w[agents], order: 10, icon: "work",
          dashboard: [{ label: "Spaces", read: "wsm.space.list" }] },
        { collection: "core", label: "Core", door: "anfs/core", layers: %w[core common], order: 90, icon: "",
          dashboard: "[{\"label\":\"Packages\",\"read\":\"ppm.package.list\"}]" },
        { collection: "Bad Key", label: "x" }]
     ),
-      "ANFS_UI_PLUGIN_ROWS" => JSON.generate([{ package: "anfs/dsm", collection: "agents", dir: }]),
-      "ANFS_UI_MEMBERS" => JSON.generate({ "anfs/wsm" => "agents", "anfs/pcm" => "core", "anfs/core" => "core",
+      "_ANFS_UI_PLUGIN_ROWS" => JSON.generate([{ package: "anfs/dsm", collection: "agents", dir: }]),
+      "_ANFS_UI_MEMBERS" => JSON.generate({ "anfs/wsm" => "agents", "anfs/pcm" => "core", "anfs/core" => "core",
                                            "anfs/fleet" => "fleet" }) }
   end
 
@@ -50,7 +50,7 @@ class CollectionsTest < UiTest
 
   test "none told (the container, a test): empty" do
     assert_empty Anfs::Collections.from_env({})
-    assert_empty Anfs::Collections.from_env("ANFS_UI_COLLECTIONS" => "not json")
+    assert_empty Anfs::Collections.from_env("_ANFS_UI_COLLECTIONS" => "not json")
   end
 
   test "a plugin's collection by its directory, links followed; a tool's by its package; core what is in none" do

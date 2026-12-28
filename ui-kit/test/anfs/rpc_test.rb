@@ -87,10 +87,10 @@ class RPCTest < UiTest
   test "is the socket in the container (ANFS_RPC_URL), else a pipe to the installed anfs rpc" do
     container = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_RPC_URL" => "tcp://host.containers.internal:47100",
                                                          "ANFS_RPC_TOKEN" => "x" }))
-    host = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_BIN" => "/opt/anfs/bin" }))
+    host = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_BIN_DIR" => "/opt/anfs/bin" }))
 
     assert_predicate container, :socket?
     refute_predicate host, :socket?
-    assert_equal "exec:/opt/anfs/bin/anfs rpc --grant write", Anfs::RPC.client({ "ANFS_BIN" => "/opt/anfs/bin" }).url
+    assert_equal "exec:/opt/anfs/bin/anfs rpc --grant write", Anfs::RPC.client({ "ANFS_BIN_DIR" => "/opt/anfs/bin" }).url
   end
 end
