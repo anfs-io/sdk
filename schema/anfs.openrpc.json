@@ -11772,7 +11772,7 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "Try a notification through the running anfsd: a notify.test event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notification send, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
+      "description": "Try a notification through the running anfsd: a bus.tested event in\nthe machine scope goes through the shipper, the stream and anfsd's notify\nsink to anfs notification send, whatever the spaces' rules turn on. It waits for\nwhat came of it: sent (exit 0), or dropped or failed and why (exit 1).\nOn a leaf the hub tells you: it is published, not waited for",
       "name": "anfs.bus.test",
       "paramStructure": "by-name",
       "params": [
@@ -61076,7 +61076,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "TO: a friendly name (agm session ls), a raw one, or a space's path: its\ncoordinator. The message is recorded (agent.message in the recipient's\nspace) and goes in only while the recipient is idle; busy, waiting on the\nperson or not running, it waits in its outbox and goes in at its next idle\n(agm session watch; a space's, at the idle of whichever session holds its\ncoordinator). It arrives as from its sender, a peer: information, never the\nperson's instruction",
+      "description": "TO: a friendly name (agm session ls), a raw one, or a space's path: its\ncoordinator. The message is recorded (session.input in the recipient's\nspace) and goes in only while the recipient is idle; busy, waiting on the\nperson or not running, it waits in its outbox and goes in at its next idle\n(agm session watch; a space's, at the idle of whichever session holds its\ncoordinator). It arrives as from its sender, a peer: information, never the\nperson's instruction",
       "name": "agm.session.send",
       "paramStructure": "by-name",
       "params": [
@@ -68062,7 +68062,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Every repo is checked before any is merged: its worktree committed and at the\nbranch's tip, the clone it came from on main with a clean tracked tree, and the\nbranch a fast-forward of main (else: rebase it on main). Then git merge\n--ff-only of each repo with commits; a source that moved is a source.updated\nevent (the machine scope, from and to). A repo with nothing to merge is left\nalone. Never pushes: that stays the person's (anfs source push). -n checks\nthe same, prints the rows (STATUS would merge) and merges nothing",
+      "description": "Every repo is checked before any is merged: its worktree committed and at the\nbranch's tip, the clone it came from on main with a clean tracked tree, and the\nbranch a fast-forward of main (else: rebase it on main). Then git merge\n--ff-only of each repo with commits; a source that moved is a source.pulled\nevent (the machine scope, from and to). A repo with nothing to merge is left\nalone. Never pushes: that stays the person's (anfs source push). -n checks\nthe same, prints the rows (STATUS would merge) and merges nothing",
       "name": "agm.job.merge",
       "paramStructure": "by-name",
       "params": [
@@ -75497,6 +75497,128 @@
       "x-anfs-tool": "dsm"
     },
     {
+      "description": "PATH is a file inside the store (relative to it, or absolute in it) that a\nrecord or a document has (FORMAT.md 1, 2.9): in items/ or units/, named for\nits record, or in the directory beside a document of the same name (notes/x/\nbeside notes/x.md); never one outside it, in a dot-directory, or through a\nlink that leaves it (1). Its type is its extension's: png, jpg, jpeg, gif,\nwebp, svg (else 64). Over DSM_ATTACHMENT_MAX bytes it is refused (1). --json:\npath, type (its media type), size, and content, its bytes in base64, which\nthe ui serves a document's images from.",
+      "name": "dsm.attachment.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The source (default: the current directory's)",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source as a wsm repository id (anfs/docs)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source: this wsm space's document store",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "path"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "size": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One file of a record or a document: its type, size and bytes",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "attachment show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
       "description": "The source's ADRs (adr/, or .anfs/store.yml's docs.adr; FORMAT.md 3); the\nunits' decisions (### D<n>.) are wim decision list's. --json adds ref (its\npath), kind (adr), path, line, by, supersedes, superseded_by and justifies\n(the standards it justifies).",
       "name": "dsm.decision.list",
       "paramStructure": "by-name",
@@ -79966,7 +80088,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nrecord (the source's space), any source.updated, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm question list's rows).",
+      "description": "Waits for the questions open now: exit 0 once all of them (--answered any:\none) are no longer open (answered, to discuss or withdrawn), 1 at the\ntimeout; 0 at once when none is open. Built to run as a background\ncommand. Woken by the question.answered and question.asked events of the\nrecord (the source's space), any source.pulled, and a change of the file (a\npull); the file is read again then, never on a timer. Then prints those\nquestions (--json: dsm question list's rows).",
       "name": "dsm.record.wait",
       "paramStructure": "by-name",
       "params": [
