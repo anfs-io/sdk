@@ -75497,7 +75497,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "PATH is a file inside the store (relative to it, or absolute in it) that a\nrecord or a document has (FORMAT.md 1, 2.9): in items/ or units/, named for\nits record, or in the directory beside a document of the same name (notes/x/\nbeside notes/x.md); never one outside it, in a dot-directory, or through a\nlink that leaves it (1). Its type is its extension's: png, jpg, jpeg, gif,\nwebp, svg (else 64). Over DSM_ATTACHMENT_MAX bytes it is refused (1). --json:\npath, type (its media type), size, and content, its bytes in base64, which\nthe ui serves a document's images from.",
+      "description": "PATH is a file inside the store (relative to it, or absolute in it) that a\nrecord or a document has (FORMAT.md 1, 2.9): in items/ or units/, named for\nits record, or in the directory beside a document of the same name (notes/x/\nbeside notes/x.md); never one outside it, in a dot-directory, or through a\nlink that leaves it (1). Its type is its extension's: png, jpg, jpeg, gif,\nwebp, svg (else 64). Over ANFS_DSM_ATTACHMENT_MAX bytes it is refused (1). --json:\npath, type (its media type), size, and content, its bytes in base64, which\nthe ui serves a document's images from.",
       "name": "dsm.attachment.show",
       "paramStructure": "by-name",
       "params": [
