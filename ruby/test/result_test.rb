@@ -28,7 +28,7 @@ class ResultTest < Minitest::Test
     row = client("wim.item.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).wim.item.list.first
 
     assert_nil row.title
-    assert_equal [], row.after_ids
+    assert_equal [], row.blocked_by_ids
     refute_respond_to row, :a_field_from_a_newer_anfs
     refute_includes row.to_h.keys, :a_field_from_a_newer_anfs
   end

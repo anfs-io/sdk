@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0-dev.3) by
+# Generated from schema/anfs.openrpc.json (anfs: the toolkit API, 0.52.0) by
 # generator/ (bin/generate model): do not edit; regenerate.
 
 module Anfs
@@ -15,13 +15,13 @@ module Anfs
               list: {
                 method: "wim.item.list",
                 filters: %w[
-                  id name kind state progress unit_id title path needs needs_line needs_at after_ids
-                  blocks created_at closed_at priority tags repo_names merged unmerged branches
-                  commits done_tasks_count tasks_count url store blocked blocked_by_ids depth
+                  id name kind state progress unit_id title path needs needs_line needs_at
+                  blocked_by_ids blocks created_at closed_at priority tags repo_names merged
+                  unmerged branches commits done_tasks_count tasks_count url store blocked depth
                   unblocks_count version
                 ],
                 options: %w[
-                  unblocked after_item up at repo space sort columns limit after offset dir
+                  unblocked blocked_by up at repo space sort columns limit after offset dir
                 ]
               },
               show: {
@@ -33,8 +33,8 @@ module Anfs
                 method: "wim.item.create",
                 key: nil,
                 params: %w[
-                  kind unit state after needs body name field commit message trailer source repo
-                  space yes title
+                  kind unit state blocked_by needs body name field commit message trailer source
+                  repo space yes title
                 ],
                 fields: "field"
               },
@@ -51,14 +51,14 @@ module Anfs
               version: :version
 
         attributes(
-          :after_ids, :blocked, :blocked_by_ids, :blocks, :branches, :closed_at, :commits,
-          :created_at, :depth, :done_tasks_count, :id, :kind, :merged, :name, :needs, :needs_at,
-          :needs_line, :path, :priority, :progress, :repo_names, :state, :store, :tags,
-          :tasks_count, :title, :unblocks_count, :unit_id, :unmerged, :url, :version,
-          :attached_to, :backlinks, :body, :catalog, :commit_log, :decision_ids, :decision_makers,
-          :description, :documents, :features, :fields, :files, :frozen, :generated, :items,
-          :justifies, :linked_from, :links_to, :refs, :sections, :status, :superseded_by,
-          :superseded_ids, :type, :updated, :verified
+          :blocked, :blocked_by_ids, :blocks, :branches, :closed_at, :commits, :created_at,
+          :depth, :done_tasks_count, :id, :kind, :merged, :name, :needs, :needs_at, :needs_line,
+          :path, :priority, :progress, :repo_names, :state, :store, :tags, :tasks_count, :title,
+          :unblocks_count, :unit_id, :unmerged, :url, :version, :attached_to, :backlinks, :body,
+          :catalog, :commit_log, :decision_ids, :decision_makers, :description, :documents,
+          :features, :fields, :files, :frozen, :generated, :items, :justifies, :linked_from,
+          :links_to, :refs, :sections, :status, :superseded_by, :superseded_ids, :type, :updated,
+          :verified
         )
 
         # Make an item a plan: kind plan, and the plan's sections it lacks (wim.item.promote)

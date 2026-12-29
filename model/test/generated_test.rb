@@ -70,10 +70,10 @@ module ModelTest
     end
 
     def test_items_come_typed_from_the_sdk
-      fake { [{ "id" => "anfs-x", "state" => "draft", "after_ids" => ["anfs-y"], "priority" => 1 }] }
+      fake { [{ "id" => "anfs-x", "state" => "draft", "blocked_by_ids" => ["anfs-y"], "priority" => 1 }] }
       item = Anfs::Item.where(space: "anfs").first(1).first
 
-      assert_equal ["anfs-x", "draft", ["anfs-y"], 1], [item.id, item.state, item.after_ids, item.priority]
+      assert_equal ["anfs-x", "draft", ["anfs-y"], 1], [item.id, item.state, item.blocked_by_ids, item.priority]
       assert_equal({ "space" => "anfs" }, item.scope)
     end
 

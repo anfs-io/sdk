@@ -127,7 +127,7 @@
   "info": {
     "description": "anfs rpc: JSON-RPC 2.0, a request per line (core AGENTS.md, The toolkit API). x-anfs-grant: the grant a method needs (terminal: never run through the API, error 77); x-anfs-stability: stable (before 1.0 it breaks only with a release note, then only in a major release) or experimental (it may change in any release); info.version: the API's, an SDK checks it; x-anfs-tool, x-anfs-package, x-anfs-source: what runs it; x-anfs-tools: each tool's summary.",
     "title": "anfs: the toolkit API",
-    "version": "0.52.0-dev.3"
+    "version": "0.52.0"
   },
   "methods": [
     {
@@ -84063,12 +84063,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--to 3 (FORMAT.md 11): every item's, unit's and document's front matter, its\nQ&A sidecars and notices, in format 3's names, by the one name map\n(format/names3.tsv): unit_id, after_ids, created_at and closed_at (the time\nof the commit git has on the day written, else 14:00 local, counted),\nrepo_names (old labels made today's), name (one word), refs as {store_id,\nrecord_id}; keys it drops kept in git only. Bodies are never changed, nor a\nkey the map does not name. Writes a root index.md (OKF's bundle) when there\nis none, and format: \"3\" in .anfs/store.yml. Again: nothing to do. -n says\nwhat it would do.",
+      "description": "--to 3 (FORMAT.md 11): every item's, unit's and document's front matter, its\nQ&A sidecars and notices, in format 3's names, by the one name map\n(format/names3.tsv): unit_id, after_ids, created_at and closed_at (the time\nof the commit git has on the day written, else 14:00 local, counted),\nrepo_names (old labels made today's), name (one word), refs as {store_id,\nrecord_id}; keys it drops kept in git only. Bodies are never changed, nor a\nkey the map does not name. Writes a root index.md (OKF's bundle) when there\nis none, and format: \"3\" in .anfs/store.yml.\n--to 3.1, on a format 3 store: the items' after_ids made blocked_by_ids and\nthe items' and units' **Blocked by:** markers **Waiting on:** (the map's 3.1\nrows; nothing else changes), and format: \"3.1\". Again: nothing to do. -n\nsays what it would do.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "3 (the front matter's names)",
+          "description": "3 (the front matter's names) or 3.1 (blocked by)",
           "name": "to",
           "required": false,
           "schema": {
@@ -84196,7 +84196,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Move a store's front matter to format 3's names, once",
+      "summary": "Move a store to format 3's names, then 3.1's, once each",
       "x-anfs-aliases": [],
       "x-anfs-command": "migrate",
       "x-anfs-grant": "write",
@@ -97066,7 +97066,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --repo's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, blocked_by_ids, depth\nand unblocks_count derived from after_ids:, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --repo's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -97081,8 +97081,8 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Only those after one of these (after_ids:; globs)",
-          "name": "after_item",
+          "description": "Only those blocked by one of these (blocked_by_ids; globs)",
+          "name": "blocked_by",
           "required": false,
           "schema": {
             "type": [
@@ -97092,7 +97092,7 @@
             "x-anfs-kind": "ids",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--after-item",
+          "x-anfs-option": "--blocked-by",
           "x-anfs-param": "value"
         },
         {
@@ -97380,8 +97380,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose after_ids matches: globs (--after_ids=GLOBS)",
-          "name": "after_ids",
+          "description": "Only the rows whose blocked_by_ids matches: globs (--blocked_by_ids=GLOBS)",
+          "name": "blocked_by_ids",
           "required": false,
           "schema": {
             "anyOf": [
@@ -97396,7 +97396,7 @@
               }
             ]
           },
-          "x-anfs-option": "--after_ids",
+          "x-anfs-option": "--blocked_by_ids",
           "x-anfs-param": "filter"
         },
         {
@@ -97700,26 +97700,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose blocked_by_ids matches: globs (--blocked_by_ids=GLOBS)",
-          "name": "blocked_by_ids",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--blocked_by_ids",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "Only the rows whose depth matches: globs (--depth=GLOBS)",
           "name": "depth",
           "required": false,
@@ -97909,12 +97889,6 @@
             {
               "items": {
                 "properties": {
-                  "after_ids": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
                   "blocked": {
                     "type": [
                       "boolean",
@@ -98213,12 +98187,6 @@
         "name": "result",
         "schema": {
           "properties": {
-            "after_ids": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
             "attached_to": {
               "type": [
                 "string",
@@ -99944,7 +99912,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "A row per item, by DEPTH (the open items before it: 0 can start, and a\nlayer's items may run side by side), then by UNBLOCKS (the open items waiting\non it, directly or through others; most first). ID: that item's graph both\nways (what it waits on and what waits on it, through every edge), its closed\nitems last with no depth; --unit: the unit's open items with an after: edge,\nand the open items they wait on (the list flag --unit chooses the graph, not\nits rows); neither: every open item with an edge.\n--format mermaid: the same as a Mermaid flowchart (an edge from what is first\nto what is after it; blocked items dashed, closed ones faded, another store's\nentry a node of its own). --json adds after_ids, blocked_by_ids, blocked,\ncycle (in a loop of after_ids:), unit_id, priority, root, path, url and store. No durations: no\ncritical path is weighed.",
+      "description": "A row per item, by DEPTH (the open items before it: 0 can start, and a\nlayer's items may run side by side), then by UNBLOCKS (the open items waiting\non it, directly or through others; most first). ID: that item's graph both\nways (what it waits on and what waits on it, through every edge), its closed\nitems last with no depth; --unit: the unit's open items with an edge,\nand the open items they wait on (the list flag --unit chooses the graph, not\nits rows); neither: every open item with an edge.\n--format mermaid: the same as a Mermaid flowchart (an edge from what blocks\nto what it blocks; blocked items dashed, closed ones faded, another store's\nentry a node of its own). --json adds blocked_by_ids, blocked, cycle (in a\nloop of blocked_by_ids), unit_id, priority, root, path, url and store. No durations: no\ncritical path is weighed.",
       "name": "wim.graph.show",
       "paramStructure": "by-name",
       "params": [
@@ -100115,26 +100083,6 @@
             ]
           },
           "x-anfs-option": "--title",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose after_ids matches: globs (--after_ids=GLOBS)",
-          "name": "after_ids",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--after_ids",
           "x-anfs-param": "filter"
         },
         {
@@ -100447,12 +100395,6 @@
             {
               "items": {
                 "properties": {
-                  "after_ids": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
                   "blocked": {
                     "type": [
                       "boolean",
@@ -100548,7 +100490,7 @@
           ]
         }
       },
-      "summary": "The after_ids graph as layers: ITEM DEPTH STATE UNBLOCKS TITLE",
+      "summary": "The blocked-by graph as layers: ITEM DEPTH STATE UNBLOCKS TITLE",
       "x-anfs-aliases": [],
       "x-anfs-command": "graph show",
       "x-anfs-grant": "read",
@@ -101211,8 +101153,8 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Items that must be done first (comma-separated)",
-          "name": "after",
+          "description": "Items to be done first (comma-separated)",
+          "name": "blocked_by",
           "required": false,
           "schema": {
             "type": [
@@ -101222,7 +101164,7 @@
             "x-anfs-kind": "ids",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--after",
+          "x-anfs-option": "--blocked-by",
           "x-anfs-param": "value"
         },
         {
@@ -101459,7 +101401,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed_at:\n(done, dropped: the time; taken out otherwise) and a line in its ## Log (the\ntime, who, --note); done is refused while the item's commits are on a branch\nnot merged (it names the branch), and warned of when no commit in the\nspace's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nafter_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a-z only, none another active item has). An\nempty value, or -, takes the field out. A closed item made active again\nkeeps its name unless an active item has it now: then it is given a new\none. Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed_at:\n(done, dropped: the time; taken out otherwise) and a line in its ## Log (the\ntime, who, --note); done is refused while the item's commits are on a branch\nnot merged (it names the branch), and warned of when no commit in the\nspace's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a-z only, none another active item has). An\nempty value, or -, takes the field out. A closed item made active again\nkeeps its name unless an active item has it now: then it is given a new\none. Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [
@@ -101642,7 +101584,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change an item's state, priority, unit_id, after_ids or other fields",
+      "summary": "Change an item's state, priority, unit_id, blocked_by_ids or more",
       "x-anfs-aliases": [
         "set"
       ],
@@ -102133,7 +102075,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "The rules of FORMAT.md that are the work's (its [lint: <rule>] marks, each\na RULE) over the store: DIR, --repo's or --space's, else the current\ndirectory's: each item's and unit's own, the units' lists of items, the\nfeature catalogs, tags, after: (refs, cycles), the units' decisions, needs:\nand its marker, and with the store's repos done items whose commits are not\nmerged. The store's own rules (its files, ids, links, refs, documents, the\nregister, the glossaries) are dsm validate's. THING is the file (file and\nline in --json), STATUS fail (an error), warn (a warning) or ok: a clean\nstore's row. Exit 1 on a fail (--strict: a warn too).",
+      "description": "The rules of FORMAT.md that are the work's (its [lint: <rule>] marks, each\na RULE) over the store: DIR, --repo's or --space's, else the current\ndirectory's: each item's and unit's own, the units' lists of items, the\nfeature catalogs, tags, blocked_by_ids (refs, cycles), the units' decisions, needs:\nand its marker, and with the store's repos done items whose commits are not\nmerged. The store's own rules (its files, ids, links, refs, documents, the\nregister, the glossaries) are dsm validate's. THING is the file (file and\nline in --json), STATUS fail (an error), warn (a warning) or ok: a clean\nstore's row. Exit 1 on a fail (--strict: a warn too).",
       "name": "wim.validate",
       "paramStructure": "by-name",
       "params": [
@@ -103854,7 +103796,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each item named (an id, or its file), or every one of the current\ndirectory's store: the rules no other file is needed for (its front\nmatter, type, id, title, kind, state, fields). --staged: those git's index\nchanges, as staged (pre-commit's). The store's rules (refs, ids unique,\nthe prefix, after:, git) are wim validate's.",
+      "description": "Each item named (an id, or its file), or every one of the current\ndirectory's store: the rules no other file is needed for (its front\nmatter, type, id, title, kind, state, fields). --staged: those git's index\nchanges, as staged (pre-commit's). The store's rules (refs, ids unique,\nthe prefix, blocked_by_ids, git) are wim validate's.",
       "name": "wim.item.validate",
       "paramStructure": "by-name",
       "params": [
@@ -105239,119 +105181,119 @@
       "package": "anfs/agm",
       "source": "anfs/kernel",
       "summary": "the agent manager: harnesses, what each runs, and each space's coordinator",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "anfs": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "the toolkit: stacks of packages, containers, VMs, skills and spaces",
-      "version": "0.52.0-dev.3"
+      "version": "0.52.0"
     },
     "anfs bus": {
       "description": null,
       "package": "anfs/anfsd",
       "source": "anfs/kernel",
       "summary": "the bus: NATS with JetStream and anfsd, as services of yours",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "anfs callback": {
       "description": null,
       "package": "anfs/tool",
       "source": "anfs/kernel",
       "summary": "callbacks: who listens to which tool's, with which handler",
-      "version": "0.1.0-dev.1"
+      "version": "0.52.0"
     },
     "anfs tool": {
       "description": null,
       "package": "anfs/tool",
       "source": "anfs/kernel",
       "summary": "tools: write a new one to the standard, and validate them",
-      "version": "0.1.0-dev.1"
+      "version": "0.52.0"
     },
     "anfs ui": {
       "description": null,
       "package": "anfs/ui",
       "source": "anfs/kernel",
       "summary": "anfs's dashboard: core's app, its plugins and collections, as a service of yours",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "cxm": {
       "description": null,
       "package": "anfs/cxm",
       "source": "anfs/kernel",
       "summary": "the context manager: a space's context, from its records and repos",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "dsm": {
       "description": null,
       "package": "anfs/dsm",
       "source": "anfs/kernel",
       "summary": "the document store manager: a space's document stores, records, documents, questions and register",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "fleet": {
       "description": null,
       "package": "anfs/fleet",
       "source": "anfs/kernel",
       "summary": "the fleet tool: a fleet's nodes, and this machine's place in its fleet",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "pcm": {
       "description": null,
       "package": "anfs/pcm",
       "source": "anfs/kernel",
       "summary": "containers: podman compose services, with their config and dependencies",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "pmm": {
       "description": null,
       "package": "anfs/pmm",
       "source": "anfs/kernel",
       "summary": "machines: VMs built from images, run on qemu or tart",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "ppm": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "packages: your tools and their config, from the anfs sources",
-      "version": "0.52.0-dev.3"
+      "version": "0.52.0"
     },
     "psm": {
       "description": null,
       "package": "anfs/psm",
       "source": "anfs/kernel",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "stm": {
       "description": null,
       "package": null,
       "source": null,
       "summary": "stacks: manifests of packages, skills, containers and machines, applied together",
-      "version": "0.52.0-dev.3"
+      "version": "0.52.0"
     },
     "tsm": {
       "description": null,
       "package": "anfs/tsm",
       "source": "anfs/kernel",
       "summary": "tailscale: this machine joined to a tailnet, from config",
-      "version": "0.51.0"
+      "version": "0.52.0"
     },
     "wim": {
       "description": null,
       "package": "anfs/wim",
       "source": "anfs/kernel",
       "summary": "the work item manager: a document store's items and units, their progress and graph",
-      "version": "0.52.0-dev.1"
+      "version": "0.52.0"
     },
     "wsm": {
       "description": null,
       "package": "anfs/wsm",
       "source": "anfs/kernel",
       "summary": "spaces: directories of your sources, linked into place with their repositories",
-      "version": "0.52.0-dev.2"
+      "version": "0.52.0"
     }
   }
 }
