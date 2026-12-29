@@ -14,23 +14,23 @@ module Anfs
               list: {
                 method: "dsm.record.list",
                 filters: %w[
-                  id type name title path url store fields markers done_tasks_count tasks_count
-                  links commit blob file body git text files
+                  id type name title path url fields markers done_tasks_count tasks_count links
+                  commit blob file body git text files
                 ],
                 options: %w[
-                  where keys up at repo space sort columns limit after offset dir
+                  where keys up at store space sort columns limit after offset dir
                 ]
               },
               show: {
                 method: "dsm.record.show",
                 key: "ref",
-                params: %w[text url front_matter up source repo space yes ref]
+                params: %w[text url front_matter up source store space yes ref]
               },
               create: {
                 method: "dsm.record.create",
                 key: nil,
                 params: %w[
-                  type from slug name commit message items trailer source repo space yes
+                  type from slug name commit message items trailer source store space yes
                 ],
                 fields: nil
               },
@@ -38,13 +38,13 @@ module Anfs
                 method: "dsm.record.update",
                 key: "ref",
                 params: %w[
-                  from body_from if commit message items trailer source repo space yes ref
+                  from body_from if commit message items trailer source store space yes ref
                   assignment
                 ],
                 assignment: "assignment",
                 if: "if"
               },
-              scope: %w[up repo space],
+              scope: %w[up store space],
               version: :blob
 
         attributes(
@@ -61,22 +61,22 @@ module Anfs
 
         # Commit records in one commit, a Dsm-Item: per item (dsm.record.commit)
         def commit(**params, &)
-          run_verb("dsm.record.commit", "ref", %w[repo space], params, &)
+          run_verb("dsm.record.commit", "ref", %w[store space], params, &)
         end
 
         # Ask the person questions about a record, answered beside it in the ui (dsm.record.ask)
         def ask(**params, &)
-          run_verb("dsm.record.ask", "id", %w[repo space], params, &)
+          run_verb("dsm.record.ask", "id", %w[store space], params, &)
         end
 
         # Answer a record's question: the one write path, the ui's and yours (dsm.record.answer)
         def answer(**params, &)
-          run_verb("dsm.record.answer", "id", %w[repo space], params, &)
+          run_verb("dsm.record.answer", "id", %w[store space], params, &)
         end
 
         # Wait until a record's questions are answered (dsm.record.wait)
         def wait(**params, &)
-          run_verb("dsm.record.wait", "id", %w[repo space], params, &)
+          run_verb("dsm.record.wait", "id", %w[store space], params, &)
         end
       end
 
@@ -88,19 +88,19 @@ module Anfs
               list: {
                 method: "dsm.notice.list",
                 filters: %w[
-                  in_force id state date poster_id role status title summary posted_at audience
+                  id state date poster_id role status title summary posted_at audience
                   responsible_ids consulted_ids informed_ids comments_due_on expires_on
                   superseded_id superseded_by document visible owed pending written path url asker
                   register
                 ],
-                options: %w[repo space sort columns limit after offset pattern]
+                options: %w[store in_force space sort columns limit after offset pattern]
               },
               show: {
                 method: "dsm.notice.show",
                 key: "id",
-                params: %w[repo url space yes id]
+                params: %w[store url space yes id]
               },
-              scope: %w[repo space],
+              scope: %w[store space],
               version: nil
 
         attributes(
@@ -115,17 +115,17 @@ module Anfs
 
         # Respond to a notice as a Responsible or Consulted space (dsm.notice.respond)
         def respond(**params, &)
-          run_verb("dsm.notice.respond", "id", %w[repo space], params, &)
+          run_verb("dsm.notice.respond", "id", %w[store space], params, &)
         end
 
         # Make a proposal final: in force from now (dsm.notice.finalize)
         def finalize(**params, &)
-          run_verb("dsm.notice.finalize", "id", %w[repo space], params, &)
+          run_verb("dsm.notice.finalize", "id", %w[store space], params, &)
         end
 
         # Withdraw a notice: out of force, kept in the register (dsm.notice.withdraw)
         def withdraw(**params, &)
-          run_verb("dsm.notice.withdraw", "id", %w[repo space], params, &)
+          run_verb("dsm.notice.withdraw", "id", %w[store space], params, &)
         end
 
         # Its register against their rules: those named, or every one (dsm.notice.validate)
@@ -139,17 +139,17 @@ module Anfs
               list: {
                 method: "dsm.store.list",
                 filters: %w[
-                  store space kind source repos id file settings source_id prefix ids deprecated up
-                  above spaces
+                  space kind source repos id file settings source_id prefix ids deprecated up above
+                  spaces
                 ],
-                options: %w[repo sort columns limit after offset pattern]
+                options: %w[store sort columns limit after offset pattern]
               },
               show: {
                 method: "dsm.store.show",
                 key: "store",
-                params: %w[path repo space yes store]
+                params: %w[path space yes store]
               },
-              scope: %w[repo],
+              scope: [],
               version: nil
 
         attributes(
@@ -175,19 +175,17 @@ module Anfs
               key: :commit,
               list: {
                 method: "dsm.git.history.list",
-                filters: %w[
-                  repository commit date items subject sha time author store files
-                ],
+                filters: %w[repository commit date items subject sha time author files],
                 options: %w[
-                  repo source space rev trailer since until sort columns limit after offset name
+                  source store space rev trailer since until sort columns limit after offset name
                 ]
               },
               show: {
                 method: "dsm.git.history.show",
                 key: "commit",
-                params: %w[repo source space yes commit]
+                params: %w[source store space yes commit]
               },
-              scope: %w[repo source space],
+              scope: %w[source store space],
               version: nil
 
         attributes(

@@ -101,7 +101,7 @@ module AnfsSdkGenerator
     def reads(methods, key_param)
       list, show = methods.values_at("list", "show")
       rows = fields(list)
-      filters = names(list).select { rows.include?(it) } - HOW
+      filters = list.params.select(&:filter?).map(&:name) - HOW
       all = (rows + fields(show)).uniq
       renamed = all.select { INSTANCE_TAKEN.include?(it) || Base::RESERVED.include?(it) }.to_h { [it, "#{it}_field"] }
       { list: { method: list.name, filters:, options: names(list) - filters - %w[yes streaming] },

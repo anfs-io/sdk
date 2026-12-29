@@ -14,7 +14,7 @@ module Anfs
       def find_by(**) = all.find_by(**)
       def preload(...) = all.preload(...)
 
-      # The record of key (its show), in scope (space:, repo: as the list's command takes them);
+      # The record of key (its show), in scope (space:, store: as the list's command takes them);
       # RecordNotFound when its show fails and its list has no row of that key
       def find(key, **scope)
         show = spec.show

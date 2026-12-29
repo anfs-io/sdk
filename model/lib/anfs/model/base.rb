@@ -70,7 +70,7 @@ module Anfs
         def scope_params(scope) = wire(scope).slice(*spec.scope)
       end
 
-      # A new record: its attributes, and the scope it is to be made in (space:, repo:: the
+      # A new record: its attributes, and the scope it is to be made in (space:, store:: the
       # params the noun's commands share that are no attribute of it)
       def initialize(**attributes)
         names = self.class.spec.scope.map(&:to_sym) - self.class.attribute_names.map(&:to_sym)

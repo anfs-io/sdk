@@ -76495,18 +76495,18 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -77356,18 +77356,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -77464,18 +77464,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -77993,7 +77993,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The source's store (DIR's, --repo's, --space's, the current directory's) and\neach store above it (its parent spaces' docs, up to the top; --here: only\nits own), read from their indexes (FTS5): items (title, body, id and name),\nunits, documents, Q&A questions, commit subjects; and the event log's lines.\nEach word is looked for as written (anfs-hw0r8 is a phrase), all of them;\nword* is a prefix; OR and NOT in capitals are FTS5's; title:word and\nbody:word look in that field only. Letters and digits are what the index\nholds: a word of neither (->>) is left out. The best matches first; what\nmatched is marked « » in SNIPPET. TYPE is item, unit, doc, qa, notice (the\nregister's, FORMAT.md 2.12), commit or event; filter by any key (--type\nitem,doc --kind bug --store anfs --state ready), --since (2026-12-01, 7d:\nwhat has a date). --json adds title, kind, state, unit, date, path, url (its\npage in the anfs ui) and store_id. Every match, unless paged: --limit N, then\n--after the page's next_cursor or --offset N (--json: {rows, total, offset,\nnext_cursor}).\n--grep: the words are one regular expression (rg's, smart case), looked for\nin the stores' files (items, units, documents, Q&A, notices; no commits or\nevents), unranked: each file once, its first matching line the SNIPPET, the\nnearest store first. For regex, substrings and code tokens (ripgrep, rg).",
+      "description": "The source's store (DIR's, --store's, --space's, the current directory's) and\neach store above it (its parent spaces' docs, up to the top; --here: only\nits own), read from their indexes (FTS5): items (title, body, id and name),\nunits, documents, Q&A questions, commit subjects; and the event log's lines.\nEach word is looked for as written (anfs-hw0r8 is a phrase), all of them;\nword* is a prefix; OR and NOT in capitals are FTS5's; title:word and\nbody:word look in that field only. Letters and digits are what the index\nholds: a word of neither (->>) is left out. The best matches first; what\nmatched is marked « » in SNIPPET. TYPE is item, unit, doc, qa, notice (the\nregister's, FORMAT.md 2.12), commit or event; filter by any key (--type\nitem,doc --kind bug --state ready), --since (2026-12-01, 7d:\nwhat has a date). --json adds title, kind, state, unit, date, path, url (its\npage in the anfs ui) and store_id. Every match, unless paged: --limit N, then\n--after the page's next_cursor or --offset N (--json: {rows, total, offset,\nnext_cursor}).\n--grep: the words are one regular expression (rg's, smart case), looked for\nin the stores' files (items, units, documents, Q&A, notices; no commits or\nevents), unranked: each file once, its first matching line the SNIPPET, the\nnearest store first. For regex, substrings and code tokens (ripgrep, rg).",
       "name": "dsm.search",
       "paramStructure": "by-name",
       "params": [
@@ -78048,18 +78048,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -78124,26 +78124,6 @@
             ]
           },
           "x-anfs-option": "--type",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
           "x-anfs-param": "filter"
         },
         {
@@ -78562,13 +78542,13 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "For each store given (--repo, once per store): the open questions and the\nnotices its space owes a response or an action (dsm notice list's owed),\neach as a count and its first --limit rows, with the store's version (the\nitems waiting: wim count). The counts are count(*) on the store's index\n(brought current first), not its lists: what the ui's rail and Home read in\nplace of every store's questions and notice list. --json: an array, a store\neach, in the order asked: repo, store, version (source_head, then a hash of the\nworking tree's changes and of the repos' branches: it moves whenever the\nstore's records may have), source_head, dirty_hash, indexed_at (when the index\nwas last brought current), questions and notices ({count, rows}: questions'\nrecord_id, id, prompt, asked_at, asked_by; notices' id, title, asker, role, date,\nposted_at, register). A store that cannot be read is {repo, error}; the\nothers are still counted.",
+      "description": "For each store given (--store, once per store): the open questions and the\nnotices its space owes a response or an action (dsm notice list's owed),\neach as a count and its first --limit rows, with the store's version (the\nitems waiting: wim count). The counts are count(*) on the store's index\n(brought current first), not its lists: what the ui's rail and Home read in\nplace of every store's questions and notice list. --json: an array, a store\neach, in the order asked: repo, store, version (source_head, then a hash of the\nworking tree's changes and of the repos' branches: it moves whenever the\nstore's records may have), source_head, dirty_hash, indexed_at (when the index\nwas last brought current), questions and notices ({count, rows}: questions'\nrecord_id, id, prompt, asked_at, asked_by; notices' id, title, asker, role, date,\nposted_at, register). A store that cannot be read is {repo, error}; the\nothers are still counted.",
       "name": "dsm.count",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A store, as a wsm repository id (anfs/docs); once per store",
-          "name": "repo",
+          "description": "One store each (its id, wsm repository id or label)",
+          "name": "store",
           "required": false,
           "schema": {
             "anyOf": [
@@ -78588,10 +78568,10 @@
                 "type": "array"
               }
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": true
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -78699,18 +78679,18 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list), from anywhere",
-          "name": "repo",
+          "description": "From anywhere: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -78987,18 +78967,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -79079,7 +79059,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The source's (DIR, --repo's, --space's, else the current directory's), from\nits index, by path. --type: those types only (a type or its noun; a comma\nlist). --where KEY=V[,V...]: those whose front matter KEY is one of\nthe values (a list: holds one; KEY=: has none); again: each. --keys:\nthose keys only in fields, and body (its body) and git (what git says of\nit: commits, each commit of the store's repos whose Dsm-Item: names it,\nits id, its name or <id>#<anchor>: {repo, sha, merged, subject, ref};\nbranches, those whose names name it, repo:branch), text (its file as it\nis) and files (its files beside it: file, part, text), those two with\n--json alone. --json: id, type, name\n(the word it is said by), title, path, url, store, fields (its\nfront matter), markers (its bold markers: **Name:** paragraphs, each its\ntext and line), done_tasks_count and tasks_count (## Tasks), links (its link\nfields' ids), commit and blob (what it was read from), file (its path in\nthe store). --up: the stores\nabove too, nearest first; --at: as the store's commit rev held them.",
+      "description": "The source's (DIR, --store's, --space's, else the current directory's), from\nits index, by path. --type: those types only (a type or its noun; a comma\nlist). --where KEY=V[,V...]: those whose front matter KEY is one of\nthe values (a list: holds one; KEY=: has none); again: each. --keys:\nthose keys only in fields, and body (its body) and git (what git says of\nit: commits, each commit of the store's repos whose Dsm-Item: names it,\nits id, its name or <id>#<anchor>: {repo, sha, merged, subject, ref};\nbranches, those whose names name it, repo:branch), text (its file as it\nis) and files (its files beside it: file, part, text), those two with\n--json alone. --json: id, type, name\n(the word it is said by), title, path, url, store, fields (its\nfront matter), markers (its bold markers: **Name:** paragraphs, each its\ntext and line), done_tasks_count and tasks_count (## Tasks), links (its link\nfields' ids), commit and blob (what it was read from), file (its path in\nthe store). --up: the stores\nabove too, nearest first; --at: as the store's commit rev held them.",
       "name": "dsm.record.list",
       "paramStructure": "by-name",
       "params": [
@@ -79152,18 +79132,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list), from anywhere",
-          "name": "repo",
+          "description": "From anywhere: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -79308,26 +79288,6 @@
             ]
           },
           "x-anfs-option": "--url",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
           "x-anfs-param": "filter"
         },
         {
@@ -79897,18 +79857,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -80554,18 +80514,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -80752,18 +80712,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -80879,18 +80839,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -80955,26 +80915,6 @@
             ]
           },
           "x-anfs-option": "--status",
-          "x-anfs-param": "filter"
-        },
-        {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
           "x-anfs-param": "filter"
         },
         {
@@ -81394,18 +81334,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -81490,18 +81430,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -81700,18 +81640,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -81912,18 +81852,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -82035,18 +81975,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -82145,18 +82085,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -82351,18 +82291,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -82644,18 +82584,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -83545,18 +83485,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -83638,18 +83578,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -83813,18 +83753,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -83933,18 +83873,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A document store's wsm repo id: its space asks",
-          "name": "repo",
+          "description": "A store (any of its names): its space asks",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -84211,18 +84151,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Only the store that is this wsm repository (anfs/docs)",
-          "name": "repo",
+          "description": "Only this store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -84233,26 +84173,6 @@
             "type": "boolean"
           },
           "x-anfs-param": "yes"
-        },
-        {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
-          "x-anfs-param": "filter"
         },
         {
           "description": "Only the rows whose space matches: globs (--space=GLOBS)",
@@ -84790,7 +84710,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Above: the stores above it, nearest first (its parent spaces' docs), which a\nreader in it reads too. Docs and Register: the stores the space resolves to\n(--space's, else the store's own; a space with none reads its parent's).\nRepos: each one whose commits count for its items, with its clone here and\nits git common directory; Unresolved: the ids that name no repo here;\nPlanned: the repos to come (planned:); Priorities: what each priority means\n(priorities:); adr: where its decision records are (FORMAT.md 2.6);\nDeprecated: the old keys it is read from. STORE: its name, or a space (the\nstore it reads). --repo or --space in place of STORE: the store that is\nthat repository, or that the space reads; --path: the store a file is in (exit 1 when none); none: the current directory's,\nas dsm list finds it (its files, or a repo whose commits count for it).",
+      "description": "Above: the stores above it, nearest first (its parent spaces' docs), which a\nreader in it reads too. Docs and Register: the stores the space resolves to\n(--space's, else the store's own; a space with none reads its parent's).\nRepos: each one whose commits count for its items, with its clone here and\nits git common directory; Unresolved: the ids that name no repo here;\nPlanned: the repos to come (planned:); Priorities: what each priority means\n(priorities:); adr: where its decision records are (FORMAT.md 2.6);\nDeprecated: the old keys it is read from. STORE: any of its names (its id,\nits wsm repository id, its label), or a space (the store it reads). --space\nin place of STORE: the store that space reads; --path: the store a file is\nin (exit 1 when none); none: the current directory's, as dsm list finds it\n(its files, or a repo whose commits count for it).",
       "name": "dsm.store.show",
       "paramStructure": "by-name",
       "params": [
@@ -84807,21 +84727,6 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--path",
-          "x-anfs-param": "value"
-        },
-        {
-          "description": "The store as a wsm repository (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
           "x-anfs-param": "value"
         },
         {
@@ -84849,7 +84754,7 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "A store's name, or a space",
+          "description": "A store (its id, wsm repository id or label), or a space",
           "name": "store",
           "required": false,
           "schema": {
@@ -85083,7 +84988,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Its clone (dsm store list's SOURCE): STORE its name (dsm store list's\nSTORE) or a space (the store it reads: its own, else the nearest up the\ntree). None: the current directory's, as dsm store show finds it. A store\nnot found: exit 1",
+      "description": "Its clone (dsm store list's SOURCE): STORE any of its names (its id, its\nwsm repository id, its label: dsm store list's STORE) or a space (the store\nit reads: its own, else the nearest up the tree). None: the current directory's, as dsm store show finds it. A store\nnot found: exit 1",
       "name": "dsm.store.path",
       "paramStructure": "by-name",
       "params": [
@@ -85867,7 +85772,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The store's rules of FORMAT.md (its [lint: <rule>] marks, each a RULE)\nover the store: DIR, --repo's or --space's, else the current directory's:\nits format, its records' files, ids, names and references, the markers\nand links of every document, renames in git, the documents, the questions,\nthe register, the glossaries and the project's settings (what a record's\nfields mean is its tool's validate: wim validate). THING is the file (file\nand line in --json), STATUS fail (an error), warn (a warning) or ok: a\nclean store's row, and an info (a rule the store set to it:\nglossary.vocabulary), shown with -a, never an exit. The glossaries\n(GLOSSARY.md, the tree's docs/concepts/glossary.md): their shape, and each\nword they avoid in an open record, a standard, a guide or a consumers'\npage. Exit 1 on a fail (--strict: a warn too).",
+      "description": "The store's rules of FORMAT.md (its [lint: <rule>] marks, each a RULE)\nover the store: DIR, --store's or --space's, else the current directory's:\nits format, its records' files, ids, names and references, the markers\nand links of every document, renames in git, the documents, the questions,\nthe register, the glossaries and the project's settings (what a record's\nfields mean is its tool's validate: wim validate). THING is the file (file\nand line in --json), STATUS fail (an error), warn (a warning) or ok: a\nclean store's row, and an info (a rule the store set to it:\nglossary.vocabulary), shown with -a, never an exit. The glossaries\n(GLOSSARY.md, the tree's docs/concepts/glossary.md): their shape, and each\nword they avoid in an open record, a standard, a guide or a consumers'\npage. Exit 1 on a fail (--strict: a warn too).",
       "name": "dsm.validate",
       "paramStructure": "by-name",
       "params": [
@@ -85892,18 +85797,18 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The store as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -86320,21 +86225,6 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
           "description": "The store's source (default: the current directory's project's)",
           "name": "source",
           "required": false,
@@ -86347,6 +86237,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -86607,26 +86512,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "Only the rows whose files matches: globs (--files=GLOBS)",
           "name": "files",
           "required": false,
@@ -86863,21 +86748,6 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
           "description": "The store's source (default: the current directory's project's)",
           "name": "source",
           "required": false,
@@ -86890,6 +86760,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -87033,21 +86918,6 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
           "description": "The store's source (default: the current directory's project's)",
           "name": "source",
           "required": false,
@@ -87060,6 +86930,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -87345,21 +87230,6 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
           "description": "The store's source (default: the current directory's project's)",
           "name": "source",
           "required": false,
@@ -87372,6 +87242,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -87645,21 +87530,6 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
-          "required": false,
-          "schema": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "x-anfs-kind": "id",
-            "x-anfs-repeat": false
-          },
-          "x-anfs-option": "--repo",
-          "x-anfs-param": "value"
-        },
-        {
           "description": "The store's source (default: the current directory's project's)",
           "name": "source",
           "required": false,
@@ -87672,6 +87542,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -87784,18 +87669,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The store's source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -97066,7 +96951,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --repo's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -97121,18 +97006,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list), from anywhere",
-          "name": "repo",
+          "description": "From anywhere: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -97660,26 +97545,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "Only the rows whose blocked matches: globs (--blocked=GLOBS)",
           "name": "blocked",
           "required": false,
@@ -98122,18 +97987,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -98797,18 +98662,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -99409,18 +99274,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -99947,18 +99812,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -100246,26 +100111,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
-          "name": "store",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--store",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -100500,13 +100345,13 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "For each store given (--repo, once per store): the items waiting on the\nperson (needs: person, not done or dropped), as a count and its first\n--limit rows (the questions and notices are dsm count's). --json: an array,\na store each, in the order asked: repo, store, waiting ({count, rows}: id,\ntitle, created, priority, unit), the oldest first. A store that cannot be\nread is {repo, error}; the others are still counted.",
+      "description": "For each store given (--store, once per store): the items waiting on the\nperson (needs: person, not done or dropped), as a count and its first\n--limit rows (the questions and notices are dsm count's). --json: an array,\na store each, in the order asked: repo, store, waiting ({count, rows}: id,\ntitle, created, priority, unit), the oldest first. A store that cannot be\nread is {repo, error}; the others are still counted.",
       "name": "wim.count",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "A store, as a wsm repository id (anfs/docs); once per store",
-          "name": "repo",
+          "description": "One store each (its id, wsm repository id or label)",
+          "name": "store",
           "required": false,
           "schema": {
             "anyOf": [
@@ -100526,10 +100371,10 @@
                 "type": "array"
               }
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": true
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -100612,18 +100457,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101026,18 +100871,18 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101309,18 +101154,18 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The source as a wsm repository id (anfs/docs)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101406,18 +101251,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101601,18 +101446,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101780,18 +101625,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -101915,18 +101760,18 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The source as a wsm repository id (anfs/docs; default: the current directory's)",
-          "name": "repo",
+          "description": "Its id, wsm repository id or label (default: here)",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {
@@ -102075,7 +101920,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "The rules of FORMAT.md that are the work's (its [lint: <rule>] marks, each\na RULE) over the store: DIR, --repo's or --space's, else the current\ndirectory's: each item's and unit's own, the units' lists of items, the\nfeature catalogs, tags, blocked_by_ids (refs, cycles), the units' decisions, needs:\nand its marker, and with the store's repos done items whose commits are not\nmerged. The store's own rules (its files, ids, links, refs, documents, the\nregister, the glossaries) are dsm validate's. THING is the file (file and\nline in --json), STATUS fail (an error), warn (a warning) or ok: a clean\nstore's row. Exit 1 on a fail (--strict: a warn too).",
+      "description": "The rules of FORMAT.md that are the work's (its [lint: <rule>] marks, each\na RULE) over the store: DIR, --store's or --space's, else the current\ndirectory's: each item's and unit's own, the units' lists of items, the\nfeature catalogs, tags, blocked_by_ids (refs, cycles), the units' decisions, needs:\nand its marker, and with the store's repos done items whose commits are not\nmerged. The store's own rules (its files, ids, links, refs, documents, the\nregister, the glossaries) are dsm validate's. THING is the file (file and\nline in --json), STATUS fail (an error), warn (a warning) or ok: a clean\nstore's row. Exit 1 on a fail (--strict: a warn too).",
       "name": "wim.validate",
       "paramStructure": "by-name",
       "params": [
@@ -102100,18 +101945,18 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "The store as a wsm repository id (anfs/docs: wsm repo list)",
-          "name": "repo",
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "id",
+            "x-anfs-kind": "store",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--repo",
+          "x-anfs-option": "--store",
           "x-anfs-param": "value"
         },
         {

@@ -24,14 +24,14 @@ class PageTest < Minitest::Test
   end
 
   def test_an_unpaged_list_is_its_rows
-    rows = Anfs.client(transport: fake).wim.item.list(repo: "acme")
+    rows = Anfs.client(transport: fake).wim.item.list(store: "acme")
 
     assert_instance_of Array, rows
     assert_equal "acme-p001", rows.first.id
   end
 
   def test_a_page_by_offset_typed_rows_total_offset_next_cursor
-    page = Anfs.client(transport: fake).wim.item.list(repo: "acme", limit: 2, offset: 2)
+    page = Anfs.client(transport: fake).wim.item.list(store: "acme", limit: 2, offset: 2)
 
     assert_instance_of Anfs::SDK::Page, page
     assert_instance_of Anfs::SDK::Tools::Wim::Item::ListResult, page.rows.first
@@ -43,14 +43,14 @@ class PageTest < Minitest::Test
 
   def test_each_page_follows_the_cursor_with_the_same_call
     transport = fake
-    pages = Anfs.client(transport:).wim.item.list(repo: "acme", state: "ready", limit: 2).each_page.to_a
+    pages = Anfs.client(transport:).wim.item.list(store: "acme", state: "ready", limit: 2).each_page.to_a
 
     assert_equal([%w[acme-p001 acme-p002], %w[acme-p003 acme-p004], %w[acme-p005]], pages.map { it.map(&:id) })
     assert_nil pages.last.next_cursor
     assert_nil pages.last.next_page
     # the next pages: the same params, after the cursor, no offset
-    assert_equal [{ "repo" => "acme", "state" => "ready", "limit" => 2, "after" => "acme-p002" },
-                  { "repo" => "acme", "state" => "ready", "limit" => 2, "after" => "acme-p004" }],
+    assert_equal [{ "store" => "acme", "state" => "ready", "limit" => 2, "after" => "acme-p002" },
+                  { "store" => "acme", "state" => "ready", "limit" => 2, "after" => "acme-p004" }],
                  transport.asked.drop(1).map(&:params)
   end
 

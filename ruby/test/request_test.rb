@@ -9,11 +9,11 @@ class RequestTest < Minitest::Test
   def test_a_typed_call_in_the_block_is_the_request_it_would_send_and_nothing_is_sent
     client = Anfs.client(exec: "/nonexistent/anfs")
 
-    args = { id: "anfs-x", assignment: ["state=done"], repo: "anfs-dev/docs" }
+    args = { id: "anfs-x", assignment: ["state=done"], store: "anfs-dev/docs" }
     request = client.request { it.wim.item.update(**args, yes: nil) }
 
     assert_equal Anfs::SDK::Request.of("wim.item.update", **args), request
-    assert_equal({ "id" => "anfs-x", "assignment" => ["state=done"], "repo" => "anfs-dev/docs" }, request.params)
+    assert_equal({ "id" => "anfs-x", "assignment" => ["state=done"], "store" => "anfs-dev/docs" }, request.params)
     assert_equal(request, Anfs::SDK.request { it.wim.item.update(**args) })
   end
 
@@ -38,14 +38,14 @@ class RequestTest < Minitest::Test
 
   def test_one_by_name_with_its_nil_params_left_out
     assert_equal Anfs::SDK::Request.new(method: "mine.thing.show", params: { "id" => "x" }),
-                 Anfs::SDK.request("mine.thing.show", id: "x", repo: nil)
+                 Anfs::SDK.request("mine.thing.show", id: "x", store: nil)
   end
 
   def test_its_words
-    request = Anfs::SDK::Request.of("wim.item.list", repo: "anfs-dev/docs", state: %w[draft ready])
+    request = Anfs::SDK::Request.of("wim.item.list", store: "anfs-dev/docs", state: %w[draft ready])
 
-    assert_equal ["wim.item.list", "repo=anfs-dev/docs", "state=draft,ready"], request.words
-    assert_equal "wim.item.list repo=anfs-dev/docs state=draft,ready", request.to_s
+    assert_equal ["wim.item.list", "store=anfs-dev/docs", "state=draft,ready"], request.words
+    assert_equal "wim.item.list store=anfs-dev/docs state=draft,ready", request.to_s
   end
 
   def test_call_sends_a_request

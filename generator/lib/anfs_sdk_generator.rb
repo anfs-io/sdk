@@ -11,12 +11,17 @@ require "json"
 module AnfsSdkGenerator
   TEMPLATES = File.expand_path("../templates", __dir__)
 
-  # One param of a method, by name, as the schema has it
-  Param = Data.define(:name, :description, :required, :schema) do
+  # One param of a method, by name, as the schema has it; role its x-anfs-param (flag, value,
+  # arg, filter, list, ...: core's methods.sh)
+  Param = Data.define(:name, :description, :required, :schema, :role) do
     def self.from(json)
       new(name: json.fetch("name"), description: json["description"].to_s, required: json["required"] == true,
-          schema: json["schema"] || {})
+          schema: json["schema"] || {}, role: json["x-anfs-param"])
     end
+
+    # A list's filter of its rows (--<key>); an option of a key's name is the option's (dsm's and
+    # wim's --store, the store a list reads), no filter
+    def filter? = role == "filter"
 
     def kind = schema["x-anfs-kind"]
     def arg = schema["x-anfs-arg"]

@@ -45,7 +45,7 @@ module ModelTest
     end
 
     def test_item_scope_and_its_verbs
-      assert_equal %w[repo space], Anfs::Item.spec.scope
+      assert_equal %w[store space], Anfs::Item.spec.scope
       assert_equal "assignment", Anfs::Item.spec.update[:assignment]
       assert_nil Anfs::Item.spec.create[:key], "wim create gives the id"
       assert Anfs::Item.method_defined?(:promote)

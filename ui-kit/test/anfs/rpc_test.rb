@@ -74,9 +74,9 @@ class RPCTest < UiTest
   end
 
   test "records a typed call as its request without sending it; the stubs check its params" do
-    request = Anfs::RPC.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs", note: nil) }
+    request = Anfs::RPC.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"], store: "anfs/docs", note: nil) }
 
-    assert_equal Anfs::Request.of("wim.item.update", id: "anfs-x", assignment: ["state=done"], repo: "anfs/docs"),
+    assert_equal Anfs::Request.of("wim.item.update", id: "anfs-x", assignment: ["state=done"], store: "anfs/docs"),
                  request
     assert_equal ["wim.item.update", "repo=anfs/docs", "id=anfs-x", "assignment=state=done"], request.words
     assert_nil(Anfs::RPC.request { nil })

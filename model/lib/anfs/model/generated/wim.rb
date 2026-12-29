@@ -17,24 +17,24 @@ module Anfs
                 filters: %w[
                   id name kind state progress unit_id title path needs needs_line needs_at
                   blocked_by_ids blocks created_at closed_at priority tags repo_names merged
-                  unmerged branches commits done_tasks_count tasks_count url store blocked depth
+                  unmerged branches commits done_tasks_count tasks_count url blocked depth
                   unblocks_count version
                 ],
                 options: %w[
-                  unblocked blocked_by up at repo space sort columns limit after offset dir
+                  unblocked blocked_by up at store space sort columns limit after offset dir
                 ]
               },
               show: {
                 method: "wim.item.show",
                 key: "ref",
-                params: %w[url source repo space yes ref]
+                params: %w[url source store space yes ref]
               },
               create: {
                 method: "wim.item.create",
                 key: nil,
                 params: %w[
                   kind unit state blocked_by needs body name field commit message trailer source
-                  repo space yes title
+                  store space yes title
                 ],
                 fields: "field"
               },
@@ -42,12 +42,12 @@ module Anfs
                 method: "wim.item.update",
                 key: "id",
                 params: %w[
-                  repo no_commit message trailer note if space yes id assignment
+                  store no_commit message trailer note if space yes id assignment
                 ],
                 assignment: "assignment",
                 if: "if"
               },
-              scope: %w[repo space],
+              scope: %w[store space],
               version: :version
 
         attributes(
@@ -63,12 +63,12 @@ module Anfs
 
         # Make an item a plan: kind plan, and the plan's sections it lacks (wim.item.promote)
         def promote(**params, &)
-          run_verb("wim.item.promote", "id", %w[repo space], params, &)
+          run_verb("wim.item.promote", "id", %w[store space], params, &)
         end
 
         # Record the person's review of an item: verified: {by, at} (wim.item.verify)
         def verify(**params, &)
-          run_verb("wim.item.verify", "id", %w[repo space], params, &)
+          run_verb("wim.item.verify", "id", %w[store space], params, &)
         end
 
         # Items against their own rules: front matter, type, id, title, kind, state (wim.item.validate)

@@ -12,7 +12,7 @@ module Anfs
     #   update: method, key, params, assignment (the KEY=VALUE param: its changes), if (the
     #           version param, core's stale-edit check)
     #   remove: method, key, params
-    # scope: the params list and show share (space, repo): a record read through one keeps it, for
+    # scope: the params list and show share (space, store): a record read through one keeps it, for
     # its show, save and destroy. version: the attribute that is its version (nil: none read).
     Spec = Data.define(:noun, :key, :list, :show, :create, :update, :remove, :scope, :version, :where_keys) do
       # where_keys: every key where takes (the list's filters and options, the scope), made here

@@ -30,7 +30,7 @@ Every model is `Anfs::Model::<Tool>::<Noun>`; a noun one tool alone has is also 
 (`bin/generate model`: never edited); what the grammar cannot say is `overrides/` (the space tree)
 and the generator's `OVERRIDES` (a key, a name, a version field).
 
-A model found through a `space:` or `repo:` keeps it (its `scope`) for its show, save and
+A model found through a `space:` or `store:` keeps it (its `scope`) for its show, save and
 destroy.
 
 ## Not a database
