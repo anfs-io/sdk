@@ -54,9 +54,11 @@ module AnfsSdkGenerator
                             .join(",\n")
       end
 
+      # A field's Ruby name: the wire key, with a trailing _ when every object has a method of that
+      # name (class_ for class; the runtime's Result.wire_key reads it back)
       def field_name(key)
         raise ArgumentError, "#{key}: not a Ruby name" unless key.match?(/\A[a-z_][a-z0-9_]*\z/)
-        raise ArgumentError, "#{key}: a result field Ruby's objects have" if (OBJECT_METHODS - SHADOWS).include?(key)
+        return "#{key}_" if (OBJECT_METHODS - SHADOWS).include?(key)
 
         key
       end
@@ -79,7 +81,10 @@ module AnfsSdkGenerator
 
       # The fields with their types: "id (String, nil), after (Array<String>)"
       def fields_doc(object)
-        object["properties"].map { |key, schema| "#{key} (#{field_type(schema)})" }.join(", ")
+        object["properties"].map do |key, schema|
+          name = field_name(key)
+          "#{name} (#{field_type(schema)}#{"; on the wire: #{key}" if name != key})"
+        end.join(", ")
       end
 
       def field_type(schema)
