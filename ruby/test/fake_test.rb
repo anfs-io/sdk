@@ -34,6 +34,15 @@ class FakeTest < Minitest::Test
     assert_equal 'the fake has no result for psm.skill.show {"skill":"stack/other"}', error.message
   end
 
+  def test_call_raw_gives_the_json_as_it_is_never_typed
+    rows = [{ "id" => "anfs-x", "state" => "ready", "blocked" => false }]
+    anfs = client("dsm.record.list" => rows, "a.failed" => Fake.failed("no", exit: 1))
+
+    assert_equal rows, anfs.call_raw("dsm.record.list")
+    assert_kind_of Anfs::SDK::Result::Instance, anfs.call("dsm.record.list").first, "call types it"
+    assert_raises(Anfs::SDK::CallFailed) { anfs.call_raw("a.failed") }
+  end
+
   def test_a_block_gets_the_method_the_wire_params_and_whether_it_is_streaming
     seen = []
     anfs = client { |method, params, streaming| seen << [method, params, streaming] and nil }
