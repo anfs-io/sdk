@@ -7,7 +7,7 @@ module Anfs
   module Model
     # The wim tool's records
     module Wim
-      # The items of a document store: ITEM ALIAS KIND STATE PROGRESS UNIT TITLE (wim item: its key
+      # The items of a document store: ITEM NAME KIND STATE PROGRESS UNIT TITLE (wim item: its key
       # id)
       class Item < ::Anfs::Model::Base
         model "wim.item",
@@ -15,9 +15,10 @@ module Anfs
               list: {
                 method: "wim.item.list",
                 filters: %w[
-                  id alias kind state progress unit title path needs needs_line needs_at blocks
-                  aliases created closed priority assignee tags repos merged unmerged branches
-                  commits tasks_done tasks_total url store blocked blocked_by depth unblocks version
+                  id name kind state progress unit_id title path needs needs_line needs_at after_ids
+                  blocks created_at closed_at priority tags repo_names merged unmerged branches
+                  commits done_tasks_count tasks_count url store blocked blocked_by_ids depth
+                  unblocks_count version
                 ],
                 options: %w[
                   unblocked after_item up at repo space sort columns limit after offset dir
@@ -32,7 +33,7 @@ module Anfs
                 method: "wim.item.create",
                 key: nil,
                 params: %w[
-                  kind unit state after needs body alias field commit message trailer source repo
+                  kind unit state after needs body name field commit message trailer source repo
                   space yes title
                 ],
                 fields: "field"
@@ -41,7 +42,7 @@ module Anfs
                 method: "wim.item.update",
                 key: "id",
                 params: %w[
-                  repo space no_commit message trailer note if yes id assignment
+                  repo no_commit message trailer note if space yes id assignment
                 ],
                 assignment: "assignment",
                 if: "if"
@@ -50,13 +51,14 @@ module Anfs
               version: :version
 
         attributes(
-          :after, :alias, :aliases, :assignee, :blocked, :blocked_by, :blocks, :branches, :closed,
-          :commits, :created, :depth, :id, :kind, :merged, :needs, :needs_at, :needs_line, :path,
-          :priority, :progress, :repos, :state, :store, :tags, :tasks_done, :tasks_total, :title,
-          :unblocks, :unit, :unmerged, :url, :version, :attached_to, :backlinks, :body, :catalog,
-          :commit_log, :date, :decision_makers, :decisions, :description, :documents, :features,
-          :fields, :files, :frozen, :generated, :items, :justifies, :linked_from, :links_to,
-          :refs, :sections, :status, :superseded_by, :supersedes, :type, :updated, :verified
+          :after_ids, :blocked, :blocked_by_ids, :blocks, :branches, :closed_at, :commits,
+          :created_at, :depth, :done_tasks_count, :id, :kind, :merged, :name, :needs, :needs_at,
+          :needs_line, :path, :priority, :progress, :repo_names, :state, :store, :tags,
+          :tasks_count, :title, :unblocks_count, :unit_id, :unmerged, :url, :version,
+          :attached_to, :backlinks, :body, :catalog, :commit_log, :decision_ids, :decision_makers,
+          :description, :documents, :features, :fields, :files, :frozen, :generated, :items,
+          :justifies, :linked_from, :links_to, :refs, :sections, :status, :superseded_by,
+          :superseded_ids, :type, :updated, :verified
         )
 
         # Make an item a plan: kind plan, and the plan's sections it lacks (wim.item.promote)

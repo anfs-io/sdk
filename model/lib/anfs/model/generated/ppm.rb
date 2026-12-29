@@ -49,12 +49,12 @@ module Anfs
         # Remove the packages nobody asks for any more (ppm.package.prune)
         def self.prune(**params, &) = client.call("ppm.package.prune", wire(params), &)
 
-        # Print a package's directory (ppm.package.path)
+        # Print a package's directory; none: the sources' directory (ppm.package.path)
         def path(**params, &)
           run_verb("ppm.package.path", "package", [], params, &)
         end
 
-        # Change to a package directory (requires the ppm shell function) (ppm.package.cd)
+        # Go to a package's directory; none: the sources' directory (ppm.package.cd)
         def cd(**params, &)
           run_verb("ppm.package.cd", "package", [], params, &)
         end

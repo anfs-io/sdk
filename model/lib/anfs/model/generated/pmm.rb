@@ -77,12 +77,12 @@ module Anfs
           run_verb("pmm.machine.reset", "machine", [], params, &)
         end
 
-        # Print the resource directory (pmm.machine.path)
+        # Print a machine's directory; none: the machines' directory (pmm.machine.path)
         def path(**params, &)
           run_verb("pmm.machine.path", "machine", [], params, &)
         end
 
-        # Change to a machine resource (requires the pmm shell function) (pmm.machine.cd)
+        # Go to a machine's directory; none: the machines' directory (pmm.machine.cd)
         def cd(**params, &)
           run_verb("pmm.machine.cd", "machine", [], params, &)
         end
@@ -165,12 +165,12 @@ module Anfs
         # Delete superseded builds nothing is on (pmm.image.prune)
         def self.prune(**params, &) = client.call("pmm.image.prune", wire(params), &)
 
-        # Print the resource directory (pmm.image.path)
+        # Print an image's directory; none: the images' directory (pmm.image.path)
         def path(**params, &)
           run_verb("pmm.image.path", "image", [], params, &)
         end
 
-        # Change to an image resource (requires the pmm shell function) (pmm.image.cd)
+        # Go to an image's directory; none: the images' directory (pmm.image.cd)
         def cd(**params, &)
           run_verb("pmm.image.cd", "image", [], params, &)
         end

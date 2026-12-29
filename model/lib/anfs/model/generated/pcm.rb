@@ -39,12 +39,12 @@ module Anfs
           :state_env, :used_by
         )
 
-        # Print the resource directory (pcm.container.path)
+        # Print a container's directory; none: the containers' directory (pcm.container.path)
         def path(**params, &)
           run_verb("pcm.container.path", "container", [], params, &)
         end
 
-        # Change to a container resource (requires the pcm shell function) (pcm.container.cd)
+        # Go to a container's directory; none: the containers' directory (pcm.container.cd)
         def cd(**params, &)
           run_verb("pcm.container.cd", "container", [], params, &)
         end

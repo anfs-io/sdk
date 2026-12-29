@@ -46,6 +46,16 @@ module Anfs
         # Remove npx skills nobody recorded, and links whose skill is gone (psm.skill.prune)
         def self.prune(**params, &) = client.call("psm.skill.prune", wire(params), &)
 
+        # Print a recorded skill's directory; none: psm's config directory (psm.skill.path)
+        def path(**params, &)
+          run_verb("psm.skill.path", "skill", [], params, &)
+        end
+
+        # Go to a recorded skill's directory; none: psm's config directory (psm.skill.cd)
+        def cd(**params, &)
+          run_verb("psm.skill.cd", "skill", [], params, &)
+        end
+
         # Its skills against their rules: those named, or every one (psm.skill.validate)
         def validate(**params, &)
           run_verb("psm.skill.validate", "skill", [], params, &)

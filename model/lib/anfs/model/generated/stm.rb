@@ -45,6 +45,11 @@ module Anfs
           run_verb("stm.stack.path", "stack", [], params, &)
         end
 
+        # Go to a stack's directory (stm.stack.cd)
+        def cd(**params, &)
+          run_verb("stm.stack.cd", "stack", [], params, &)
+        end
+
         # Its stacks against their rules: those named, or every one (stm.stack.validate)
         def validate(**params, &)
           run_verb("stm.stack.validate", "stack", [], params, &)

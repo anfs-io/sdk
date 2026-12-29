@@ -7,14 +7,14 @@ module Anfs
   module Model
     # The dsm tool's records
     module Dsm
-      # The records of the types dsm keeps: RECORD TYPE ALIAS TITLE (dsm record: its key id)
+      # The records of the types dsm keeps: RECORD TYPE NAME TITLE (dsm record: its key id)
       class Record < ::Anfs::Model::Base
         model "dsm.record",
               key: :id,
               list: {
                 method: "dsm.record.list",
                 filters: %w[
-                  id type alias title aliases path url store fields markers tasks_done tasks_total
+                  id type name title path url store fields markers done_tasks_count tasks_count
                   links commit blob file body git text files
                 ],
                 options: %w[
@@ -48,12 +48,12 @@ module Anfs
               version: :blob
 
         attributes(
-          :alias, :aliases, :blob, :body, :commit, :fields, :file, :files, :git, :id, :links,
-          :markers, :path, :store, :tasks_done, :tasks_total, :text, :title, :type, :url,
-          :attached_to, :backlinks, :branches, :commit_log, :date, :decision_makers, :decisions,
-          :description, :documents, :frozen, :generated, :items, :justifies, :kind, :linked_from,
-          :links_to, :refs, :sections, :status, :superseded_by, :supersedes, :tags, :unit,
-          :updated, :verified, :version
+          :blob, :body, :commit, :done_tasks_count, :fields, :file, :files, :git, :id, :links,
+          :markers, :name, :path, :store, :tasks_count, :text, :title, :type, :url, :attached_to,
+          :backlinks, :branches, :commit_log, :created_at, :decision_ids, :decision_makers,
+          :description, :documents, :frozen, :generated, :item_ids, :justifies, :kind,
+          :linked_from, :links_to, :refs, :sections, :status, :superseded_by, :superseded_ids,
+          :tags, :unit_id, :updated, :verified, :version
         )
 
         # Where references are: REF STATUS STORE RECORD TYPE (dsm.record.resolve)
@@ -88,24 +88,26 @@ module Anfs
               list: {
                 method: "dsm.notice.list",
                 filters: %w[
-                  in_force id state date poster role status title summary posted_at audience
-                  responsible consulted informed comment_by expires supersedes superseded_by
-                  document visible owed pending written path url asker register
+                  in_force id state date poster_id role status title summary posted_at audience
+                  responsible_ids consulted_ids informed_ids comments_due_on expires_on
+                  superseded_id superseded_by document visible owed pending written path url asker
+                  register
                 ],
-                options: %w[space repo sort columns limit after offset pattern]
+                options: %w[repo space sort columns limit after offset pattern]
               },
               show: {
                 method: "dsm.notice.show",
                 key: "id",
-                params: %w[space repo url yes id]
+                params: %w[repo url space yes id]
               },
-              scope: %w[space repo],
+              scope: %w[repo space],
               version: nil
 
         attributes(
-          :asker, :audience, :comment_by, :consulted, :date, :document, :expires, :id, :in_force,
-          :informed, :owed, :path, :pending, :posted_at, :poster, :register, :responsible, :role,
-          :state, :status, :summary, :superseded_by, :supersedes, :title, :url, :visible, :written
+          :asker, :audience, :comments_due_on, :consulted_ids, :date, :document, :expires_on, :id,
+          :in_force, :informed_ids, :owed, :path, :pending, :posted_at, :poster_id, :register,
+          :responsible_ids, :role, :state, :status, :summary, :superseded_by, :superseded_id,
+          :title, :url, :visible, :written
         )
 
         # Post a notice to the register: what everyone is expected to know (dsm.notice.post)
@@ -113,17 +115,17 @@ module Anfs
 
         # Respond to a notice as a Responsible or Consulted space (dsm.notice.respond)
         def respond(**params, &)
-          run_verb("dsm.notice.respond", "id", %w[space repo], params, &)
+          run_verb("dsm.notice.respond", "id", %w[repo space], params, &)
         end
 
         # Make a proposal final: in force from now (dsm.notice.finalize)
         def finalize(**params, &)
-          run_verb("dsm.notice.finalize", "id", %w[space repo], params, &)
+          run_verb("dsm.notice.finalize", "id", %w[repo space], params, &)
         end
 
         # Withdraw a notice: out of force, kept in the register (dsm.notice.withdraw)
         def withdraw(**params, &)
-          run_verb("dsm.notice.withdraw", "id", %w[space repo], params, &)
+          run_verb("dsm.notice.withdraw", "id", %w[repo space], params, &)
         end
 
         # Its register against their rules: those named, or every one (dsm.notice.validate)
@@ -161,7 +163,7 @@ module Anfs
           run_verb("dsm.store.path", "store", [], params, &)
         end
 
-        # Change to a document store's directory (needs the shell function) (dsm.store.cd)
+        # Go to a document store's directory; none: the current directory's (dsm.store.cd)
         def cd(**params, &)
           run_verb("dsm.store.cd", "store", [], params, &)
         end

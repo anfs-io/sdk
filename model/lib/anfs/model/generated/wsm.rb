@@ -49,15 +49,20 @@ module Anfs
         # Link spaces and clone their repositories (wsm.space.install)
         def self.install(**params, &) = client.call("wsm.space.install", wire(params), &)
 
-        # Change to an installed space (requires the wsm shell function) (wsm.space.cd)
+        # Go to an installed space; none: the active one (wsm.space.cd)
         def self.cd(**params, &) = client.call("wsm.space.cd", wire(params), &)
+
+        # Make a space the active one in this shell (the wsm shell function) (wsm.space.use)
+        def use(**params, &)
+          run_verb("wsm.space.use", "space", [], params, &)
+        end
 
         # Complete a space, as its on_enter says, then run CMD in it (wsm.space.exec)
         def exec(**params, &)
           run_verb("wsm.space.exec", "space", [], params, &)
         end
 
-        # Print that path; no QUERY means the installed space containing . (wsm.space.path)
+        # Print that path; no QUERY means the active space (ANFS_SPACE, else .'s) (wsm.space.path)
         def self.path(**params, &) = client.call("wsm.space.path", wire(params), &)
 
         # Check space.yml against its schema (wsm.space.validate)
@@ -108,6 +113,12 @@ module Anfs
         def move(**params, &)
           run_verb("wsm.repo.move", "repository", [], params, &)
         end
+
+        # Print a repository's clone: a space and its path, or its id (wsm.repo.path)
+        def self.path(**params, &) = client.call("wsm.repo.path", wire(params), &)
+
+        # Go to a repository's clone: a space and its path, or its id (wsm.repo.cd)
+        def self.cd(**params, &) = client.call("wsm.repo.cd", wire(params), &)
       end
 
       # Each skill an installed space has, and its state there (wsm skill: its key skill)

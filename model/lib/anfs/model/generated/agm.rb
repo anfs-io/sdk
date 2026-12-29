@@ -54,7 +54,7 @@ module Anfs
                 method: "agm.session.create",
                 key: nil,
                 params: %w[
-                  dry_run dir model keep shell event route again note yes harness
+                  dry_run dir model keep shell continue event route again note space yes harness
                 ],
                 fields: nil
               },
@@ -229,7 +229,7 @@ module Anfs
               create: {
                 method: "agm.job.create",
                 key: "job",
-                params: %w[dry_run from item name yes job repo],
+                params: %w[dry_run from item name space yes job repo],
                 fields: nil
               },
               update: {
@@ -256,7 +256,7 @@ module Anfs
           run_verb("agm.job.path", "job", [], params, &)
         end
 
-        # Go to the job's directory, or a repo's worktree (agm.job.cd)
+        # Go to the job's directory, a repo's worktree, its scratch or its VMs' (agm.job.cd)
         def cd(**params, &)
           run_verb("agm.job.cd", "job", [], params, &)
         end

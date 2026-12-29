@@ -45,6 +45,16 @@ module Anfs
         attributes(
           :layer, :organization, :origin, :priority, :resolve, :sources, :ui
         )
+
+        # Print what an organisation runs here: its directory (anfs.organization.path)
+        def path(**params, &)
+          run_verb("anfs.organization.path", "organization", [], params, &)
+        end
+
+        # Go to an organisation's directory; none: the organisations' root (anfs.organization.cd)
+        def cd(**params, &)
+          run_verb("anfs.organization.cd", "organization", [], params, &)
+        end
       end
 
       # The kinds register: every kind, its class, tool and manifest (anfs kind: its key kind)
@@ -121,7 +131,7 @@ module Anfs
           run_verb("anfs.source.path", "source", [], params, &)
         end
 
-        # Change to a source's directory (needs the shell function) (anfs.source.cd)
+        # Go to a source's directory; none: the sources' directory (anfs.source.cd)
         def cd(**params, &)
           run_verb("anfs.source.cd", "source", [], params, &)
         end
@@ -167,6 +177,16 @@ module Anfs
         # Restart services: down, then up (one not loaded is loaded) (anfs.service.restart)
         def restart(**params, &)
           run_verb("anfs.service.restart", "service", [], params, &)
+        end
+
+        # Bring services down: those named, or --all; --save keeps what ran (anfs.service.down)
+        def down(**params, &)
+          run_verb("anfs.service.down", "service", [], params, &)
+        end
+
+        # Bring services up: those named, or --saved: what down --save saved (anfs.service.up)
+        def up(**params, &)
+          run_verb("anfs.service.up", "service", [], params, &)
         end
       end
 

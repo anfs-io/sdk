@@ -28,7 +28,7 @@ class ResultTest < Minitest::Test
     row = client("wim.item.list" => [{ "id" => "anfs-x", "a_field_from_a_newer_anfs" => 1 }]).wim.item.list.first
 
     assert_nil row.title
-    assert_equal [], row.after
+    assert_equal [], row.after_ids
     refute_respond_to row, :a_field_from_a_newer_anfs
     refute_includes row.to_h.keys, :a_field_from_a_newer_anfs
   end
@@ -41,6 +41,17 @@ class ResultTest < Minitest::Test
     assert_equal row, Wim::Item::ListResult.new(**row.to_h)
     assert_equal "done", row.with(state: "done").state
     assert_equal "anfs-x", Wim::Item::ListResult.from(id: "anfs-x").id
+  end
+
+  def test_a_field_named_as_an_object_method_takes_a_trailing_underscore
+    row = client("anfs.config.list" => [{ "name" => "ANFS_X", "class" => "path" }]).anfs.config.list.first
+
+    assert_equal "path", row.class_
+    assert_equal Anfs::SDK::Tools::Anfs::Config::ListResult, row.class
+    assert_equal "path", row.to_h[:class_]
+    assert_equal row, Anfs::SDK::Tools::Anfs::Config::ListResult.from(row.to_h)
+    assert_equal "class", Anfs::SDK::Result.wire_key(:class_)
+    assert_equal "after_", Anfs::SDK::Result.wire_key(:after_)
   end
 
   def test_nested_objects_and_lists_of_them_are_results_too
