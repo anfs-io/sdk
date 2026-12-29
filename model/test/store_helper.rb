@@ -8,7 +8,8 @@ require "stringio"
 # The tests of the models built from Quire (keel, anfs-klmu0) over Transport::Fake: a store
 # engine in memory that answers the gateway's methods as anfsd would (dsm.record.list with wim's
 # view and without, wim.item.update with if:, wim.item_type.show, dsm.store.show and list,
-# wim.unit.list and show), on two small stores. Nothing reaches anfsd, a socket or a tool.
+# wim.unit.list and show; the units' view, wim.units: wim unit list's rows), on two small
+# stores. Nothing reaches anfsd, a socket or a tool.
 module StoreTest
   Fake = Anfs::SDK::Transport::Fake
   FIXTURES = File.expand_path("fixtures", __dir__)
@@ -129,7 +130,11 @@ module StoreTest
       store = params["store"]
       return Fake.failed("dsm: no store", exit: 64) unless @items.key?(store)
 
-      rows = params["view"] ? view_rows(store) : raw_rows(store)
+      rows = case params["view"]
+             when "wim.units" then UNITS.fetch(store, [])
+             when nil then raw_rows(store)
+             else view_rows(store)
+             end
       Array(params["where"]).each do |w|
         key, values = w.split("=", 2)
         values = values.to_s.split(",")

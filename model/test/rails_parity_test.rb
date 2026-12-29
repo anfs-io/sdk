@@ -137,8 +137,9 @@ module StoreTest
     IDS = %w[anfs-aaaa1 anfs-aaaa2 anfs-aaaa3 anfs-aaaa4].freeze
 
     def test_preload_reads_n_rows_and_their_association_in_two_calls
-      assert_equal(%w[dsm.record.list wim.unit.list], calls { @item.where(id: IDS).preload(:unit).to_a.each(&:unit) })
-      assert_equal({ "store" => "mainstore1", "unit" => %w[dsm ui] }, asked.last.last, "one call for every id")
+      assert_equal(%w[dsm.record.list dsm.record.list], calls { @item.where(id: IDS).preload(:unit).to_a.each(&:unit) })
+      assert_equal({ "store" => "mainstore1", "view" => "wim.units", "where" => ["unit=dsm,ui"] }, asked.last.last,
+                   "one call for every id: the units' view")
       assert_equal 2, calls { @item.where(id: IDS).preload(:blocked_by).each { it.blocked_by.to_a } }.size
       assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["id=anfs-aaaa1,anfs-aaaa2"] },
                    asked.last.last)
@@ -160,7 +161,7 @@ module StoreTest
         [item.unit.key, item.blocked_by.map(&:key), item.blocks.to_a, item.external_blocked_by.map(&:find)]
       end
       # the row; the unit; blocked_by; blocks; the front matter of external_blocked_by; otherstor1's
-      assert_equal %w[dsm.record.list wim.unit.list dsm.record.list dsm.record.list dsm.record.list dsm.store.show
+      assert_equal %w[dsm.record.list dsm.record.list dsm.record.list dsm.record.list dsm.record.list dsm.store.show
                       dsm.record.list dsm.store.show], seen
     end
 

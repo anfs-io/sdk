@@ -85,9 +85,31 @@ module StoreTest
     def test_every_call_is_counted_and_call_is_the_clients_typed
       g = gateway { |method, _, _| method == "wim.unit.list" ? [{ "unit" => "dsm" }] : ROWS }
       g.rows("item", store: "s")
-      units = g.call("wim.unit.list", { "store" => "s" })
+      units = g.call("wim.unit.list", { "store" => "s", "unit" => "D*" })
       assert_equal "dsm", units.first.unit, "typed as the SDK types it"
       assert_equal 2, g.calls
+    end
+
+    # anfs-a58qo: the units through the store engine's view of them (anfsd keeps it by version,
+    # dsmd answers it), not wim's list (its whole load after every change)
+    def test_a_generated_list_a_view_answers_alike_is_the_views_rows_typed_as_the_lists
+      g = gateway { |method, _, _| method == "dsm.record.list" ? [{ "unit" => "dsm", "items" => "2" }] : [] }
+      units = g.call("wim.unit.list", { "store" => "s", "unit" => %w[dsm ui] })
+      assert_equal [["dsm.record.list", { "store" => "s", "view" => "wim.units", "where" => ["unit=dsm,ui"] }]], asked
+      assert_equal "dsm", units.first.unit, "typed as wim.unit.list's rows"
+      assert_equal 1, g.calls
+      g.call("wim.unit.list", { store: "s" })
+      assert_equal ["dsm.record.list", { "store" => "s", "view" => "wim.units" }], asked.last, "every unit: no where"
+    end
+
+    def test_a_generated_list_a_view_would_not_answer_alike_is_the_tools
+      g = gateway { [] }
+      [{ "store" => "s", "unit" => "d*" }, { "store" => "s", "unit" => "UI" }, { "store" => "s", "unit" => "a,b" },
+       { "store" => "s", "unit" => [] }, { "store" => "s", "state" => "active" }, { "unit" => "dsm" },
+       { "store" => "s", "unit" => "dsm", "limit" => 5 }].each do |params|
+        g.call("wim.unit.list", params)
+        assert_equal "wim.unit.list", asked.last.first, params.inspect
+      end
     end
 
     def test_it_reaches_only_its_client
