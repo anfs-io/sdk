@@ -2,25 +2,9 @@
 
 require "test_helper"
 
-# Who may change things through the tailnet (anfs-0ha10): tsm's policy's writers when tsm has one,
-# else ANFS_UI_WRITERS, else none
+# Who may change things through the tailnet (anfs-0ha10): ANFS_UI_WRITERS, else none; never asked
+# of tsm (anfs-zob9x Q8)
 class WritersTest < UiTest
-  Result = Anfs::Result
-
-  # tsm policy show through the toolkit API: its answer, and how often it was asked
-  class Policy
-    attr_reader :asked
-
-    def initialize(result) = (@result = result) && (@asked = 0)
-
-    def read(method)
-      @asked += 1
-      raise "unexpected #{method}" unless method == Anfs::Writers::POLICY
-
-      @result
-    end
-  end
-
   test "none by default: no tailnet login may change anything" do
     writers = Anfs::Writers.new(env: {})
 
@@ -34,27 +18,15 @@ class WritersTest < UiTest
     assert writers.include?("me@example.com")
     assert writers.include?("YOU@example.com")
     refute writers.include?("them@example.com")
+    assert_equal %w[me@example.com you@example.com], writers.logins
   end
 
-  test "tsm's policy's writers over the setting, read at most every TTL seconds" do
-    now = 0
-    rpc = Policy.new(Result.new(rows: { "writers" => ["boss@example.com"] }, error: nil, exit_code: 0))
-    writers = Anfs::Writers.new(rpc:, env: { "ANFS_UI_WRITERS" => "me@example.com" }, clock: -> { now })
+  test "it reads the setting each time: a change is seen at once" do
+    env = { "ANFS_UI_WRITERS" => "me@example.com" }
+    writers = Anfs::Writers.new(env:)
 
-    assert writers.include?("boss@example.com")
-    refute writers.include?("me@example.com")
-    now = Anfs::Writers::TTL - 1
-    writers.include?("boss@example.com")
-    assert_equal 1, rpc.asked
-    now = Anfs::Writers::TTL
-    writers.include?("boss@example.com")
-    assert_equal 2, rpc.asked
-  end
-
-  test "the setting when tsm has no policy to read (no method, no tsm)" do
-    rpc = Policy.new(Result.new(rows: nil, error: "no method tsm.policy.show", exit_code: nil, code: -32_601))
-    writers = Anfs::Writers.new(rpc:, env: { "ANFS_UI_WRITERS" => "me@example.com" })
-
-    assert writers.include?("me@example.com")
+    refute writers.include?("you@example.com")
+    env["ANFS_UI_WRITERS"] = "you@example.com"
+    assert writers.include?("you@example.com")
   end
 end

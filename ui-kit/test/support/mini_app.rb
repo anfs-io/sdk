@@ -16,7 +16,7 @@ class MiniApp < Roda
   opts[:jobs] = FakeJobs.new
   opts[:plugins] = Anfs::Plugins.new([File.expand_path("../fixtures/plugins/greet", __dir__)], rpc: FakeTools.new)
   opts[:plugins].mount(self)
-  # the tailnet's writers: a setting's (no tsm policy to read)
+  # the tailnet's writers: a setting's
   opts[:writers] = Anfs::Writers.new(env: { "ANFS_UI_WRITERS" => "me@example.com, Partner@Example.com" })
 
   route do |r|
