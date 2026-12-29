@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "fileutils"
+require "json"
 require "open3"
 
 # The checked-in stubs are the schema's, and the schema is the installed anfs's
@@ -26,6 +28,34 @@ class DriftTest < Minitest::Test
     assert out == File.read(SCHEMA),
            "schema/anfs.openrpc.json differs from the installed anfs's rpc.discover: run bin/export-schema, " \
            "then bin/generate"
+  end
+
+  # Quire is read through wim (anfs-vpwr0 Q1 d): no quire method in the schema or the stubs, and
+  # export-schema leaves out one rpc.discover offers
+  def test_no_method_goes_around_wim_to_quire
+    doc = JSON.parse(File.read(SCHEMA))
+    assert_empty(doc["methods"].select { it["x-anfs-tool"] == "quire" || it["name"].start_with?("quire.") })
+    refute(doc.fetch("x-anfs-tools", {}).key?("quire"))
+    assert_empty(Dir.glob("**/quire*", base: GENERATED))
+
+    bin = File.join(tmpdir, "bin")
+    FileUtils.mkdir_p(bin)
+    method = lambda do |name, tool|
+      { "name" => name, "params" => [], "result" => { "name" => "result", "schema" => {} },
+        "x-anfs-tool" => tool, "x-anfs-source" => "anfs/kernel" }
+    end
+    discover = { "openrpc" => "1.3.2", "info" => { "title" => "anfs", "version" => "0.52.0" },
+                 "methods" => [method.call("quire.type.show", "quire"), method.call("wim.item_type.show", "wim")],
+                 "x-anfs-tools" => { "quire" => {}, "wim" => {} } }
+    answer = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "result" => discover })
+    File.write(File.join(bin, "anfs"), "#!/bin/sh\ncat >/dev/null\nprintf '%s\\n' '#{answer}'\n")
+    File.chmod(0o755, File.join(bin, "anfs"))
+    out, err, status = Open3.capture3({ "ANFS_BIN_DIR" => bin }, RbConfig.ruby,
+                                      File.join(ROOT, "bin", "export-schema"), "--stdout")
+    assert status.success?, err
+    got = JSON.parse(out)
+    assert_equal(["wim.item_type.show"], got["methods"].map { it["name"] })
+    assert_equal(["wim"], got["x-anfs-tools"].keys)
   end
 
   private

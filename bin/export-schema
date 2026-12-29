@@ -14,13 +14,17 @@
 # A method's source is the schema's own: rpc.discover names each method's tool, package and
 # source (x-anfs-tool, x-anfs-package, x-anfs-source; core AGENTS.md, "The toolkit API"), and
 # x-anfs-tools each tool's summary; the tools kept are those of the methods kept. Methods of
-# other sources stay reachable through Client#call.
+# other sources stay reachable through Client#call. NOT_EXPORTED's tools are left out, each
+# with why (quire's: a client reads Quire through wim).
 
 require "json"
 require "open3"
 require "optparse"
 
 ROOT = File.expand_path("..", __dir__)
+# The tools whose methods the SDK leaves out, each with why: Quire is read through wim
+# (wim.item_type.show, the models' read), never by a client going around it (anfs-vpwr0 Q1 d)
+NOT_EXPORTED = { "quire" => "read through wim: wim.item_type.show (anfs-vpwr0 Q1 d)" }.freeze
 TARGET = File.join(ROOT, "schema", "anfs.openrpc.json")
 
 options = { stdout: false, sources: [] }
@@ -57,6 +61,7 @@ abort "export-schema: no x-anfs-source on #{missing.first(3).join(", ")}: core's
 # a tool no package installed (the distro's own: anfs, ppm) has no source: it is the first source's
 # (core's, by default), the distro being core's
 doc["methods"] = doc["methods"].select { options[:sources].include?(it["x-anfs-source"] || options[:sources].first) }
+doc["methods"] = doc["methods"].reject { NOT_EXPORTED.key?(it["x-anfs-tool"]) }
 tools = doc["methods"].map { it["x-anfs-tool"] }.uniq
 doc["x-anfs-tools"] = (doc["x-anfs-tools"] || {}).slice(*tools)
 doc["x-anfs-sources"] = options[:sources]

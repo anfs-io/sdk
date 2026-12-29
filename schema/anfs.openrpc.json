@@ -79064,6 +79064,21 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "description": "A tool's SQL over the index, read-only (- stdin; README, The index)",
+          "name": "sql",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "file",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--sql",
+          "x-anfs-param": "value"
+        },
+        {
           "description": "Only those whose KEY is one of the values (KEY=: none); once per key",
           "name": "where",
           "required": false,
@@ -97957,7 +97972,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), a name (falcon: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter); a unit's catalog,\nfeatures (its rows: wim feature list has every column), items, documents\nand body. url: its page in the anfs ui (ANFS_DSM_UI_URL; a catalog's row: its\nunit's page); --url prints only that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
+      "description": "REF is an id (anfs-7k3q), a name (falcon: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire type show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -98344,6 +98359,224 @@
             },
             "fields": {
               "additionalProperties": true,
+              "description": "A unit of work in a document store (a plan, a bug, an idea, a task): its stored front matter. What is derived (blocked, depth, progress, blocks) is the tool's, never stored.",
+              "properties": {
+                "blocked_by_ids": {
+                  "description": "The items it is blocked by, done first; their inverse is blocks.",
+                  "items": {
+                    "description": "A record's id in its document store, unique there, stable and never reused.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "x-quire-association": {
+                    "class_name": "item",
+                    "inverse_of": "blocks",
+                    "name": "blocked_by"
+                  }
+                },
+                "closed_at": {
+                  "description": "When it became done or dropped (a state of the done or dropped category).",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "created_at": {
+                  "description": "When it was created, ISO 8601 with its offset.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "external_blocked_by": {
+                  "description": "The items of other document stores it is blocked by, each a store and an id.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A record of another document store, its store id and its id there (FORMAT.md 2.11).",
+                    "properties": {
+                      "record_id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "store_id": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "store_id",
+                      "record_id"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "x-quire-association": {
+                    "class_name": "item",
+                    "external": true
+                  }
+                },
+                "generated": {
+                  "description": "Who wrote it and when it last changed meaningfully, OKF's map.",
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "by": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "id": {
+                  "description": "The item's id, given by the store engine (FORMAT.md 2.4); its file starts with it.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "What sort of work it is, one of the document type's kinds (plan, bug, idea, task).",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The one word it is said by, unique among the active items.",
+                  "pattern": "^[a-z]+$",
+                  "type": "string"
+                },
+                "needs": {
+                  "description": "A step only the person can take, person (or a list holding it).",
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "person"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "enum": [
+                          "person"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "objective": {
+                  "description": "Its objective, one sentence.",
+                  "type": "string"
+                },
+                "priority": {
+                  "description": "How soon, 0 the highest to 4.",
+                  "maximum": 4,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "refs": {
+                  "description": "The records it names, of any kind, in this store or another (FORMAT.md 2.11).",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "A record of another document store, its store id and its id there (FORMAT.md 2.11).",
+                        "properties": {
+                          "record_id": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "store_id": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "store_id",
+                          "record_id"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "type": "array",
+                  "x-quire-association": {
+                    "external": true,
+                    "polymorphic": true
+                  }
+                },
+                "repo_names": {
+                  "description": "The repositories its commits are expected in, by their labels.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "state": {
+                  "description": "Its workflow state, one of the document type's states, the intent written by hand.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "status": {
+                  "description": "How settled the document is (OKF's meaning), never its workflow state.",
+                  "enum": [
+                    "draft",
+                    "stable",
+                    "deprecated"
+                  ],
+                  "type": "string"
+                },
+                "tags": {
+                  "description": "Free words; the namespaces with a meaning are the document type's tags.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "description": "What it is, one line of at most 100 characters.",
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": {
+                  "description": "The record's type, always item.",
+                  "enum": [
+                    "item"
+                  ],
+                  "type": "string"
+                },
+                "unit_id": {
+                  "description": "The unit it belongs to, a unit's id.",
+                  "type": "string",
+                  "x-quire-association": {
+                    "class_name": "unit",
+                    "inverse_of": "items"
+                  }
+                },
+                "verified": {
+                  "description": "The person's reviews, OKF's list of events.",
+                  "items": {
+                    "properties": {
+                      "at": {
+                        "type": "string"
+                      },
+                      "by": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "type",
+                "id",
+                "title",
+                "kind",
+                "state"
+              ],
+              "title": "Item",
               "type": "object"
             },
             "files": {
@@ -100430,6 +100663,195 @@
       "summary": "The items waiting on the person in many stores, in one call: STORE WAITING",
       "x-anfs-aliases": [],
       "x-anfs-command": "count",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wim",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wim"
+    },
+    {
+      "description": "The document type a store's items are (Quire's item: QUIRE.md in anfs/quire),\nas the store applies it: its kinds, its workflow states each in a category\n(open, active, done, dropped), the defaults, the tags with a meaning and its\nfields. --json is quire type show item's object as it is, the schema whole\n(x-quire-association, $defs); a store's own values (its quire.yml) are\napplied here once egret lands. The SDK's models read it once per store.",
+      "name": "wim.item_type.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The source (default: the current directory's project's)",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source: this wsm space's document store",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "categories": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "default_kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "default_state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fields": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kinds": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "schema": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "states": {
+              "items": {
+                "properties": {
+                  "category": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "tags": {
+              "items": {
+                "properties": {
+                  "means": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tag": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "The item type of a store: its kinds, states, fields and schema",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "item-type show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
       "x-anfs-source": "anfs/kernel",
