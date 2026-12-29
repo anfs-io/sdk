@@ -33,5 +33,12 @@ module Anfs
 
     # preload of a relation that cannot be read in one call (its target's filter takes no globs)
     class CannotPreload < Error; end
+
+    # A store not reachable from here (not on this machine; at fleet, outside the token's scope):
+    # an external association into it reads unresolved (seaside Q6). A sibling of RecordNotFound
+    class StoreNotReachable < Error; end
+
+    # Rails' (6.1): an association of a record marked strict_loading read lazily (seaside Q8)
+    class StrictLoadingViolationError < Error; end
   end
 end

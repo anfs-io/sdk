@@ -10,6 +10,10 @@ require_relative "model/querying"
 require_relative "model/associations"
 require_relative "model/persistence"
 require_relative "model/base"
+require_relative "model/gateway"
+require_relative "model/store"
+require_relative "model/quire"
+require_relative "model/registry"
 
 module Anfs
   # anfs's records as ActiveModel models over the SDK (anfs-sbfx0): one per noun of the toolkit
@@ -29,8 +33,10 @@ module Anfs
 
       attr_writer :client
 
-      # Every model class, generated or not
-      def models = ObjectSpace.each_object(Class).select { it < Base && it.spec }.sort_by(&:name)
+      # Every model class, generated or not (a registry's subclass of one is not another: keel)
+      def models
+        ObjectSpace.each_object(Class).select { it < Base && it.instance_variable_get(:@spec) }.sort_by(&:name)
+      end
     end
   end
 end

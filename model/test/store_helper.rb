@@ -1,0 +1,210 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+require "digest"
+require "json"
+require "stringio"
+
+# The tests of the models built from Quire (keel, anfs-klmu0) over Transport::Fake: a store
+# engine in memory that answers the gateway's methods as anfsd would (dsm.record.list with wim's
+# view and without, wim.item.update with if:, wim.item_type.show, dsm.store.show and list,
+# wim.unit.list and show), on two small stores. Nothing reaches anfsd, a socket or a tool.
+module StoreTest
+  Fake = Anfs::SDK::Transport::Fake
+  FIXTURES = File.expand_path("fixtures", __dir__)
+  ITEM_TYPE = JSON.parse(File.read(File.join(FIXTURES, "item_type.json")))
+
+  STORES = {
+    "mainstore1" => { "id" => "mainstore1", "store" => "main", "space" => "t/main",
+                      "source" => { "id" => "t/main/docs" } },
+    "otherstor1" => { "id" => "otherstor1", "store" => "other", "space" => "t/other",
+                      "source" => { "id" => "t/other/docs" } }
+  }.freeze
+
+  def self.item(id, title, **fields)
+    { "type" => "item", "id" => id, "title" => title, "kind" => "task", "state" => "draft" }
+      .merge(fields.transform_keys(&:to_s)).merge("created_at" => "2026-12-01T14:00:00+08:00")
+  end
+
+  ITEMS = {
+    "mainstore1" => [
+      item("anfs-aaaa1", "First", unit_id: "dsm", priority: 1, name: "first", objective: "The first one"),
+      item("anfs-aaaa2", "Second", unit_id: "dsm", blocked_by_ids: ["anfs-aaaa1"], tags: %w[x y]),
+      item("anfs-aaaa3", "Third", unit_id: "ui", blocked_by_ids: %w[anfs-aaaa1 anfs-aaaa2], state: "ready",
+                                  external_blocked_by: [{ "store_id" => "otherstor1", "record_id" => "rws-bbbb1" },
+                                                        { "store_id" => "zz9zz9zz9z", "record_id" => "lgat-0abc" }]),
+      item("anfs-aaaa4", "Fourth: with a colon", state: "done", needs: "person", priority: 2,
+                                                 closed_at: "2026-12-20T09:30:00+08:00")
+    ],
+    "otherstor1" => [
+      item("rws-bbbb1", "Theirs", external_blocked_by: [{ "store_id" => "mainstore1", "record_id" => "anfs-aaaa3" }]),
+      item("rws-bbbb2", "Theirs too")
+    ]
+  }.freeze
+
+  UNITS = {
+    "mainstore1" => [{ "unit" => "dsm", "state" => "active", "items" => "2", "objective" => "The store" },
+                     { "unit" => "ui", "state" => "active", "items" => "1", "objective" => "The ui" }],
+    "otherstor1" => []
+  }.freeze
+
+  # wim list --json's row of an item: its columns in wim's order, what it derives beside them
+  VIEW_COLUMNS = %w[id name kind state progress unit_id title path needs needs_line needs_at blocked_by_ids blocks
+                    created_at closed_at priority tags repo_names merged unmerged branches commits done_tasks_count
+                    tasks_count url store blocked depth unblocks_count version].freeze
+
+  # The store engine in memory. shape: :dsmd (the view's rows as dsmd gives them) or :tool (as
+  # dsm record list --view wim --json would: the same rows, keys in another order, the front
+  # matter's scalars as the index's text): the down test's two answers
+  class Engine
+    attr_reader :items, :writes
+
+    def initialize(shape: :dsmd)
+      @shape = shape
+      @items = ITEMS.transform_values { |list| list.to_h { [it["id"], JSON.parse(JSON.generate(it))] } }
+      @writes = []
+    end
+
+    def call(method, params)
+      case method
+      when "wim.item_type.show" then ITEM_TYPE
+      when "dsm.store.show" then store_show(params["store"])
+      when "dsm.store.list" then STORES.values
+      when "dsm.record.list" then record_list(params)
+      when "wim.item.update" then update(params)
+      when "wim.unit.list" then unit_list(params)
+      when "wim.unit.show" then unit_show(params)
+      when "wim.item.list" then view_rows(params["store"])
+      else Fake.error("the engine has no #{method}", code: -32_601)
+      end
+    end
+
+    def store_show(name)
+      STORES.values.find { [it["id"], it["store"], it.dig("source", "id")].include?(name) } ||
+        Fake.failed("dsm: no store #{name}", exit: 1)
+    end
+
+    def version(fields) = Digest::SHA1.hexdigest(JSON.generate(fields))
+
+    def view_rows(store)
+      items = @items.fetch(store)
+      items.values.map do |f|
+        blockers = Array(f["blocked_by_ids"])
+        blocks = items.values.select { Array(it["blocked_by_ids"]).include?(f["id"]) }.map { it["id"] }
+        row = { "id" => f["id"], "name" => f["name"], "kind" => f["kind"], "state" => f["state"], "progress" => nil,
+                "unit_id" => f["unit_id"], "title" => f["title"], "path" => "/t/#{store}/items/#{f["id"]}.md",
+                "needs" => f["needs"], "needs_line" => nil, "needs_at" => nil, "blocked_by_ids" => blockers,
+                "blocks" => blocks, "created_at" => f["created_at"], "closed_at" => f["closed_at"],
+                "priority" => f["priority"], "tags" => Array(f["tags"]), "repo_names" => [], "merged" => 0,
+                "unmerged" => 0, "branches" => [], "commits" => [], "done_tasks_count" => nil, "tasks_count" => nil,
+                "url" => "https://t/#{store}/items/#{f["id"]}", "store" => STORES.dig(store, "store"),
+                "blocked" => blockers.any? { items[it] && !%w[done dropped].include?(items[it]["state"]) },
+                "depth" => blockers.empty? ? 0 : 1, "unblocks_count" => blocks.size, "version" => version(f) }
+        @shape == :tool ? tool_row(row) : row
+      end
+    end
+
+    # The tool's: the same values, keys reversed, priority as the index's text
+    def tool_row(row)
+      row = row.to_a.reverse.to_h
+      row["priority"] = row["priority"]&.to_s
+      row
+    end
+
+    def raw_rows(store)
+      @items.fetch(store).values.map do |f|
+        fields = f.to_h do |k, v|
+          [k, case v
+              when Integer then v.to_s
+              when Array then v.map { it.is_a?(Hash) ? "{#{it.map { |a, b| "#{a}: #{b}" }.join(", ")}}" : it }
+              else v
+              end]
+        end
+        { "id" => f["id"], "type" => "items", "title" => f["title"], "fields" => fields, "blob" => version(f),
+          "file" => "items/#{f["id"]}.md" }
+      end
+    end
+
+    def record_list(params)
+      store = params["store"]
+      return Fake.failed("dsm: no store", exit: 64) unless @items.key?(store)
+
+      rows = params["view"] ? view_rows(store) : raw_rows(store)
+      Array(params["where"]).each do |w|
+        key, values = w.split("=", 2)
+        values = values.to_s.split(",")
+        rows = rows.select do |r|
+          v = params["view"] ? r[key] : r.dig("fields", key)
+          v.is_a?(Array) ? v.any? { values.include?(it.to_s) } : values.include?(v.to_s)
+        end
+      end
+      rows
+    end
+
+    def update(params)
+      store = params.fetch("store")
+      item = @items.fetch(store)[params.fetch("id")] or return Fake.failed("wim: no item", exit: 1)
+      return Fake.failed("wim: #{params["id"]} changed since it was read", exit: 75) if params["if"] != version(item)
+
+      Array(params["assignment"]).each do |a|
+        key, value = a.split("=", 2)
+        if key == "state" && !%w[draft ready done dropped].include?(value)
+          return Fake.field_error("state #{value} is not one of the type's", field: "state", code: "invalid")
+        end
+
+        item[key] = coerce(key, value)
+        item.delete(key) if item[key].nil?
+      end
+      @writes << params
+      [{ "message" => "updated #{params["id"]}" }]
+    end
+
+    def coerce(key, value)
+      return nil if value.empty?
+      return value.split(",") if %w[blocked_by_ids tags repo_names].include?(key)
+      return Integer(value, 10) if key == "priority"
+
+      value
+    end
+
+    def unit_list(params)
+      rows = UNITS.fetch(params["store"], [])
+      wanted = params["unit"] && Array(params["unit"])
+      wanted ? rows.select { wanted.include?(it["unit"]) } : rows
+    end
+
+    def unit_show(params)
+      UNITS.fetch(params["store"], []).find { it["unit"] == params["unit"] } ||
+        Fake.failed("wim: no unit #{params["unit"]}", exit: 1)
+    end
+  end
+
+  # A test case with the models of mainstore1's item type over the engine
+  class Case < Minitest::Test
+    def shape = :dsmd
+
+    def setup
+      @engine = Engine.new(shape: shape)
+      @fake = Fake.new { |method, params, _streaming| @engine.call(method, params) }
+      @client = Anfs.client(transport: @fake)
+      @registry = Anfs::Model::Registry.new(store: "main", client: @client)
+      @item = @registry.model(:item)
+      @unit = @registry.model(:unit)
+      @store = @registry.store_class
+    end
+
+    def teardown
+      Anfs::Model::Registry.current = nil
+      super
+    end
+
+    # The calls the block made, by method
+    def calls
+      before = @fake.asked.size
+      yield
+      @fake.asked.drop(before).map(&:method)
+    end
+
+    def asked = @fake.asked.map { [it.method, it.params] }
+  end
+end

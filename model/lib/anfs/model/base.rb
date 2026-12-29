@@ -36,7 +36,8 @@ module Anfs
       ].freeze
 
       class << self
-        attr_reader :spec
+        # Its spec; a subclass's is its model's (a registry's own Unit, keel)
+        def spec = @spec || (superclass.spec if superclass.respond_to?(:spec))
 
         # The model's spec (Spec's keywords); the generator's
         def model(noun, **) = @spec = Spec.new(noun:, **)
@@ -53,7 +54,7 @@ module Anfs
         end
 
         # The fields an attribute of another name holds (RESERVED)
-        def renamed = @renamed || {}
+        def renamed = @renamed || (superclass.respond_to?(:renamed) ? superclass.renamed : {})
 
         # The SDK client the models call: Anfs::Model.client (an override per model: client=)
         def client = @client || Model.client

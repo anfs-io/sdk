@@ -61,7 +61,7 @@ module Anfs
         where_params[name.to_sym] = block
       end
 
-      def where_params = (@where_params ||= {})
+      def where_params = (@where_params ||= superclass.respond_to?(:where_params) ? superclass.where_params.dup : {})
 
       private
 

@@ -1,1 +1,8 @@
 inherit_from: ../.rubocop.yml
+
+# The models built from Quire (keel): an ORM's classes in Rails' shapes (a model's base, a
+# Relation, a Reflection, the builder, the registry), each read better whole
+Metrics/ClassLength:
+  Exclude:
+    - "lib/anfs/model/quire/**/*"
+    - "lib/anfs/model/registry.rb"

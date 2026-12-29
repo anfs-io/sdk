@@ -17,5 +17,7 @@ Gem::Specification.new do |spec|
   spec.files = Dir["lib/**/*.rb", "README.md"]
   spec.require_paths = ["lib"]
   spec.add_dependency "activemodel", ">= 7.1"
+  # an external association's value (keel: the models built from Quire's item type)
   spec.add_dependency "anfs-sdk", Anfs::Model::GEM_VERSION
+  spec.add_dependency "globalid", ">= 1.2"
 end

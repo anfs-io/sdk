@@ -24,7 +24,7 @@ module Anfs
         end
       end
 
-      def associations = (@associations ||= {})
+      def associations = (@associations ||= superclass.respond_to?(:associations) ? superclass.associations.dup : {})
 
       def association(name)
         associations.fetch(name.to_sym) { raise ArgumentError, "#{self.name} has no relation #{name}" }
