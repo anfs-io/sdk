@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "fileutils"
+require "tmpdir"
 require "test_helper"
 
 # Anfs::RPC, the ui's one seam to the tools, on the Ruby SDK: its client's results and errors (the
@@ -85,12 +87,28 @@ class RPCTest < UiTest
   end
 
   test "is the socket in the container (ANFS_RPC_URL), else a pipe to the installed anfs rpc" do
-    container = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_RPC_URL" => "tcp://host.containers.internal:47100",
-                                                         "ANFS_RPC_TOKEN" => "x" }))
-    host = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_BIN_DIR" => "/opt/anfs/bin" }))
+    Dir.mktmpdir do |state|
+      container = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_RPC_URL" => "tcp://host.containers.internal:47100",
+                                                           "ANFS_RPC_TOKEN" => "x", "ANFS_STATE_HOME" => state }))
+      host = Anfs::RPC.new(client: Anfs::RPC.client({ "ANFS_BIN_DIR" => "/opt/anfs/bin", "ANFS_STATE_HOME" => state }))
 
-    assert_predicate container, :socket?
-    refute_predicate host, :socket?
-    assert_equal "exec:/opt/anfs/bin/anfs rpc --grant write", Anfs::RPC.client({ "ANFS_BIN_DIR" => "/opt/anfs/bin" }).url
+      assert_predicate container, :socket?
+      refute_predicate host, :socket?
+      assert_equal "exec:/opt/anfs/bin/anfs rpc --grant write", host.models.url
+    end
+  end
+
+  test "is this machine's write socket on the host when anfsd serves the API (its resident marker)" do
+    Dir.mktmpdir do |state|
+      FileUtils.mkdir_p(File.join(state, "rpc"))
+      File.write(File.join(state, "rpc", "port"), "47123\n")
+      File.write(File.join(state, "rpc", "resident"), "")
+      env = { "ANFS_BIN_DIR" => "/opt/anfs/bin", "ANFS_STATE_HOME" => state, "XDG_RUNTIME_DIR" => "/run/user/9" }
+      client = Anfs::RPC.client(env)
+
+      assert_predicate Anfs::RPC.new(client:), :socket?
+      expected = RUBY_PLATFORM.include?("darwin") ? "tcp://127.0.0.1:47123" : "unix:///run/user/9/anfs/rpc-write.sock"
+      assert_equal expected, client.url
+    end
   end
 end
