@@ -18,7 +18,7 @@ module Anfs
                   commit blob file body git text files
                 ],
                 options: %w[
-                  sql where keys up at store space sort columns limit after offset dir
+                  sql view where keys up at store space sort columns limit after offset dir
                 ]
               },
               show: {

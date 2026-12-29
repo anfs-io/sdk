@@ -11891,7 +11891,7 @@
       "x-anfs-tool": "anfs"
     },
     {
-      "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, the\nshipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\nwhen pcm is installed (its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats). Service\nnames alone read only their rows (anfs bus status anfsd nats: fast). --json adds pid\n(anfsd's row: its pid while it runs) and role (nats's row: this host's part on the\nbus, hub, leaf or alone)",
+      "description": "Each part of the bus: nats, jetstream (the stream ANFS), anfsd, dsmd\n(with anfs/dsmd installed: its socket), the shipper's lag, the recorder (direct publishes into the log), dispatch (rules, runs), the harnesses the rules use, podman\nwhen pcm is installed (its events followed), notify (OS notifications), linger on Linux, the inbox (what waits on you), and a\npost-merge row per source (the suite on main after it moved: running, the last result); exit 1\nwhen one is not ok (podman off or away, notify off or unavailable, a failed post-merge suite, and items\nwaiting, are not failures; only the rows shown count: anfs bus status nats). Service\nnames alone read only their rows (anfs bus status anfsd nats: fast). --json adds pid\n(anfsd's row: its pid while it runs) and role (nats's row: this host's part on the\nbus, hub, leaf or alone)",
       "name": "anfs.bus.status",
       "paramStructure": "by-name",
       "params": [
@@ -78626,6 +78626,7 @@
       },
       "summary": "What waits on the person in many stores, in one call: STORE QUESTIONS NOTICES",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "count",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
@@ -79076,6 +79077,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--sql",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "A tool's view's rows, --json (dsm view list)",
+          "name": "view",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "tool",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--view",
           "x-anfs-param": "value"
         },
         {
@@ -79804,9 +79820,11 @@
       "x-anfs-aliases": [
         "ls"
       ],
+      "x-anfs-cache": "store",
       "x-anfs-command": "list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -80373,9 +80391,11 @@
       },
       "summary": "One record or document: its fields, files, documents and refs",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -81263,9 +81283,11 @@
       },
       "summary": "Where references are: REF STATUS STORE RECORD TYPE",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "resolve",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -81985,6 +82007,289 @@
       "x-anfs-tool": "dsm"
     },
     {
+      "description": "A package's meta.dsm.view (its package.yml): its SQL over the index and the\nview whose rows dsm record list --view <tool> gives (FROM), named for the\npackage (anfs/wim's is wim). --json: tool, package, rows and file (the SQL's\npath).",
+      "name": "dsm.view.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rows matches: globs (--rows=GLOBS)",
+          "name": "rows",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rows",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "package": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rows": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The views the installed packages declare: TOOL PACKAGE FROM",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "view list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/dsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "dsm"
+    },
+    {
       "description": "Every record's <id>.qa.yml's questions, the oldest asked first. --state\nopen,discuss filters. --json: a row per question: item (the record's id),\ntitle, item_state (its state: field), unit, url (the record's page), file,\nround, id, prompt, type, options, state,\nvalue (true/false, a string, a list), note, asked_by, session, asked_at,\nanswered_by, answered_at.",
       "name": "dsm.question.list",
       "paramStructure": "by-name",
@@ -82087,9 +82392,11 @@
       "x-anfs-aliases": [
         "ls"
       ],
+      "x-anfs-cache": "store",
       "x-anfs-command": "question list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -84720,6 +85027,7 @@
       "x-anfs-command": "store list",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -84998,6 +85306,7 @@
       "x-anfs-command": "store show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/dsm",
+      "x-anfs-served-by": "dsmd",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
       "x-anfs-tool": "dsm"
@@ -100570,6 +100879,7 @@
       },
       "summary": "The blocked-by graph as layers: ITEM DEPTH STATE UNBLOCKS TITLE",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "graph show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
@@ -100662,6 +100972,7 @@
       },
       "summary": "The items waiting on the person in many stores, in one call: STORE WAITING",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "count",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
@@ -100851,6 +101162,7 @@
       },
       "summary": "The item type of a store: its kinds, states, fields and schema",
       "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
       "x-anfs-command": "item-type show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
@@ -101270,7 +101582,159 @@
       "x-anfs-aliases": [
         "ls"
       ],
+      "x-anfs-cache": "store",
       "x-anfs-command": "unit list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wim",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wim"
+    },
+    {
+      "description": "The unit's fields for a reader that holds an item's unit_id (an item's\nunit): unit list's row, then its title, tags and the ids of its items in\ntheir order; 1 when the store has no such unit. wim show <unit> is the\nwhole of it (its documents, features and body).",
+      "name": "wim.unit.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source: this wsm space's document store",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "unit",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "unit",
+            "x-anfs-kind": "unit"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "done": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "item_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "objective": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "open": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One unit: its state, objective and items' counts, as unit list's row",
+      "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
+      "x-anfs-command": "unit show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
       "x-anfs-source": "anfs/kernel",

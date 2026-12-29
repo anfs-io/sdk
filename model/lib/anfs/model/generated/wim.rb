@@ -75,6 +75,36 @@ module Anfs
         def self.validate(**params, &) = client.call("wim.item.validate", wire(params), &)
       end
 
+      # The units: UNIT STATE ITEMS OPEN DONE OBJECTIVE (wim unit: its key unit)
+      class Unit < ::Anfs::Model::Base
+        model "wim.unit",
+              key: :unit,
+              list: {
+                method: "wim.unit.list",
+                filters: %w[unit state items open done objective path url],
+                options: %w[at store space sort columns limit after offset dir]
+              },
+              show: {
+                method: "wim.unit.show",
+                key: "unit",
+                params: %w[store space yes unit]
+              },
+              scope: %w[store space],
+              version: nil
+
+        attributes(
+          :done, :items, :objective, :open, :path, :state, :unit, :url, :item_ids, :tags, :title
+        )
+
+        # Rewrite each unit's generated list of its items (## Items) (wim.unit.render)
+        def self.render(**params, &) = client.call("wim.unit.render", wire(params), &)
+
+        # Units against their own rules: front matter, type, id, objective, state (wim.unit.validate)
+        def validate(**params, &)
+          run_verb("wim.unit.validate", "unit", [], params, &)
+        end
+      end
+
       # The commits that touched its records, newest first (wim git history: its key commit)
       class GitHistory < ::Anfs::Model::Base
         model "wim.git.history",
