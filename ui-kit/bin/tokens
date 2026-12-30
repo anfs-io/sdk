@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# public/tokens.css from design/tokens/ (Anfs::Tokens: DTCG 2025.10, the source of truth).
+#   bin/tokens          write it
+#   bin/tokens --check  exit 1 when it is not what the tokens build (the drift)
+require_relative "../lib/anfs/tokens"
+
+css = Anfs::Tokens.css
+if ARGV.first == "--check"
+  current = File.file?(Anfs::Tokens::CSS) ? File.read(Anfs::Tokens::CSS) : ""
+  abort "public/tokens.css is not design/tokens/'s: run bin/tokens" unless current == css
+  puts "public/tokens.css is current"
+else
+  File.write(Anfs::Tokens::CSS, css)
+  puts "wrote public/tokens.css"
+end

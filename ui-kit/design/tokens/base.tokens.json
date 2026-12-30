@@ -1,0 +1,43 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "$description": "The radii (elk Q9: Backlog.md's three, beside shadcn's derived steps)",
+    "base": {
+      "$value": { "value": 0.625, "unit": "rem" },
+      "$description": "shadcn's --radius, which app.tailwind.css's rounded-sm to -xl derive from",
+      "$extensions": { "io.anfs.css": "--radius" }
+    },
+    "panel": { "$value": { "value": 12, "unit": "px" }, "$description": "A panel, a dialog, the peek" },
+    "control": { "$value": { "value": 8, "unit": "px" }, "$description": "A control, a card" },
+    "chip": { "$value": { "value": 5, "unit": "px" }, "$description": "A chip, a count" }
+  },
+  "motion": {
+    "$description": "Motion (elk Q9, Backlog.md's): an entry eases out, an exit eases in and is shorter; prefers-reduced-motion turns all of it off (app.css)",
+    "ease-enter": { "$type": "cubicBezier", "$value": [0.16, 1, 0.3, 1], "$description": "out-expo" },
+    "ease-exit": { "$type": "cubicBezier", "$value": [0.5, 0, 0.75, 0], "$description": "in-quart" },
+    "popover-in": { "$type": "duration", "$value": { "value": 140, "unit": "ms" } },
+    "popover-out": { "$type": "duration", "$value": { "value": 100, "unit": "ms" } },
+    "dialog-in": { "$type": "duration", "$value": { "value": 185, "unit": "ms" } },
+    "dialog-out": { "$type": "duration", "$value": { "value": 135, "unit": "ms" } },
+    "sheet-in": { "$type": "duration", "$value": { "value": 240, "unit": "ms" }, "$description": "The peek, a sheet" },
+    "sheet-out": { "$type": "duration", "$value": { "value": 170, "unit": "ms" } },
+    "backdrop-in": { "$type": "duration", "$value": { "value": 200, "unit": "ms" } },
+    "backdrop-out": { "$type": "duration", "$value": { "value": 170, "unit": "ms" } },
+    "collapsible-in": { "$type": "duration", "$value": { "value": 180, "unit": "ms" } },
+    "collapsible-out": { "$type": "duration", "$value": { "value": 140, "unit": "ms" } },
+    "page": { "$type": "duration", "$value": { "value": 140, "unit": "ms" } }
+  },
+  "type": {
+    "$description": "The type: the system's faces until Geist (phase 2b, elk Q10)",
+    "mono": {
+      "$type": "fontFamily",
+      "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      "$description": "Ids, counts, dates and the caption"
+    },
+    "caption-size": {
+      "$type": "dimension",
+      "$value": { "value": 11, "unit": "px" },
+      "$description": "The caption (.caption): mono, uppercase, tracked, the third ink"
+    }
+  }
+}

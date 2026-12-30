@@ -1,0 +1,18 @@
+{
+  "$description": "anfs's ui tokens (DTCG 2025.10's resolver: a base set and a theme modifier); bin/tokens builds public/tokens.css from them",
+  "version": "2025.10",
+  "sets": [
+    { "name": "base", "sources": [{ "$ref": "base.tokens.json" }] }
+  ],
+  "modifiers": [
+    {
+      "name": "theme",
+      "default": "light",
+      "contexts": {
+        "light": [{ "$ref": "light.tokens.json" }],
+        "dark": [{ "$ref": "dark.tokens.json" }]
+      }
+    }
+  ],
+  "resolutionOrder": [{ "$ref": "#/sets/base" }, { "$ref": "#/modifiers/theme" }]
+}
