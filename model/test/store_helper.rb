@@ -78,7 +78,7 @@ module StoreTest
   # wim list --json's row of an item: its columns in wim's order, what it derives beside them
   VIEW_COLUMNS = %w[id name kind state progress unit_id title path needs needs_line needs_at blocked_by_ids blocks
                     created_at closed_at priority tags repo_names merged unmerged branches commits done_tasks_count
-                    tasks_count url store blocked depth unblocks_count version].freeze
+                    tasks_count url store blocked depth unblocks_count version epic_id parent_id].freeze
 
   # The store engine in memory. shape: :dsmd (the view's rows as dsmd gives them) or :tool (as
   # dsm record list --view wim --json would: the same rows, keys in another order, the front
@@ -127,7 +127,8 @@ module StoreTest
                 "unmerged" => 0, "branches" => [], "commits" => [], "done_tasks_count" => nil, "tasks_count" => nil,
                 "url" => "https://t/#{store}/items/#{f["id"]}", "store" => STORES.dig(store, "store"),
                 "blocked" => blockers.any? { items[it] && !%w[done dropped].include?(items[it]["state"]) },
-                "depth" => blockers.empty? ? 0 : 1, "unblocks_count" => blocks.size, "version" => version(f) }
+                "depth" => blockers.empty? ? 0 : 1, "unblocks_count" => blocks.size, "version" => version(f),
+                "epic_id" => f["epic_id"], "parent_id" => f["parent_id"] }
         @shape == :tool ? tool_row(row) : row
       end
     end

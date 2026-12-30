@@ -23773,6 +23773,12 @@
                       "null"
                     ]
                   },
+                  "meta": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "package": {
                     "type": [
                       "string",
@@ -29445,7 +29451,7 @@
       "x-anfs-tool": "ppm"
     },
     {
-      "description": "Install each address at the user scope and record it. A source's\nskill (<source>/<name>, or a bare name: the highest-priority source's)\nis linked: ~/.agents/skills/<name> and each harness's skills folder.\nAnything else (owner/repo, owner/repo:<skill>, a URL) is the skills CLI's.\n<source>/ is every skill of a source (asks). Installing again puts a\nlink back that npx replaced. -n prints the plan and changes nothing;\nwithout -y a whole source/'s plan comes before the question.",
+      "description": "Install each address at the user scope and record it. A source's\nskill (<source>/<name>, or a bare name: the highest-priority source's)\nis linked: ~/.agents/skills/<name> and each harness's skills folder.\nAnything else (owner/repo, owner/repo:<skill>, a URL) is the skills CLI's.\n<org>/, a glob or a --<key> filter selects as psm list --all does (asks).\nInstalling again puts a link back that npx replaced. -n prints the plan\nand changes nothing; without -y a selection's plan comes before the question.",
       "name": "psm.skill.install",
       "paramStructure": "by-name",
       "params": [
@@ -29460,7 +29466,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Do not ask before installing a whole source/",
+          "description": "Do not ask before installing a selection (<org>/, a glob, a filter)",
           "name": "yes",
           "required": false,
           "schema": {
@@ -29731,6 +29737,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose meta matches: globs (--meta=GLOBS)",
+          "name": "meta",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--meta",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -29897,6 +29923,12 @@
                   "how": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "meta": {
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -30678,6 +30710,61 @@
       "x-anfs-command": "agent remove",
       "x-anfs-grant": "write",
       "x-anfs-host": "host",
+      "x-anfs-package": "anfs/psm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "psm"
+    },
+    {
+      "description": "Two lines a session's start reads (agm's start hook, its machine\ndefault): this host runs anfs, so load the anfs skill before building\nanything, and search the catalog first. Nothing when no anfs skill is\nthere: the user scope's, or the space's (wsm links it into every space).",
+      "name": "psm.pointer.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: the most seconds the call may run, up to its method's x-anfs-timeout (none: info.x-anfs-timeout, the default); without it, the default. A streaming call has no limit",
+          "name": "rpc_timeout",
+          "required": false,
+          "schema": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "Two lines for a session's start: load the anfs skill first",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "pointer show",
+      "x-anfs-grant": "read",
       "x-anfs-package": "anfs/psm",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -108457,7 +108544,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--epic_id falcon (an epic's id or name: its items; --columns=...,epic_id\nshows it); --sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -109131,6 +109218,46 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose epic_id matches: globs (--epic_id=GLOBS)",
+          "name": "epic_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--epic_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose parent_id matches: globs (--parent_id=GLOBS)",
+          "name": "parent_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--parent_id",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -109323,6 +109450,12 @@
                       "null"
                     ]
                   },
+                  "epic_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "id": {
                     "type": [
                       "string",
@@ -109360,6 +109493,12 @@
                     ]
                   },
                   "needs_line": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "parent_id": {
                     "type": [
                       "string",
                       "null"
@@ -109472,7 +109611,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
+      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes. An item's epic_id\nand parent_id are its epic and parent (Epic:, Parent: with their names and\ntitles); an epic's items are those naming it in epic_id, an item's children\nthose naming it in parent_id.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -109686,6 +109825,12 @@
                 "null"
               ]
             },
+            "children": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "closed_at": {
               "type": [
                 "string",
@@ -109822,6 +109967,12 @@
                 "null"
               ]
             },
+            "epic_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "features": {
               "items": {
                 "properties": {
@@ -109868,7 +110019,7 @@
             },
             "fields": {
               "additionalProperties": true,
-              "description": "A unit of work in a document store (a plan, a bug, an idea, a task): its stored front matter. What is derived (blocked, depth, progress, blocks) is the tool's, never stored.",
+              "description": "A unit of work in a document store (a plan, a bug, an idea, a task, an epic): its stored front matter. What is derived (blocked, depth, progress, blocks) is the tool's, never stored.",
               "properties": {
                 "blocked_by_ids": {
                   "description": "The items it is blocked by, done first; their inverse is blocks.",
@@ -109893,6 +110044,22 @@
                   "description": "When it was created, ISO 8601 with its offset.",
                   "format": "date-time",
                   "type": "string"
+                },
+                "epic_id": {
+                  "description": "The epic it is in, the narrowest (a child epic, when its epic has them); an item of kind epic.",
+                  "minLength": 1,
+                  "type": "string",
+                  "x-quire-association": {
+                    "class_name": "item",
+                    "inverse_of": "items",
+                    "kind": "epic"
+                  },
+                  "x-quire-kinds": [
+                    "plan",
+                    "bug",
+                    "idea",
+                    "task"
+                  ]
                 },
                 "external_blocked_by": {
                   "description": "The items of other document stores it is blocked by, each a store and an id.",
@@ -109939,7 +110106,7 @@
                   "type": "string"
                 },
                 "kind": {
-                  "description": "What sort of work it is, one of the document type's kinds (plan, bug, idea, task).",
+                  "description": "What sort of work it is, one of the document type's kinds (plan, bug, idea, task, epic).",
                   "minLength": 1,
                   "type": "string"
                 },
@@ -109971,6 +110138,17 @@
                 "objective": {
                   "description": "Its objective, one sentence.",
                   "type": "string"
+                },
+                "parent_id": {
+                  "description": "The item of its own kind it is part of (a child epic's epic, a subtask's task); never a cycle.",
+                  "minLength": 1,
+                  "type": "string",
+                  "x-quire-association": {
+                    "class_name": "item",
+                    "inverse_of": "children",
+                    "name": "parent",
+                    "same_kind": true
+                  }
                 },
                 "priority": {
                   "description": "How soon, 0 the highest to 4.",
@@ -110167,6 +110345,12 @@
               ]
             },
             "needs_line": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parent_id": {
               "type": [
                 "string",
                 "null"
@@ -113687,12 +113871,12 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Prints its path, then its link in the anfs ui when ANFS_DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given a name (FORMAT.md 2.4): a word of dsm's list no\nitem has had (two or three once they are spent), unless --name gives one; one\nanother item has, open or closed (or an id, a unit's), is refused (73). Its research: dsm doc create --attach <id>.",
+      "description": "Prints its path, then its link in the anfs ui when ANFS_DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given a name (FORMAT.md 2.4): a word of dsm's list no\nitem has had (two or three once they are spent), unless --name gives one; one\nanother item has, open or closed (or an id, a unit's), is refused (73). An epic\n(--kind epic) crosses units: its items name it, --field epic_id=<epic>. What\nthe store's quire.yml validates is refused (1, naming the field). Its\nresearch: dsm doc create --attach <id>.",
       "name": "wim.item.create",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "plan, bug, idea (the default) or task",
+          "description": "plan, bug, idea (the default), task or epic",
           "name": "kind",
           "required": false,
           "schema": {
@@ -113797,7 +113981,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "priority repo_names tags created_at",
+          "description": "priority repo_names tags created_at epic_id parent_id",
           "name": "field",
           "required": false,
           "schema": {
@@ -113994,7 +114178,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a word of a-z, or two or three joined by -;\nnone another item has, never reused). An empty value, or -, takes the field\nout. A closed item made active again keeps its name (one with none is given\na word). Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a word of a-z, or two or three joined by -;\nnone another item has, never reused); epic_id an epic (an item of kind epic,\nby its id or name; not on an epic); parent_id an item of its own kind (a\nchild epic's epic; never a cycle). An empty value, or -, takes the field\nout. What the store's quire.yml validates (item.validates) is refused (1,\nnaming the field). A closed item made active again keeps its name (one with none is given\na word). Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [
