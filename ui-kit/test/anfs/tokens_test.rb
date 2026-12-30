@@ -41,7 +41,7 @@ class TokensTest < UiTest
     assert_includes css, "--ink-3: var(--muted-foreground);"
   end
 
-  test "the base set: the radii, the motion by kind (an exit shorter than its entry), the mono face" do
+  test "the base set: the radii, the motion by kind (an exit shorter than its entry), the faces" do
     css = File.read(Anfs::Tokens::CSS)
     { "--radius" => "0.625rem", "--radius-panel" => "12px", "--radius-control" => "8px", "--radius-chip" => "5px",
       "--motion-ease-enter" => "cubic-bezier(0.16, 1, 0.3, 1)", "--motion-sheet-in" => "240ms" }.each do |name, value|
@@ -53,6 +53,14 @@ class TokensTest < UiTest
       assert_operator exit, :<, entry, kind
     end
     assert_equal "fontFamily", base.fetch("type.mono").type
+    # the faces, Geist's, self-hosted with their licence (elk Q10)
+    assert_equal "Geist", base.fetch("type.sans").value.first
+    assert_equal "Geist Mono", base.fetch("type.mono").value.first
+    %w[Geist-Variable.woff2 GeistMono-Variable.woff2 OFL.txt].each do |file|
+      assert File.file?(File.expand_path("../../public/fonts/#{file}", __dir__)), file
+    end
+    styles = File.read(File.expand_path("../../public/styles.css", __dir__))
+    assert_includes styles, 'src: url("/fonts/Geist-Variable.woff2") format("woff2")'
   end
 
   test "text 4.5:1 and marks 3:1 on paper, surface and muted, light and dark" do

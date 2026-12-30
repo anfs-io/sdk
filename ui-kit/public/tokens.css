@@ -18,7 +18,8 @@
   --motion-collapsible-in: 180ms;
   --motion-collapsible-out: 140ms;
   --motion-page: 140ms;
-  --type-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --type-sans: Geist, system-ui, sans-serif;
+  --type-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --type-caption-size: 11px;
   --accent-light: oklch(0.457 0.24 277);
   --accent-dark: oklch(0.673 0.182 277);

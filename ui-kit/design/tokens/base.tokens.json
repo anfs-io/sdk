@@ -28,10 +28,15 @@
     "page": { "$type": "duration", "$value": { "value": 140, "unit": "ms" } }
   },
   "type": {
-    "$description": "The type: the system's faces until Geist (phase 2b, elk Q10)",
+    "$description": "The type: Geist and Geist Mono, self-hosted (public/fonts/, their OFL.txt; elk Q10)",
+    "sans": {
+      "$type": "fontFamily",
+      "$value": ["Geist", "system-ui", "sans-serif"],
+      "$description": "The text"
+    },
     "mono": {
       "$type": "fontFamily",
-      "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      "$value": ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       "$description": "Ids, counts, dates and the caption"
     },
     "caption-size": {

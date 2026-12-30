@@ -34,6 +34,9 @@
    (its --accent, a hover background), app.css's --muted and --accent being its text and accent
    colours. */
 @theme inline {
+  /* the faces (the tokens': Geist, Geist Mono): font-sans, font-mono */
+  --font-sans: var(--type-sans);
+  --font-mono: var(--type-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
