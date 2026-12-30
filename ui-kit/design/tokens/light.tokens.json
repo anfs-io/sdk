@@ -264,6 +264,27 @@
         "components": [0.54, 0, 0]
       },
       "$description": "Done or dropped (muted)"
+    },
+    "series-1": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.592, 0.171, 254.8]
+      },
+      "$description": "A chart's first series (blue): the dataviz skill's slot 1"
+    },
+    "series-2": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.698, 0.177, 44.3]
+      },
+      "$description": "The second (orange): slot 2"
+    },
+    "series-3": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.697, 0.135, 172.1]
+      },
+      "$description": "The third (aqua): slot 3; the three pass the dataviz validator all-pairs on the card, light and dark (under 3:1 light: a chart keeps its table and legend)"
     }
   }
 }

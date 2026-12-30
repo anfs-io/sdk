@@ -264,6 +264,24 @@
         "components": [0.66, 0, 0]
       },
       "$description": "Done or dropped (muted)"
+    },
+    "series-1": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.636, 0.168, 253.6]
+      }
+    },
+    "series-2": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.661, 0.177, 43.7]
+      }
+    },
+    "series-3": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.652, 0.126, 172.7]
+      }
     }
   }
 }

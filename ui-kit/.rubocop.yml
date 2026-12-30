@@ -47,6 +47,7 @@ Metrics/MethodLength:
     - "lib/views/**/*"
     - "lib/anfs/core_kinds.rb"
     - "lib/anfs/graph_layout.rb"
+    - "lib/anfs/scales.rb"
     - "lib/anfs/tokens.rb"
     - "lib/anfs/ui_kit/roda.rb"
     - "lib/anfs/ui_kit/testing/**/*"
@@ -56,14 +57,15 @@ Metrics/AbcSize:
   Exclude:
     - "lib/views/**/*"
     - "lib/anfs/graph_layout.rb"
+    - "lib/anfs/scales.rb"
     - "lib/anfs/tokens.rb"
     - "lib/anfs/ui_kit/roda.rb"
     - "lib/anfs/ui_kit/testing/**/*"
     - "test/**/*"
 
 
-# The item graph's layout is a port of Backlog.md's layoutFlow, kept to its source's shape so the two
-# read side by side (and its map, one SVG, reads whole); the tokens' value is DTCG's switch of
+# The item graph's layout and the charts' scales are ports of Backlog.md's (layoutFlow,
+# scales.ts), kept to their source's shape so the two read side by side (and its map, one SVG, reads whole); the tokens' value is DTCG's switch of
 # types, their luminance OKLab's matrices.
 Metrics/CyclomaticComplexity:
   Exclude:
