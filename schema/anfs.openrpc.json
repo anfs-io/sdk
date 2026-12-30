@@ -3902,12 +3902,6 @@
                     "null"
                   ]
                 },
-                "nodes": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
                 "packages": {
                   "type": [
                     "number",
@@ -50602,10 +50596,20 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Each repository under SPEC, none: the active space's and those of the spaces below it\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url).",
+      "description": "Each repository under SPEC, none: the active space's and those of the spaces below it\n(the current directory's; outside every space, every one); --space SPACES\nthose spaces' in its place (a comma list; all: every space). Its URL is\n--json only (or --columns=repository,url). --instances: the repositories\nflagged instances: true alone, each with the instances' directories at its\ntop (DIRECTORIES: the installed packages' meta.instances, looked at).",
       "name": "wsm.repo.list",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "The repositories that hold instances, and what each holds",
+          "name": "instances",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--instances",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -50816,6 +50820,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose directories matches: globs (--directories=GLOBS)",
+          "name": "directories",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--directories",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -50957,6 +50981,12 @@
                       "null"
                     ]
                   },
+                  "directories": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "name": {
                     "type": [
                       "string",
@@ -51021,6 +51051,309 @@
         "ls"
       ],
       "x-anfs-command": "repo list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wsm"
+    },
+    {
+      "description": "The flagged repositories (instances: true) installed here whose top has\nDIRECTORY (a package's, its package.yml meta.instances: fleet, deployments,\npeople): every one of the organisation's, the union a read takes (--space S:\nS's subtree; none: the active space's organisation; outside every space,\nevery organisation's), and the package's default holder (.anfs) when it has\nit. --write: the one a write goes to: the nearest up the space tree from S\n(none: the active space) that has it, else the organisation's only one,\nelse the package's default holder, else none (the tool's --repository names\none). BY says which: nearest, only, default, flagged. Two at one space are\nrefused (wsm validate warns)",
+      "name": "wsm.repo.find",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The one repository a write goes to",
+          "name": "write",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--write",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose repository matches: globs (--repository=GLOBS)",
+          "name": "repository",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--repository",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose by matches: globs (--by=GLOBS)",
+          "name": "by",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--by",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose dir matches: globs (--dir=GLOBS)",
+          "name": "dir",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--dir",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose url matches: globs (--url=GLOBS)",
+          "name": "url",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--url",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The instances' directory (fleet, deployments, people)",
+          "name": "directory",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "directory"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "dir": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "repository": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Where a package's instances are, or where a write of them goes",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "repo find",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wsm",
       "x-anfs-source": "anfs/kernel",
@@ -82007,7 +82340,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "A package's meta.dsm.view (its package.yml): its SQL over the index and the\nview whose rows dsm record list --view <tool> gives (FROM), named for the\npackage (anfs/wim's is wim). --json: tool, package, rows and file (the SQL's\npath).",
+      "description": "A package's meta.dsm.view (its package.yml): its SQL over the index and the\nview whose rows dsm record list --view <tool> gives (FROM), named for the\npackage (anfs/wim's is wim); its kinds: the same SQL's view of another kind,\nnamed <package>.<kind> (wim.units). --json: tool, package, rows and file\n(the SQL's path).",
       "name": "dsm.view.list",
       "paramStructure": "by-name",
       "params": [
@@ -90187,23 +90520,23 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Write the node's entry, nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into one of the organisation's\nsources, move ~/.config/anfs/machine.yml into it as nodes/<node>/machine.yml\nand link it back. The source: the one that has the node's entry already,\nelse --source, else ANFS_FLEET_SOURCE, else the organisation's default source\n(anfs). The organisation must be on this machine (anfs organization create)\nand the source cloned. A source whose repository is public is said, and\nasked first (-y). <node> defaults to the short host name. An entry already\nthere wins: a local machine.yml that differs is kept as\nmachine.yml.before-fleet (asked first; -y). A node in two of the\norganisation's sources is refused. Never pushes (anfs source push).",
+      "description": "Write the node's entry, fleet/nodes/<node>/node.yml (its host name, OS,\narchitecture and the day it joined), into the fleet's repository, move\n~/.config/anfs/machine.yml into it as fleet/nodes/<node>/machine.yml and\nlink it back. The repository: the one that has the node's entry already,\nelse --repository, else the one wsm finds (wsm repo find fleet --write:\nthe nearest of the organisation's repositories holding instances that has\nfleet/, else its only one). The first join names it: --repository, a\nrepository of the organisation with instances: true in its space.yml (wsm\nrepo list --instances), or a space with one, installed on this machine\n(wsm install). A repository that is public is said, and asked\nfirst (-y). <node> defaults to this host's name on the bus (ANFS_HOST,\nelse the short host name). An entry already there wins: a local\nmachine.yml that differs is kept as machine.yml.before-fleet (asked\nfirst; -y). A node in two repositories is refused. Never pushes.",
       "name": "fleet.join",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "The organisation's source to write the entry into (default: ANFS_FLEET_SOURCE, else anfs)",
-          "name": "source",
+          "description": "The repository (or a space with one) that holds instances to write the entry into (default: wsm repo find fleet --write)",
+          "name": "repository",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "LABEL",
+            "x-anfs-kind": "ID",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--source",
+          "x-anfs-option": "--repository",
           "x-anfs-param": "value"
         },
         {
@@ -90285,7 +90618,7 @@
       "x-anfs-tool": "fleet"
     },
     {
-      "description": "The link ~/.config/anfs/machine.yml becomes a copy of the node's\nmachine.yml (its entry gone: the machine.yml.before-fleet join kept,\nelse no organisations). The node's entry stays in its source: removing\nit is a change to that repository.",
+      "description": "The link ~/.config/anfs/machine.yml becomes a copy of the node's\nmachine.yml (its entry gone: the machine.yml.before-fleet join kept,\nelse no organisations). The node's entry stays in the fleet's\nrepository: removing it is a change to that repository.",
       "name": "fleet.leave",
       "paramStructure": "by-name",
       "params": [
@@ -90379,6 +90712,12 @@
                 "null"
               ]
             },
+            "hub": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "node": {
               "type": [
                 "string",
@@ -90408,12 +90747,18 @@
                 "string",
                 "null"
               ]
+            },
+            "tailnet": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "type": "object"
         }
       },
-      "summary": "A fleet: its organisation, the source of this node's entry, this node",
+      "summary": "A fleet: its organisation, repository, tailnet and hub, this node",
       "x-anfs-aliases": [],
       "x-anfs-command": "show",
       "x-anfs-grant": "read",
@@ -90451,7 +90796,7 @@
           "type": "string"
         }
       },
-      "summary": "The clone holding this node's entry",
+      "summary": "The clone of the fleet's repository holding this node's entry",
       "x-anfs-aliases": [],
       "x-anfs-command": "path",
       "x-anfs-grant": "read",
@@ -90493,6 +90838,68 @@
       "x-anfs-aliases": [],
       "x-anfs-command": "cd",
       "x-anfs-grant": "terminal",
+      "x-anfs-package": "anfs/fleet",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "fleet"
+    },
+    {
+      "description": "Fetch the fleet's repositories (each of the organisation's repositories\nthat hold instances and have fleet/) and bring each up to its upstream,\nnever dropping a commit: fast-forwarded, or commits of this machine's\nrebased onto it when that applies cleanly, else left as they are and\nnamed. One with uncommitted changes is refused. wsm clones a space's\nrepositories and never pulls them; this does, for the fleet's.",
+      "name": "fleet.pull",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: each repository and where it stands; fetch nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "organization",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[organization]",
+            "x-anfs-kind": "organization"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Bring the fleet's repository up to its upstream",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "pull",
+      "x-anfs-grant": "write",
       "x-anfs-package": "anfs/fleet",
       "x-anfs-source": "anfs/kernel",
       "x-anfs-stability": "experimental",
@@ -90861,7 +91268,7 @@
           ]
         }
       },
-      "summary": "A fleet's nodes: NODE OS ARCH HOST SINCE SOURCE",
+      "summary": "A fleet's nodes: NODE OS ARCH HOST SINCE REPOSITORY",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -92833,7 +93240,7 @@
       "x-anfs-tool": "fleet"
     },
     {
-      "description": "Each node named (a name, <org>/<name>, or its directory: a path), or\nevery one; --staged: those git's index changes, as staged (the hook\nrunner's); --at: as a commit holds them (for the release gate). Static:\nno network, secrets or running services.",
+      "description": "Each organisation named, or this machine's fleet (none joined: every\norganisation on this machine whose repositories hold fleet/).\nEach node's node.yml and machine.yml (a map, its facts, one entry a\nnode), and fleet.yml (tailnet, hub, defaults, rules; none is no error).\nStatic: no network, secrets or running services.",
       "name": "fleet.node.validate",
       "paramStructure": "by-name",
       "params": [
@@ -93188,7 +93595,7 @@
         },
         {
           "description": "",
-          "name": "node",
+          "name": "organization",
           "required": false,
           "schema": {
             "anyOf": [
@@ -93209,8 +93616,8 @@
                 "type": "array"
               }
             ],
-            "x-anfs-arg": "[node...]",
-            "x-anfs-kind": "node"
+            "x-anfs-arg": "[organization...]",
+            "x-anfs-kind": "organization"
           },
           "x-anfs-param": "arg"
         },
@@ -93295,7 +93702,7 @@
           ]
         }
       },
-      "summary": "Its nodes against their rules: those named, or every one",
+      "summary": "A fleet's entries and its fleet.yml against their rules",
       "x-anfs-aliases": [],
       "x-anfs-command": "node validate",
       "x-anfs-grant": "read",
@@ -93751,7 +94158,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Do not ask, the prerequisite acknowledgement included",
+          "description": "Do not ask",
           "name": "yes",
           "required": false,
           "schema": {
@@ -93775,7 +94182,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Join this machine to the tailnet using ~/.config/tailscale/config.yml",
+      "summary": "Join this host to the tailnet using ~/.config/tailscale/config.yml",
       "x-anfs-aliases": [],
       "x-anfs-command": "join",
       "x-anfs-grant": "terminal",
@@ -94394,7 +94801,7 @@
           ]
         }
       },
-      "summary": "Each URL this machine serves on the tailnet and the target it reaches",
+      "summary": "Each URL this host serves on the tailnet and the target it reaches",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -94406,7 +94813,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "",
+      "description": "Sets what is declared and not served, or served another way; removes a\nserve tsm set that the file no longer declares (its record, in tsm's\nstate); keeps any other serve as it is. An empty file removes every serve\ntsm set; no file changes nothing.",
       "name": "tsm.serve.apply",
       "paramStructure": "by-name",
       "params": [
@@ -94444,7 +94851,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Serve what ~/.config/tailscale/serve.yml declares (tailnet only; adds and changes, never removes)",
+      "summary": "Serve what ~/.config/tailscale/serve.yml declares (tailnet only)",
       "x-anfs-aliases": [],
       "x-anfs-command": "serve apply",
       "x-anfs-grant": "terminal",
@@ -94512,12 +94919,6 @@
               ]
             },
             "operator": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "prereq_ack": {
               "type": [
                 "string",
                 "null"
@@ -100319,10 +100720,20 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "A row per item, by DEPTH (the open items before it: 0 can start, and a\nlayer's items may run side by side), then by UNBLOCKS (the open items waiting\non it, directly or through others; most first). ID: that item's graph both\nways (what it waits on and what waits on it, through every edge), its closed\nitems last with no depth; --unit: the unit's open items with an edge,\nand the open items they wait on (the list flag --unit chooses the graph, not\nits rows); neither: every open item with an edge.\n--format mermaid: the same as a Mermaid flowchart (an edge from what blocks\nto what it blocks; blocked items dashed, closed ones faded, another store's\nentry a node of its own). --json adds blocked_by_ids, blocked, cycle (in a\nloop of blocked_by_ids), unit_id, priority, root, path, url and store. No durations: no\ncritical path is weighed.",
+      "description": "A row per item, by DEPTH (the open items before it: 0 can start), then by\nUNBLOCKS (the open items waiting on it, through others too; most first). ID:\nits graph both ways, its closed items last with no depth; --unit: the unit's\nopen items with an edge and what they wait on (--unit chooses the graph, not\nits rows); neither: every open item with an edge; --all: every open item.\nNext: ID TITLE (why) ends the text: list --unblocked's head among the rows in\nscope. --format mermaid: a Mermaid flowchart (blocked dashed, closed faded).\n--json adds blocked_by_ids, blocked, cycle, unit_id, priority, root, path,\nurl, store, ready_next_ids (the open items whose only open entry it is),\nin_scope, recommended and reason. No critical path is weighed.",
       "name": "wim.graph.show",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "Every open item, with an edge or none",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "text (the default: the rows) or mermaid",
           "name": "format",
@@ -100653,6 +101064,86 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose ready_next_ids matches: globs (--ready_next_ids=GLOBS)",
+          "name": "ready_next_ids",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--ready_next_ids",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose in_scope matches: globs (--in_scope=GLOBS)",
+          "name": "in_scope",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--in_scope",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose recommended matches: globs (--recommended=GLOBS)",
+          "name": "recommended",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--recommended",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose reason matches: globs (--reason=GLOBS)",
+          "name": "reason",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--reason",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -100812,6 +101303,12 @@
                       "null"
                     ]
                   },
+                  "in_scope": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
                   "path": {
                     "type": [
                       "string",
@@ -100821,6 +101318,24 @@
                   "priority": {
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "ready_next_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "recommended": {
+                    "type": [
+                      "boolean",
                       "null"
                     ]
                   },
@@ -100881,6 +101396,464 @@
       "x-anfs-aliases": [],
       "x-anfs-cache": "store",
       "x-anfs-command": "graph show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/wim",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "wim"
+    },
+    {
+      "description": "Now: open (a count per state), waiting on the person, open questions,\nblocked, ready now (list --unblocked's), active. Over the window (--since:\n<n>d, the n whole days to --until's, 14d by default; a date; an instant, as\ngiven; or all): its ISO weeks (created, done, dropped, open at the week's end),\nthe items created, done and dropped, lead time (days from an item's first\ntrailered commit to its close), work-in-progress age, answer time (hours),\nthe top 10 unblockers. Created and closed are when a commit made them (dsm's\nrecord of each field's changes), done and dropped the states of those\ncategories (wim item-type show). --unit: every figure over its items. rsm's\nactivity reads it.",
+      "name": "wim.stats.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Only the unit's items",
+          "name": "unit",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "unit",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--unit",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The window's start: <n>d, a date, a time or all (default 14d)",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--since",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The window's end: a date or a time (default today)",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--until",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source (default: the current directory's project's)",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--source",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The source: this wsm space's document store",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "answer_time": {
+              "description": "Hours from a question's asking to its answer, those answered in the window",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "median_hours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p85_hours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "created": {
+              "description": "The items created in the window, oldest first",
+              "items": {
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "unit_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "done": {
+              "description": "The items done in the window",
+              "items": {
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "unit_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "dropped": {
+              "description": "The items dropped in the window",
+              "items": {
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "unit_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "lead_time": {
+              "description": "Days from an item's first trailered commit to its close, the items done in the window",
+              "properties": {
+                "buckets": {
+                  "items": {
+                    "properties": {
+                      "bucket": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "median_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p85_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "without_commits": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "now": {
+              "description": "The store's items now",
+              "properties": {
+                "active": {
+                  "type": "integer"
+                },
+                "blocked": {
+                  "type": "integer"
+                },
+                "open": {
+                  "type": "integer"
+                },
+                "questions": {
+                  "type": "integer"
+                },
+                "ready_now": {
+                  "type": "integer"
+                },
+                "states": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "waiting": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "store": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unblockers": {
+              "description": "The open items that unblock most, the first 10",
+              "items": {
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "ready_next_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "unblocks_count": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "unit_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "weeks": {
+              "description": "The ISO weeks the window touches",
+              "items": {
+                "properties": {
+                  "created": {
+                    "type": "integer"
+                  },
+                  "done": {
+                    "type": "integer"
+                  },
+                  "dropped": {
+                    "type": "integer"
+                  },
+                  "open": {
+                    "type": "integer"
+                  },
+                  "start": {
+                    "type": "string"
+                  },
+                  "week": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "window": {
+              "description": "The window: since and until (dates, or the instants given), its days",
+              "properties": {
+                "days": {
+                  "type": "integer"
+                },
+                "since": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "wip_age": {
+              "description": "Days from an active item's first commit to now",
+              "properties": {
+                "buckets": {
+                  "items": {
+                    "properties": {
+                      "bucket": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "median_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p85_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "without_commits": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "What a store's items say now and over a window, counted once",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "stats show",
       "x-anfs-grant": "read",
       "x-anfs-package": "anfs/wim",
       "x-anfs-source": "anfs/kernel",
@@ -106009,7 +106982,7 @@
       "description": null,
       "package": "anfs/tsm",
       "source": "anfs/kernel",
-      "summary": "tailscale: this machine joined to a tailnet, from config",
+      "summary": "tailscale: this host's client, joined to a tailnet and served, from config",
       "version": "0.52.0"
     },
     "wim": {
