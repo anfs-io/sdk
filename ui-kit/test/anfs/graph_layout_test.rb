@@ -15,7 +15,7 @@ class GraphLayoutTest < UiTest
   test "a chain: a column per step, one row, each edge a curve from a card's right to the next's left" do
     graph = layout(Node.new(id: "a", step: 0), Node.new(id: "b", step: 1, blockers: ["a"]),
                    Node.new(id: "c", step: 2, blockers: ["b"]))
-    assert_equal [[0, 36], [234, 36], [468, 36]], %w[a b c].map { at(graph, it) }
+    assert_equal([[0, 36], [234, 36], [468, 36]], %w[a b c].map { at(graph, it) })
     assert_equal({ 0 => ["a"], 1 => ["b"], 2 => ["c"] }, graph.columns)
     assert_equal [662, 134], [graph.width, graph.height]
     link = graph.links.find { it.from == "a" }

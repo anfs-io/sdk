@@ -53,7 +53,9 @@ module Anfs
                                  css: node.dig("$extensions", "io.anfs.css") || variable(path, type))
         return
       end
-      node.each { |key, child| flatten(child, [*path, key], type, tokens) if child.is_a?(Hash) && !key.start_with?("$") }
+      node.each do |key, child|
+        flatten(child, [*path, key], type, tokens) if child.is_a?(Hash) && !key.start_with?("$")
+      end
     end
 
     def variable(path, type) = type == "color" ? "--#{path.last}" : "--#{path.join("-")}"
@@ -61,7 +63,8 @@ module Anfs
     # The stylesheet: the base set's tokens, then the colours, each light-dark() of its two
     # contexts' values (one value when they agree)
     def css(sets = load)
-      light, dark = sets.fetch("light"), sets.fetch("dark")
+      light = sets.fetch("light")
+      dark = sets.fetch("dark")
       missing = (light.keys - dark.keys) + (dark.keys - light.keys)
       raise ArgumentError, "a colour in one theme only: #{missing.join(", ")}" unless missing.empty?
 
@@ -72,7 +75,8 @@ module Anfs
     end
 
     def themed(light, dark, every)
-      a, b = value(light, every), value(dark, every)
+      a = value(light, every)
+      b = value(dark, every)
       a == b ? a : "light-dark(#{a}, #{b})"
     end
 
@@ -105,9 +109,9 @@ module Anfs
     def number(value) = value.is_a?(Float) && value == value.round ? value.round.to_s : value.to_s
 
     # The WCAG contrast of two colours of a context (their paths; an alias followed)
-    def contrast(context, a, b)
-      la, lb = [a, b].map { luminance(oklch(resolve(context, it))) }
-      ((([la, lb].max) + 0.05) / ([la, lb].min + 0.05)).round(2)
+    def contrast(context, fore, back)
+      la, lb = [fore, back].map { luminance(oklch(resolve(context, it))) }
+      (([la, lb].max + 0.05) / ([la, lb].min + 0.05)).round(2)
     end
 
     def resolve(context, path)
@@ -127,7 +131,9 @@ module Anfs
              l - (0.0894841775 * a) - (1.2914855480 * b)].map { it**3 }
       rgb = [[4.0767416621, -3.3077115913, 0.2309699292],
              [-1.2684380046, 2.6097574011, -0.3413193965],
-             [-0.0041960863, -0.7034186147, 1.7076147010]].map { |row| row.zip(lms).sum { _1 * _2 }.clamp(0.0, 1.0) }
+             [-0.0041960863, -0.7034186147, 1.7076147010]].map do |row|
+        row.zip(lms).sum { |factor, part| factor * part }.clamp(0.0, 1.0)
+      end
       (0.2126 * rgb[0]) + (0.7152 * rgb[1]) + (0.0722 * rgb[2])
     end
   end

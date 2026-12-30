@@ -76,7 +76,8 @@ class TokensTest < UiTest
     assert_includes Anfs::Tokens.css, "--accent-strong: var(--primary);"
     broken = SETS.merge("dark" => SETS.fetch("dark").except("color.paper"))
     assert_raises(ArgumentError) { Anfs::Tokens.css(broken) }
-    token = Anfs::Tokens::Token.new(path: "color.x", type: "color", value: "{color.nothing}", description: nil, css: "--x")
+    token = Anfs::Tokens::Token.new(path: "color.x", type: "color", value: "{color.nothing}", description: nil,
+                                    css: "--x")
     assert_raises(ArgumentError) { Anfs::Tokens.value(token, {}) }
   end
 end

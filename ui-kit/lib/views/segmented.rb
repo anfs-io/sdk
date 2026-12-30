@@ -13,7 +13,8 @@ module Views
   class Segmented < Phlex::HTML
     WELL = "segmented inline-flex h-9 max-w-full items-center gap-0.5 overflow-x-auto rounded-(--radius-control) " \
            "bg-muted p-0.5 text-ink-2 pointer-coarse:h-11"
-    SEGMENT = "segmented-item inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] " \
+    SEGMENT = "segmented-item inline-flex h-8 shrink-0 items-center gap-1.5 " \
+              "rounded-[calc(var(--radius-control)-2px)] " \
               "px-3 text-sm font-medium whitespace-nowrap hover:text-foreground hover:no-underline " \
               "aria-[current=page]:bg-background aria-[current=page]:text-foreground " \
               "aria-[current=page]:shadow-xs pointer-coarse:h-10"

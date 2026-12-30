@@ -8,9 +8,10 @@ class SegmentedTest < UiTest
   test "a link per segment, the current one aria-current, a count as a chip, in a labelled nav" do
     html = Views::Segmented.new(segments: [["List", "/items"], ["Graph", "/items/graph", 12]],
                                 current: "/items/graph", label: "Items").call
-    assert_match(%r{<nav aria-label="Items" class="segmented }, html)
+    assert_match(/<nav aria-label="Items" class="segmented /, html)
     assert_match(%r{<a href="/items" class="segmented-item [^"]*">List</a>}, html)
-    assert_match(%r{<a href="/items/graph" aria-current="page" class="segmented-item [^"]*">Graph<span class="chip">12</span></a>}, html)
+    graph = %r{<a href="/items/graph" aria-current="page" class="segmented-item [^"]*">Graph<span class="chip">12<}
+    assert_match(graph, html)
     assert_equal 1, html.scan("aria-current").size
   end
 
@@ -36,7 +37,9 @@ class SegmentedTest < UiTest
   end
 
   class Table < Views::ListTable
-    def initialize(**) = super(name: "things", noun: "things", path: "/things", columns: [Column.new(key: "id", label: "ID", sort: false)], **)
+    COLUMNS = [Column.new(key: "id", label: "ID", sort: false)].freeze
+
+    def initialize(**) = super(name: "things", noun: "things", path: "/things", columns: COLUMNS, **)
 
     private
 

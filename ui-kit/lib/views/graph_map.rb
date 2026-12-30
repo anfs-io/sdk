@@ -36,12 +36,12 @@ module Views
     # recommended: the recommended card's id; legend: [[status, label], ...], counted from cards;
     # empty: the Empty to show when there are no cards ({title:, description:}); and a block for
     # the Empty's action
-    def initialize(cards:, at: nil, recommended: nil, legend: nil, empty: nil, label: "The item graph")
+    def initialize(cards:, at: nil, recommended: nil, legend: nil, empty: nil, label: "The item graph") # rubocop:disable Metrics/ParameterLists
       @cards = cards
       @by_id = cards.to_h { [it.id, it] }
       @recommended = recommended&.to_s
       @layout = L.new(cards.map { L::Node.new(id: it.id, step: it.step, blockers: it.blockers) }, recommended:)
-      @selected = [at&.to_s, @recommended].find { @by_id.key?(it) } || cards.first&.id
+      @selected = first_selection(at&.to_s)
       @path = @selected ? @layout.path(@selected) : Set.new
       @legend = legend || [%w[ready Ready], %w[active Active], %w[waiting Waiting]]
       @empty = empty || { title: "No open item", description: nil }
@@ -64,6 +64,8 @@ module Views
     end
 
     private
+
+    def first_selection(at) = [at, @recommended].find { @by_id.key?(it) } || @cards.first&.id
 
     # A card's mark: a dot by its status (a subclass draws its state's shape)
     def mark(card) = span(class: "graph-dot", data: { status: card.status }, aria_hidden: "true")

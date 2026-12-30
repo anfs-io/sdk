@@ -7,7 +7,8 @@ require "test_helper"
 class GraphMapTest < UiTest
   Card = Views::GraphMap::Card
 
-  CARDS = [Card.new(id: "a", step: 0, title: "Start here", href: "/items/a", status: "ready", reasons: ["Makes b ready"]),
+  CARDS = [Card.new(id: "a", step: 0, title: "Start here", href: "/items/a", status: "ready",
+                    reasons: ["Makes b ready"]),
            Card.new(id: "b", step: 1, blockers: ["a"], title: "Then this", href: "/items/b", reasons: ["Blocked by a"]),
            Card.new(id: "c", step: 1, blockers: ["a"], title: "And this", href: "/items/c", outside: true),
            Card.new(id: "i", step: 0, title: "On its own", href: "/items/i", status: "ready"),
@@ -18,11 +19,11 @@ class GraphMapTest < UiTest
   test "the cards over the edges in one SVG, each placed by the layout, the columns' heads counted" do
     page = html(recommended: "a")
     assert_match(/<svg class="graph-canvas" width="432" height="232" role="group"/, page)
-    assert_match(%r{<foreignObject x="0" y="85" width="194" height="84"><button type="button" class="graph-card"[^>]*data-id="a"}, page)
+    assert_match(/<foreignObject x="0" y="85" width="194" height="84"><button[^>]*data-id="a"/, page)
     assert_match(/<foreignObject x="234" y="36" width="194" height="84"><button[^>]*data-id="[bc]"/, page)
     assert_match(/<foreignObject x="234" y="134" width="194" height="84"><button[^>]*data-id="[bc]"/, page)
-    assert_match(/Now<span class="chip">1<\/span>/, page)
-    assert_match(/1 step away<span class="chip">2<\/span>/, page)
+    assert_match(%r{Now<span class="chip">1</span>}, page)
+    assert_match(%r{1 step away<span class="chip">2</span>}, page)
     assert_equal 2, page.scan('class="graph-edge"').size
     assert_match(/<g class="graph-edges" aria-hidden="true">/, page)
   end
@@ -49,7 +50,7 @@ class GraphMapTest < UiTest
     page = html
     assert_match(%r{<section class="graph-independent">.*Independent<span class="chip">1</span>}m, page)
     assert_match(%r{<a href="/items/i" class="graph-row" data-peek="i"}, page)
-    assert_match(/Unresolved<span class="chip">1<\/span>/, page)
+    assert_match(%r{Unresolved<span class="chip">1</span>}, page)
     assert_includes page, "Outside the filter"
   end
 

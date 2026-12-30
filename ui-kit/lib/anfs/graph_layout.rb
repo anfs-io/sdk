@@ -22,8 +22,6 @@
 #   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 #   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-require "set"
-
 module Anfs
   # Where the item graph's cards and edges go (Views::GraphMap draws them): the open items as
   # columns of distance (a node's step, wim's depth: the longest chain of open items before it; 0
@@ -114,9 +112,9 @@ module Anfs
       @stalled = []
       first = @nodes.each_with_index.sort_by { |node, index| [node.id == @recommended ? 0 : 1, index] }.map(&:first)
       first.each_with_object({}) do |node, connected|
-        if node.step.nil? then @stalled << node.id
-        elsif node.blockers.any? || @children.key?(node.id) then connected[node.id] = node
-        elsif node.step.zero? then @independent << node.id
+        edges = node.blockers.any? || @children.key?(node.id)
+        if node.step && edges then connected[node.id] = node
+        elsif node.step&.zero? then @independent << node.id
         else @stalled << node.id
         end
       end
@@ -145,7 +143,8 @@ module Anfs
         parent_y = node.blockers.map { @positions[it]&.y || top }
         center = parent_y.empty? ? top : (parent_y.min + parent_y.max) / 2.0
         parent = node.blockers.first
-        first_row = parent && parent_y.size == 1 ? center - (((rows.fetch(parent, 1) - 1) * ROW) / 2.0) : center - offset
+        lone = parent && parent_y.size == 1
+        first_row = lone ? center - (((rows.fetch(parent, 1) - 1) * ROW) / 2.0) : center - offset
         y = [next_row.fetch(step, top), first_row].max + offset
         @positions[node.id] = Position.new(x: step * COLUMN, y: tidy(y))
         next_row[step] = y + offset + ROW

@@ -36,12 +36,16 @@ Metrics/ClassLength:
   Exclude:
     - "lib/anfs/plugin.rb"
     - "lib/views/shell.rb"
+    - "lib/views/graph_map.rb"
+    - "lib/anfs/graph_layout.rb"
 
 # Views are HTML; the Roda plugin's configure a list; core's kinds data; the test support the tests'.
 Metrics/MethodLength:
   Exclude:
     - "lib/views/**/*"
     - "lib/anfs/core_kinds.rb"
+    - "lib/anfs/graph_layout.rb"
+    - "lib/anfs/tokens.rb"
     - "lib/anfs/ui_kit/roda.rb"
     - "lib/anfs/ui_kit/testing/**/*"
     - "test/**/*"
@@ -49,10 +53,24 @@ Metrics/MethodLength:
 Metrics/AbcSize:
   Exclude:
     - "lib/views/**/*"
+    - "lib/anfs/graph_layout.rb"
+    - "lib/anfs/tokens.rb"
     - "lib/anfs/ui_kit/roda.rb"
     - "lib/anfs/ui_kit/testing/**/*"
     - "test/**/*"
 
+
+# The item graph's layout is a port of Backlog.md's layoutFlow, kept to its source's shape so the two
+# read side by side (and its map, one SVG, reads whole); the tokens' value is DTCG's switch of
+# types, their luminance OKLab's matrices.
+Metrics/CyclomaticComplexity:
+  Exclude:
+    - "lib/anfs/graph_layout.rb"
+    - "lib/anfs/tokens.rb"
+
+Metrics/PerceivedComplexity:
+  Exclude:
+    - "lib/anfs/graph_layout.rb"
 
 # Phlex components take their own arguments; Phlex::HTML#initialize takes none.
 Lint/MissingSuper:
