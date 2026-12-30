@@ -12,12 +12,15 @@ module AnfsSdkGenerator
   TEMPLATES = File.expand_path("../templates", __dir__)
 
   # One param of a method, by name, as the schema has it; role its x-anfs-param (flag, value,
-  # arg, filter, list, ...: core's methods.sh)
-  Param = Data.define(:name, :description, :required, :schema, :role) do
+  # arg, filter, list, ...: core's methods.sh); sensitive, a secret's (x-anfs-sensitive: core's
+  # cli_cmd --sensitive)
+  Param = Data.define(:name, :description, :required, :schema, :role, :sensitive) do
     def self.from(json)
       new(name: json.fetch("name"), description: json["description"].to_s, required: json["required"] == true,
-          schema: json["schema"] || {}, role: json["x-anfs-param"])
+          schema: json["schema"] || {}, role: json["x-anfs-param"], sensitive: json["x-anfs-sensitive"] == true)
     end
+
+    def sensitive? = sensitive
 
     # A list's filter of its rows (--<key>); an option of a key's name is the option's (dsm's and
     # wim's --store, the store a list reads), no filter

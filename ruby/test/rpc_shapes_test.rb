@@ -74,6 +74,22 @@ class RpcShapesTest < Minitest::Test
     assert_equal "write", Anfs::SDK.grant_of("pcm.container.up", {})
   end
 
+  def test_a_secrets_params_are_a_table_and_masked_by_it
+    assert_equal %w[auth], Anfs::SDK::SENSITIVE.fetch("anfs.subscription.create")
+    assert Anfs::SDK.sensitive?("anfs.subscription.create", :auth)
+    refute Anfs::SDK.sensitive?("anfs.subscription.create", "label")
+    refute Anfs::SDK.sensitive?("pcm.container.logs", "container")
+    params = { auth: "s3cr3t-value", label: "Safari", endpoint: nil }
+
+    assert_equal({ auth: "<sensitive>", label: "Safari", endpoint: nil },
+                 Anfs::SDK.mask("anfs.subscription.create", params))
+    assert_equal({ "container" => "p" }, Anfs::SDK.mask("pcm.container.logs", { "container" => "p" }))
+    request = Anfs::SDK.request("anfs.subscription.create", params)
+    assert_equal %w[anfs.subscription.create auth=<sensitive> label=Safari], request.words
+    refute_includes request.inspect, "s3cr3t"
+    assert_equal "s3cr3t-value", request.params["auth"], "what is sent is the value"
+  end
+
   def test_a_cached_client_reads_a_write_if_read_afresh
     fake = Fake.new { "a line" }
     anfs = Anfs.client(transport: fake, cache: Anfs::SDK::Cache.new)

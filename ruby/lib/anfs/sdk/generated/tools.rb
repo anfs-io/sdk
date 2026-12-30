@@ -562,6 +562,12 @@ module Anfs
       "agm.job.path" => "parents"
     }.freeze
 
+    # Each method's params that hold a secret (x-anfs-sensitive: core's cli_cmd --sensitive), by
+    # their names: SDK.mask, what a caller shows or logs of a call's params (Request#words)
+    SENSITIVE = {
+      "anfs.subscription.create" => %w[auth].freeze
+    }.freeze
+
     # Each method that takes the API's rpc_timeout: its most seconds (x-anfs-timeout; nil: the
     # API's default). The client asks for its own timeout (Client#timeout)
     LIMITS = {
