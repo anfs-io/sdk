@@ -64,7 +64,9 @@ module StoreTest
       report("anfs-rrrr2", "Release notes", "2026-12-29T15:45:00+08:00",
              item_ids: %w[anfs-aaaa4], child_report_ids: [ROLLUP_CHILD])
     ],
-    "otherstor1" => []
+    # a report written by hand (2026-12-15's): no store_id, no counts, no items
+    "otherstor1" => [{ "type" => "report", "id" => "rws-rrrr9", "title" => "Summary",
+                       "created_at" => "2026-12-15T13:06:05+08:00" }]
   }.freeze
 
   UNITS = {
@@ -140,8 +142,9 @@ module StoreTest
     # rsm's view's rows (rsm report list --json): its name derived, numbers as numbers
     def report_rows(store)
       REPORTS.fetch(store).map do |f|
-        { "id" => f["id"], "name" => "#{f["title"]}, #{f.dig("generated", "at").to_s[0, 10]}", "entry" => f["entry"],
-          "findings_count" => f["findings"].size, "coverage" => f["coverage"], "title" => f["title"],
+        day = (f.dig("generated", "at") || f["created_at"]).to_s[0, 10]
+        { "id" => f["id"], "name" => "#{f["title"]}, #{day}", "entry" => f["entry"],
+          "findings_count" => f["findings"]&.size, "coverage" => f["coverage"], "title" => f["title"],
           "report_definition" => f["report_definition"], "space_id" => f["space_id"], "store_id" => f["store_id"],
           "audience" => f["audience"], "window_from_at" => f["window_from_at"], "window_to_at" => f["window_to_at"],
           "blocking_count" => f["blocking_count"], "minor_count" => f["minor_count"],

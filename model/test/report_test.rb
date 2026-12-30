@@ -71,6 +71,14 @@ module StoreTest
       assert_equal ["gid://otherstor1/Report/rws-rrrr9"], ids.map(&:to_s)
     end
 
+    def test_a_report_that_names_no_store_is_still_the_stores_it_is_read_from
+      r = report.in("otherstor1").preload(:done_items).where(id: "rws-rrrr9").first
+      assert_equal "otherstor1", r.store_id, "the store it was read from, never its store_id field"
+      assert_nil r["store_id"]
+      assert_equal ["Summary", []], [r.title, r.done_items.to_a]
+      assert_equal "gid://otherstor1/Report/rws-rrrr9", r.to_gid.to_s
+    end
+
     def test_a_report_is_read_only
       r = report.find("anfs-rrrr1")
       assert_raises(Anfs::Model::NotSupported) { r.update!(audience: "team") }
