@@ -22,5 +22,6 @@ class JumpTest < UiTest
     page = Views::Jump.new.call
     assert_includes page, 'placeholder="Jump to…"'
     refute_includes page, "turbo-frame"
+    refute_includes page, "<form"
   end
 end
