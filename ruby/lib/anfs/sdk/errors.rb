@@ -97,6 +97,10 @@ module Anfs
     class CallFailed < RemoteError; end
     # 64: used wrongly
     class UsedWrongly < CallFailed; end
+    # 66: what was asked for is not there (a record, an item, a unit named)
+    class NotFound < CallFailed; end
+    # 68: the store it is looked for in is not there (no document store here, none of that name)
+    class NoStore < CallFailed; end
     # 69: something it needs is missing
     class Missing < CallFailed; end
     # 75: what it was to change is no longer what was read (--if <version>: core's convention, the
@@ -110,7 +114,7 @@ module Anfs
     RemoteError::CODES = {
       -32_700 => ParseError, -32_600 => InvalidRequest, -32_601 => MethodNotFound, -32_602 => InvalidParams,
       -32_001 => Unauthorized, -32_002 => Refused, -32_003 => Busy, -32_004 => NoDetachedCall,
-      64 => UsedWrongly, 69 => Missing, 75 => Stale, 77 => NeedsTerminal, 124 => TimedOut
+      64 => UsedWrongly, 66 => NotFound, 68 => NoStore, 69 => Missing, 75 => Stale, 77 => NeedsTerminal, 124 => TimedOut
     }.freeze
   end
 end

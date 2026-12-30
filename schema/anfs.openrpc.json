@@ -21,6 +21,14 @@
         "code": -32004,
         "message": "no detached call of that name"
       },
+      "NoStore": {
+        "code": 68,
+        "message": "the store it is looked for in is not there (no document store here, none of that name)"
+      },
+      "NotFound": {
+        "code": 66,
+        "message": "what was asked for is not there (a record, an item, a unit named)"
+      },
       "Refused": {
         "code": -32002,
         "message": "refused: a write under the read grant, implode, anfs rpc, plumbing"
@@ -34099,6 +34107,10 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "bind": {
+              "additionalProperties": true,
+              "type": "object"
             },
             "container": {
               "type": [

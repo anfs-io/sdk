@@ -91,11 +91,11 @@ module Anfs
             version: nil
           )
 
-          # The result of pcm.container.show: the object with the fields also_in (Array<String>), container
-          # (String, nil), container_mounts (Array<Hash>), containers (Array<Hash>), data (String, nil),
-          # data_size (String, nil), declared (Array<Hash>), depends_on (Array<Hash>), description (String,
-          # nil), env (Array<String>), from (String, nil), images (Array<Hash>), ingress (Hash), license
-          # (String, nil), memory (String, nil), mounts (Array<Hash>), oneoffs (Array<String>), packages
+          # The result of pcm.container.show: the object with the fields also_in (Array<String>), bind (Hash),
+          # container (String, nil), container_mounts (Array<Hash>), containers (Array<Hash>), data (String,
+          # nil), data_size (String, nil), declared (Array<Hash>), depends_on (Array<Hash>), description
+          # (String, nil), env (Array<String>), from (String, nil), images (Array<Hash>), ingress (Hash),
+          # license (String, nil), memory (String, nil), mounts (Array<Hash>), oneoffs (Array<String>), packages
           # (Array<String>), path (String, nil), plugins (Array<Hash>), privileges (Array<Hash>), provides
           # (String, nil), running_from (String, nil), secrets (Array<String>), settings (String, nil),
           # shadowed_by (String, nil), snapshots (Array<Hash>), state_env (String, nil), status (String, nil),
@@ -128,6 +128,7 @@ module Anfs
           # ShowResult::UsedByItem: container (String, nil), state (String, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             also_in: :array,
+            bind: nil,
             container: nil,
             container_mounts: ::Anfs::SDK::Result.many(
               container: nil,

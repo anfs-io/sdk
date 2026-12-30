@@ -151,7 +151,8 @@ class ClientTest < Minitest::Test
       -32_700 => Anfs::SDK::ParseError, -32_600 => Anfs::SDK::InvalidRequest, -32_601 => Anfs::SDK::MethodNotFound,
       -32_602 => Anfs::SDK::InvalidParams, -32_001 => Anfs::SDK::Unauthorized, -32_002 => Anfs::SDK::Refused,
       -32_003 => Anfs::SDK::Busy, -32_004 => Anfs::SDK::NoDetachedCall, 1 => Anfs::SDK::CallFailed,
-      3 => Anfs::SDK::CallFailed, 64 => Anfs::SDK::UsedWrongly, 69 => Anfs::SDK::Missing,
+      3 => Anfs::SDK::CallFailed, 64 => Anfs::SDK::UsedWrongly, 66 => Anfs::SDK::NotFound, 68 => Anfs::SDK::NoStore,
+      69 => Anfs::SDK::Missing,
       77 => Anfs::SDK::NeedsTerminal, 124 => Anfs::SDK::TimedOut, -32_099 => Anfs::SDK::RemoteError
     }.each do |code, klass|
       error = assert_raises(klass) { @client.call("fake.fail", code:, message: "m#{code}") }
