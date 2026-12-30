@@ -19,6 +19,24 @@ module Anfs
 <% end -%>
     }.freeze
 
+    # Each method whose read is a write when one of its params is given (x-anfs-write-if: its
+    # name): SDK.grant_of
+    WRITE_IF = {
+<% conditional = schema.methods.select(&:write_if) -%>
+<% conditional.each_with_index do |method, i| -%>
+      <%= method.name.inspect %> => <%= method.write_if.inspect %><%= "," unless i == conditional.size - 1 %>
+<% end -%>
+    }.freeze
+
+    # Each method that takes the API's rpc_timeout: its most seconds (x-anfs-timeout; nil: the
+    # API's default). The client asks for its own timeout (Client#timeout)
+    LIMITS = {
+<% limited = schema.methods.select(&:limited?) -%>
+<% limited.each_with_index do |method, i| -%>
+      <%= method.name.inspect %> => <%= method.most.inspect %><%= "," unless i == limited.size - 1 %>
+<% end -%>
+    }.freeze
+
     # Each method whose result the schema declares, by name: the class its result is made
     # a list of (in an Array) or one of; the client types a result by it
     RESULTS = {

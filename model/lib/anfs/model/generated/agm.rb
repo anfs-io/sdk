@@ -251,6 +251,9 @@ module Anfs
           :branch, :item, :job, :number, :repos, :status, :created, :dir, :env, :scratch, :vms
         )
 
+        # The files two or more jobs change (agm.job.overlap)
+        def self.overlap(**params, &) = client.call("agm.job.overlap", wire(params), &)
+
         # The job's directory, one repo's worktree in it, its scratch or its VMs' (agm.job.path)
         def path(**params, &)
           run_verb("agm.job.path", "job", [], params, &)

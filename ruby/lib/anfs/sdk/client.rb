@@ -2,6 +2,32 @@
 
 module Anfs
   module SDK
+    # The grant a call of method with params needs: GRANTS', but a read whose x-anfs-write-if
+    # param is given at all (pcm.container.logs with follow) is a write, as the API takes it
+    def self.grant_of(method, params = {})
+      grant = GRANTS[method]
+      cond = WRITE_IF[method]
+      return grant unless grant == "read" && cond
+
+      params.to_h.transform_keys(&:to_s).key?(cond) ? "write" : grant
+    end
+
+    # A non-streaming call of a method that takes the API's rpc_timeout (LIMITS), by a client given
+    # a timeout (Client.new(timeout:), with(timeout:)), asks for it (whole seconds; the API runs it
+    # up to the lower of that and the method's most), unless params ask themselves; the transport
+    # then waits GRACE more, so the API's 124 (TimedOut) comes before the client's Timeout
+    module Limit
+      GRACE = 5
+
+      # How long the transport waits; params gain rpc_timeout when the call asks
+      def self.ask(method, params, timeout, asks:)
+        return timeout unless timeout && LIMITS.key?(method) && (asks || params.key?("rpc_timeout"))
+
+        params["rpc_timeout"] ||= timeout.ceil
+        [timeout, params["rpc_timeout"].to_i].max + GRACE
+      end
+    end
+
     # A client's cache (Client, cache:): its cached view, changed!, and a call through it
     module CachedReads
       # This client, its reads through its cache (the class comment); ArgumentError without one
@@ -27,7 +53,7 @@ module Anfs
           params = method.params
           method = method.method
         end
-        return call(method, params, &) if block_given? || !cache || SDK::GRANTS[method] != "read"
+        return call(method, params, &) if block_given? || !cache || SDK.grant_of(method, params) != "read"
 
         key = [method, params.to_h.transform_keys(&:to_s).compact].freeze
         cache.cached(key, stale_if: ->(value) { value.is_a?(ConnectionError) }) { call(method, params) }
@@ -35,11 +61,12 @@ module Anfs
 
       private
 
-      # The block's value; a write's (a method of the write grant) clears the cache, done or failed
-      def after_write(method)
+      # The block's value; a write's (a method of the write grant, or a read made one by its
+      # x-anfs-write-if param) clears the cache, done or failed
+      def after_write(method, params = {})
         yield
       ensure
-        cache.clear if cache && SDK::GRANTS.key?(method) && SDK::GRANTS[method] != "read"
+        cache.clear if cache && SDK::GRANTS.key?(method) && SDK.grant_of(method, params) != "read"
       end
     end
 
@@ -50,7 +77,7 @@ module Anfs
       # dsm.record.list, keel). The version check, its errors and a write's cache clearing as call's
       def call_raw(method, params = {})
         server_version if version_check?
-        after_write(method) { send_request(method, params) }
+        after_write(method, params) { send_request(method, params) }
       end
     end
 
@@ -85,7 +112,7 @@ module Anfs
     # grant, streaming or not) clears it when it returns, as does client.changed!. A read again
     # that fails with the tool's error forgets the value; one that does not reach the API keeps it
     # served. Without cache: there is no client.cached; every call is read afresh.
-    class Client
+    class Client # rubocop:disable Metrics/ClassLength -- the API's one client: its calls, cache, limit and version check
       include Tools::Accessors
       include CachedReads
 
@@ -95,12 +122,14 @@ module Anfs
       attr_reader :transport, :grant, :timeout, :cache
 
       def initialize(transport: nil, url: nil, token: nil, token_file: nil, exec: nil, socket: nil, # rubocop:disable Metrics/ParameterLists
-                     grant: "read", timeout: TIMEOUT, env: ENV, version_check: nil, cache: nil)
+                     grant: "read", timeout: nil, env: ENV, version_check: nil, cache: nil)
         @grant = grant.to_s
         raise ArgumentError, "grant is read or write, not #{grant}" unless GRANTS.include?(@grant)
 
         @env = env
-        @timeout = timeout
+        # a timeout given is asked of the API too (rpc_timeout: send_request); the default is not
+        @timeout = timeout || TIMEOUT
+        @asks = !timeout.nil?
         @transport = transport ? Transport.check(transport) : pick(url:, token:, token_file:, exec:, socket:)
         @ids = 0
         @lock = Mutex.new
@@ -124,7 +153,7 @@ module Anfs
 
       def url = transport.url
 
-      # The same transport, another timeout (seconds; nil: none)
+      # The same transport, another timeout (seconds; nil: none), asked of the API as rpc_timeout
       def with(timeout:) = dup.tap { it.reset(timeout) }
 
       # The Request a typed call makes, not sent (Anfs::SDK.request): request { it.wim.item.list(store:) },
@@ -144,7 +173,7 @@ module Anfs
           method = method.method
         end
         server_version if version_check?
-        result = after_write(method) { send_request(method, params, &) }
+        result = after_write(method, params) { send_request(method, params, &) }
         block_given? ? result : typed(method, result, params)
       end
 
@@ -155,6 +184,7 @@ module Anfs
 
       def reset(timeout)
         @timeout = timeout
+        @asks = true
         @tools = {}
       end
 
@@ -176,9 +206,10 @@ module Anfs
       def send_request(method, params, &block)
         params = params.to_h.transform_keys(&:to_s)
         params["streaming"] = true if block
+        wait = block ? nil : Limit.ask(method, params, timeout, asks: @asks)
         id = next_id
         request = { jsonrpc: "2.0", id:, method:, params: }
-        response = transport.request(request, timeout: block ? nil : timeout) do |notification|
+        response = transport.request(request, timeout: wait) do |notification|
           output(notification, id, &block) if block
         end
         raise RemoteError.for(response["error"]) if response.key?("error")
