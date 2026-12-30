@@ -1,12 +1,17 @@
 # frozen_string_literal: true
 
 require_relative "ruby"
+require_relative "model_grammar"
 
 module AnfsSdkGenerator
   # anfs-model's generated part (model/lib/anfs/model/generated/, anfs-sbfx0): an ActiveModel
-  # class per noun whose commands have list and show (the grammar: list is where, show find,
-  # create create, update save, remove destroy; every other verb a method, on the record when it
-  # takes the key), Anfs::Model::<Tool>::<Noun>, and Anfs::<Noun> for a noun one tool alone has.
+  # class per noun whose commands have a list (the grammar: list is where, show find, create
+  # create, update save, remove destroy; every other verb a method, on the record when it takes
+  # the key), Anfs::Model::<Tool>::<Noun>, and Anfs::<Noun> for a noun one tool alone has. Its key
+  # is its show's last argument (one before it, ctm instance show <tenant> <name>'s tenant, is its
+  # parent: a scope its record keeps); a noun with no show finds by its list, its key its writes'
+  # argument (pcm snapshot remove <container> <snapshot>), else its rows' id, name or its own word.
+  # Its attributes are its rows' fields and its create's own params (wsm create's --answers).
   # What the grammar cannot say is OVERRIDES here (a key, a name, a version) and the runtime's
   # overrides/ (the space tree).
   module Model
@@ -34,6 +39,10 @@ module AnfsSdkGenerator
     # The params that say how, never what: no filter, no scope
     HOW = %w[yes streaming sort columns limit after offset].freeze
 
+    # A write's params that say how it is done, never what: no attribute (cli.sh's -n and
+    # --commit, a KEY=VALUE list's)
+    HOW_WRITE = %w[yes dry_run commit no_commit assignment].freeze
+
     # What a verb may not be named as on a record or its class (a record's own, Ruby's, ActiveModel's).
     # validate is not among them: a record's validate is its kind's command (pmm image validate, the
     # validate family's rows; anfs-gptfs Q23 b), in place of ActiveModel's (an alias of valid?: a
@@ -48,6 +57,8 @@ module AnfsSdkGenerator
     ].freeze
 
     module_function
+
+    extend Grammar
 
     def files(schema)
       @schema = schema
@@ -64,12 +75,11 @@ module AnfsSdkGenerator
 
     # One model: its noun's words, tool, the names it is defined by, its spec and its verbs
     Noun = Data.define(:words, :tool, :class_name, :alias_name, :key, :list, :show, :create, :update,
-                       :remove, :scope, :version, :attributes, :renamed, :verbs, :summary)
+                       :remove, :scope, :version, :attributes, :renamed, :secrets, :verbs, :summary)
     Verb = Data.define(:name, :rpc, :key_param, :scope, :summary, :instance)
 
     def nouns(node)
-      own = node.methods.map(&:leaf)
-      found = own.include?("list") && own.include?("show") ? [noun(node)].compact : []
+      found = node.methods.any? { it.leaf == "list" } ? [noun(node)].compact : []
       found + node.groups.each_value.flat_map { nouns(it) }
     end
 
@@ -78,49 +88,23 @@ module AnfsSdkGenerator
 
       methods = node.methods.to_h { [it.leaf, it] }
       override = OVERRIDES.fetch(node.words.join("."), {})
-      key_param, key = keys_of(methods, override)
+      key_param, key, parents = keys_of(node, methods, override)
       return unless key
 
-      reads = reads(methods, key_param)
+      reads = reads(methods, key_param, parents)
+      writes = writes(methods, key_param, key)
+      attributes, renamed = attributes_of(methods, reads, writes, key_param)
       Noun.new(words: node.words, tool: node.words.first, class_name: class_name(node, override), alias_name: nil,
-               key:, **reads.slice(:list, :show, :scope, :attributes, :renamed),
-               **writes(methods, key_param, key), version: override[:version] || reads[:version],
+               key:, **reads.slice(:list, :show, :scope), attributes:, renamed:, **writes,
+               secrets: secrets_of(methods, renamed),
+               version: override[:version] || reads[:version],
                verbs: verbs(methods, [key_param, key], reads[:scope]), summary: methods["list"].summary)
-    end
-
-    # The show's one argument, and the key's field it names (none: no model)
-    def keys_of(methods, override)
-      args = methods.fetch("show").params.select(&:arg)
-      return [] unless args.size == 1
-
-      key_param = args.first.name
-      [key_param, override[:key] || key_field(key_param, fields(methods.fetch("list")))]
-    end
-
-    # Its list's filters and options, its show, its scope, its fields (a reserved one renamed)
-    def reads(methods, key_param)
-      list, show = methods.values_at("list", "show")
-      rows = fields(list)
-      filters = list.params.select(&:filter?).map(&:name) - HOW
-      all = (rows + fields(show)).uniq
-      renamed = all.select { INSTANCE_TAKEN.include?(it) || Base::RESERVED.include?(it) }.to_h { [it, "#{it}_field"] }
-      { list: { method: list.name, filters:, options: names(list) - filters - %w[yes streaming] },
-        show: { method: show.name, key: key_param, params: names(show) },
-        scope: (names(list) & names(show)) - filters - [key_param] - HOW,
-        attributes: all.map { renamed.fetch(it, it) }, renamed:, version: ("version" if all.include?("version")) }
-    end
-
-    def writes(methods, key_param, key)
-      remove = methods["remove"]
-      { create: methods["create"] && create_spec(methods["create"], [key_param, key]),
-        update: methods["update"] && update_spec(methods["update"]),
-        remove: remove && { method: remove.name, key: key_arg(remove), params: names(remove) } }
     end
 
     # Its other verbs; one is the record's when an argument is a key (the show's, the update's,
     # the remove's or the key's field)
     def verbs(methods, keys, scope)
-      keys = [*keys, *methods.values_at("update", "remove").compact.map { key_arg(it) }].compact.uniq
+      keys = [*keys, *methods.values_at("update", "remove").compact.map { key_arg(it, keys.first) }].compact.uniq
       (methods.keys - %w[list show create update remove]).map { verb(methods[it], keys, scope) }
     end
 
@@ -135,37 +119,6 @@ module AnfsSdkGenerator
                summary: method.summary, instance: !arg.nil?)
     end
 
-    def key_field(param, rows)
-      return param if rows.include?(param)
-
-      "id" if %w[ref id].include?(param) && rows.include?("id")
-    end
-
-    # A write's argument the key goes in (its first x-anfs-arg that is no assignment)
-    def key_arg(method) = method.params.find { it.arg && it.name != "assignment" }&.name
-
-    # A create's: the param its key goes in when it names its record (wsm create's space), none
-    # when the command gives it one (wim create's id, from its title)
-    def create_spec(method, keys)
-      fields = method.params.find { it.name == "field" && it.kind == "key=value" }&.name
-      { method: method.name, key: key_arg(method).then { keys.include?(it) ? it : nil }, params: names(method),
-        fields: }
-    end
-
-    def update_spec(method)
-      assignment = method.params.find { it.name == "assignment" }&.name
-      { method: method.name, key: key_arg(method), params: names(method), assignment:,
-        if: (method.params.any? { it.name == "if" } ? "if" : nil) }
-    end
-
-    def names(method) = method.params.map(&:name)
-
-    # The fields of a method's declared result (a list's row, a show's object)
-    def fields(method)
-      _, object = Ruby.result_shape(method.result)
-      object ? object["properties"].keys : []
-    end
-
     def class_name(node, override)
       return override[:name] if override[:name]
 
@@ -174,9 +127,10 @@ module AnfsSdkGenerator
 
     def tool_module(tool) = Ruby.class_name(tool)
 
-    # Anfs::<Noun> for each noun (its last word) one tool alone has and Anfs:: has not
+    # Anfs::<Noun> for each noun (its last word) one tool alone has and Anfs:: has not; a noun
+    # with no show has none, and takes none from another (Anfs::Record stays dsm's)
     def aliases(models)
-      models.group_by { leaf_name(it) }.select { |name, list| list.size == 1 && !TAKEN.include?(name) }
+      models.select(&:show).group_by { leaf_name(it) }.select { |name, list| list.size == 1 && !TAKEN.include?(name) }
             .map { |name, list| [name, "::Anfs::Model::#{tool_module(list.first.tool)}::#{list.first.class_name}"] }
             .sort
     end

@@ -3,6 +3,7 @@
 require_relative "test_helper"
 require "open3"
 require "tmpdir"
+require_relative "fixtures/ctm_schema"
 
 # The generated models: one per noun with list and show, their names, keys and verbs, the
 # overrides (the space tree), and the files as the schema generates them
@@ -25,7 +26,7 @@ module ModelTest
       assert Anfs::Model::Anfs.const_defined?(:Kind, false)
     end
 
-    def test_settings_and_two_part_keys_are_no_models
+    def test_settings_and_two_part_keys_naming_no_field_are_no_models
       refute Anfs::Model::Wsm.const_defined?(:Config, false)
       refute Anfs::Model::Dsm.const_defined?(:RecordQuestion, false)
       refute Anfs::Model::Anfs.const_defined?(:Catalog, false)
@@ -88,6 +89,93 @@ module ModelTest
           assert_equal File.read(File.join(dir, file)), File.read(File.join(ours, file)), "#{file}: run bin/generate"
         end
       end
+    end
+
+    # Another source's tool (ctm): its files generated from its schema, loaded under ModelTest
+    def ctm_models
+      @ctm_models ||= Dir.mktmpdir do |dir|
+        schema = File.join(dir, "ctm.openrpc.json")
+        File.write(schema, JSON.generate(CtmSchema.doc))
+        _, err, status = Open3.capture3(File.join(ROOT, "bin", "generate"), "model", "--schema", schema, "--out",
+                                        File.join(dir, "out"))
+        assert status.success?, err
+        source = File.read(File.join(dir, "out", "ctm.rb"))
+        assert_includes File.read(File.join(dir, "out", "models.rb")), "Instance = ::Anfs::Model::Ctm::Instance"
+        refute_includes File.read(File.join(dir, "out", "models.rb")), "Lease =", "a noun with no show has no alias"
+        GeneratedTest.module_eval(source.sub("module Anfs\n  module Model\n", "module CtmGenerated\n  module Model\n"))
+        GeneratedTest::CtmGenerated::Model::Ctm
+      end
+    end
+
+    def test_a_two_argument_show_is_a_model_its_first_argument_a_parent_it_keeps
+      instance = ctm_models::Instance
+      assert_equal :name, instance.spec.key
+      assert_equal({ method: "ctm.instance.show", key: "name", params: %w[tenant name], parents: %w[tenant] },
+                   instance.spec.show)
+      assert_equal %w[tenant], instance.spec.parents
+      assert_includes instance.spec.scope, "tenant"
+      fake { |method, params| method == "ctm.instance.show" ? params.merge("status" => "up") : [] }
+
+      found = instance.find("web", tenant: "acme")
+      assert_equal [["ctm.instance.show", { "tenant" => "acme", "name" => "web" }]], asked
+      assert_equal %w[acme web up], [found.tenant, found.name, found.status]
+      assert_equal({ "tenant" => "acme" }, found.scope)
+    end
+
+    def test_a_row_read_across_parents_keeps_its_own_as_its_scope
+      instance = ctm_models::Instance
+      rows = [{ "tenant" => "acme", "name" => "web" }, { "tenant" => "bolt", "name" => "db" }]
+      fake { |method, params| method.end_with?("list") ? rows : params.merge("status" => "up") }
+      db = instance.all.to_a.last
+      assert_equal({ "tenant" => "bolt" }, db.scope)
+      db.reload
+      assert_equal ["ctm.instance.show", { "tenant" => "bolt", "name" => "db" }], asked.last
+      db.destroy
+      assert_equal ["ctm.instance.remove", { "tenant" => "bolt", "yes" => true, "name" => "db" }], asked.last
+    end
+
+    def test_creates_own_params_are_attributes_and_sent
+      instance = ctm_models::Instance
+      assert_includes instance.attribute_names, "size"
+      refute_includes instance.attribute_names, "dry_run"
+      fake { |method, params| method == "ctm.instance.create" ? [{ "name" => "web" }] : params }
+
+      made = instance.create(tenant: "acme", name: "web", size: "small", token: "a-secret-token")
+      assert_predicate made, :persisted?
+      assert_equal ["ctm.instance.create",
+                    { "tenant" => "acme", "name" => "web", "size" => "small", "token" => "a-secret-token",
+                      "yes" => true }],
+                   asked.first
+      assert_equal %w[token], instance.secrets
+      draft = instance.new(name: "x", token: "a-secret-token")
+      refute_includes draft.inspect, "a-secret-token"
+      refute_includes draft.to_json, "a-secret-token"
+    end
+
+    def test_a_noun_with_no_show_is_found_by_its_list
+      lease = ctm_models::Lease
+      assert_nil lease.spec.show
+      assert_equal :lease, lease.spec.key
+      assert_equal %w[tenant], lease.spec.scope
+      rows = [{ "lease" => "l1", "until" => "soon" }, { "lease" => "l12" }]
+      fake { |_, params| rows.select { it["lease"] == params["lease"] } }
+
+      found = lease.find("l1", tenant: "acme")
+      assert_equal [["ctm.lease.list", { "tenant" => "acme", "lease" => "l1" }]], asked
+      assert_equal %w[l1 soon], [found.lease, found.until]
+      refute_predicate found, :detailed?
+      assert_raises(Anfs::Model::RecordNotFound) { lease.find("nope", tenant: "acme") }
+      found.destroy
+      assert_equal ["ctm.lease.remove", { "tenant" => "acme", "yes" => true, "lease" => "l1" }], asked.last
+    end
+
+    def test_a_show_that_says_not_found_or_no_store
+      instance = ctm_models::Instance
+      fake { Fake.failed("acme/web: no such instance", exit: 66) }
+      assert_raises(Anfs::Model::RecordNotFound) { instance.find("web", tenant: "acme") }
+      assert_equal 1, asked.size, "66 is not found: no list asked"
+      fake { Fake.failed("no tenant store here", exit: 68) }
+      assert_raises(Anfs::Model::StoreNotReachable) { instance.find("web", tenant: "acme") }
     end
 
     def test_its_version_is_the_sdks

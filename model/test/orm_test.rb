@@ -254,6 +254,18 @@ module StoreTest
       assert_equal ["not now"], item.errors[:state]
     end
 
+    def test_a_refusal_of_a_field_with_no_code_or_no_attribute
+      item = @item.find("anfs-aaaa1")
+      @engine.define_singleton_method(:update) do |_|
+        Fake.error("not now", code: 64, data: { "exit" => 64, "field" => "state" })
+      end
+      refute item.update(state: "ready")
+      assert_equal ["not now"], item.errors[:state]
+      @engine.define_singleton_method(:update) { |_| Fake.field_error("no such lane", field: "lane", code: "unknown") }
+      refute item.update(state: "ready")
+      assert_equal ["lane: no such lane"], item.errors.full_messages
+    end
+
     def test_a_record_changed_since_it_was_read_is_stale
       item = @item.find("anfs-aaaa1")
       @engine.items["mainstore1"]["anfs-aaaa1"]["title"] = "Changed elsewhere"

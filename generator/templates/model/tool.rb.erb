@@ -16,7 +16,9 @@ module Anfs
         model <%= ruby(noun.words.join(".")) %>,
               key: <%= ruby(noun.key.to_sym) %>,
               list: <%= ruby(noun.list, 14) %>,
+<% if noun.show -%>
               show: <%= ruby(noun.show, 14) %>,
+<% end -%>
 <% if noun.create -%>
               create: <%= ruby(noun.create, 14) %>,
 <% end -%>
@@ -30,11 +32,13 @@ module Anfs
               version: <%= ruby(noun.version&.to_sym) %>
 
         attributes(
-<% AnfsSdkGenerator.wrap(noun.attributes.map { ":#{it}" }.join(", "), 88).each_with_index do |line, i| -%>
-          <%= line %><%= "," if noun.renamed.any? && i == AnfsSdkGenerator.wrap(noun.attributes.map { ":#{it}" }.join(", "), 88).size - 1 %>
+<% lines = AnfsSdkGenerator.wrap(noun.attributes.map { ":#{it}" }.join(", "), 88) -%>
+<% more = [(["renamed", ruby(noun.renamed.transform_keys(&:to_sym), 10)] if noun.renamed.any?), (["secrets", ruby(noun.secrets, 10)] if noun.secrets.any?)].compact -%>
+<% lines.each_with_index do |line, i| -%>
+          <%= line %><%= "," if more.any? && i == lines.size - 1 %>
 <% end -%>
-<% if noun.renamed.any? -%>
-          renamed: <%= ruby(noun.renamed.transform_keys(&:to_sym), 10) %>
+<% more.each_with_index do |(name, value), i| -%>
+          <%= name %>: <%= value %><%= "," unless i == more.size - 1 %>
 <% end -%>
         )
 <% noun.verbs.each do |verb| -%>

@@ -109,6 +109,31 @@ module ModelTest
       assert_raises(Anfs::Model::RecordInvalid) { doc.save! }
     end
 
+    def test_a_field_error_with_no_code_is_invalid
+      fake { Fake.error("no such state", code: 64, data: { "exit" => 64, "field" => "state" }) }
+      doc = Doc.from_row(ROWS.first)
+      doc.state = "bogus"
+
+      refute doc.save
+      assert_equal ["no such state"], doc.errors[:state]
+      assert_predicate doc.errors.where(:state, :invalid), :any?
+    end
+
+    def test_a_field_error_on_a_field_the_model_lacks_is_on_base_its_field_named
+      fake { Fake.field_error("no tenant acme", field: "tenant", code: "unknown") }
+      doc = Doc.from_row(ROWS.first)
+      doc.state = "ready"
+
+      refute doc.save
+      assert_equal ["tenant: no tenant acme"], doc.errors[:base]
+      assert_equal ["tenant: no tenant acme"], doc.errors.full_messages
+      assert_equal "tenant: no tenant acme", doc.errors.first.message
+      assert_predicate doc.errors.where(:base, :unknown), :any?
+      fake { Fake.field_error("tenant acme: none", field: "tenant", code: "") }
+      refute doc.save
+      assert_equal ["tenant acme: none"], doc.errors[:base], "a message that starts with its field is as it is"
+    end
+
     def test_any_other_refusal_is_on_base
       fake { Fake.failed("t-1: not done: its commits are on a branch not merged", exit: 1) }
       doc = Doc.from_row(ROWS.first)
