@@ -28738,6 +28738,12 @@
                 "null"
               ]
             },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "links": {
               "items": {
                 "properties": {
@@ -28775,6 +28781,12 @@
                 "string",
                 "null"
               ]
+            },
+            "requires": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "skill": {
               "type": [
@@ -80163,7 +80175,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "REF is an id, a name (the record that holds it, else the latest that did,\nsaid), a path or <id>#<anchor>; a document's (an attachment's too)\npath (FORMAT.md 2.9) is the document (its fields, what names it; --front-\nmatter: its front matter whole, as JSON). A record's --json: id,\nname, type, path, url, title, blob, commit, branches and\ncommit_log (what git says of it), files (its attachments beside it),\ndocuments, refs, backlinks, body, sections (its ## sections by heading),\nfields (its front matter) and version (the store's, as dsm index --json\ngives it). --text: its file as it is.",
+      "description": "REF is an id, a name (the one record that has it: never reused), a path or\n<id>#<anchor>; a document's (an attachment's too)\npath (FORMAT.md 2.9) is the document (its fields, what names it; --front-\nmatter: its front matter whole, as JSON). A record's --json: id,\nname, type, path, url, title, blob, commit, branches and\ncommit_log (what git says of it), files (its attachments beside it),\ndocuments, refs, backlinks, body, sections (its ## sections by heading),\nfields (its front matter) and version (the store's, as dsm index --json\ngives it). --text: its file as it is.",
       "name": "dsm.record.show",
       "paramStructure": "by-name",
       "params": [
@@ -80734,7 +80746,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--from: its text whole (front matter and body: its tool's), type: its\ntype's noun when given. dsm places it (the type's place:), gives its id\n(the store's prefix and a hash; a named type's: --name, else its front\nmatter's id) and its name by the type's alias: rule (a record that holds a\nword and has none is given one: a word of core's list none holds), and\nwrites generated: for an agent (ANFS_ACTOR). 73: its file is there, or a\ngiven name is held. Prints its path, then its link in the anfs ui; --json:\nid, type, name, path, url, commit.",
+      "description": "KEY=VALUE: its front matter's values (as update's), written by dsm after\ntype: (its type's noun) in the order given; --body-from: its body; --from:\nits text whole (front matter and body), the values set on it. dsm places\nit (the type's place:), gives its id (the store's prefix and a hash; a\nnamed type's: --name, else its front matter's id) and its name by the\ntype's alias: rule (an empty name field is given a word no record has, two\nor three once the words are spent), and writes generated: for an agent\n(ANFS_ACTOR). 73: its file is there, or a given name is held. Prints its\npath, then its link in the anfs ui; --json: id, type, name, path, url, commit.",
       "name": "dsm.record.create",
       "paramStructure": "by-name",
       "params": [
@@ -80769,6 +80781,21 @@
           "x-anfs-param": "value"
         },
         {
+          "description": "Its body (- is stdin)",
+          "name": "body_from",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "file",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--body-from",
+          "x-anfs-param": "value"
+        },
+        {
           "description": "Its file's slug (default: its title's)",
           "name": "slug",
           "required": false,
@@ -80796,6 +80823,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--name",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The words its name is given from (default: core's)",
+          "name": "words",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "file",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--words",
           "x-anfs-param": "value"
         },
         {
@@ -80921,6 +80963,34 @@
           "x-anfs-param": "yes"
         },
         {
+          "description": "",
+          "name": "assignment",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[assignment...]",
+            "x-anfs-kind": "assignment"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
           "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
           "name": "streaming",
           "required": false,
@@ -80947,7 +81017,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "KEY=VALUE sets a front matter key (VALUE as YAML: done, \"a: b\", [a, b];\na key it lacks goes before generated:), KEY= takes it out; --from: its\ntext whole (front matter and body, its id kept); --body-from: its body\n(below the front matter). --if BLOB: refused (75) when its file is no\nlonger that blob (what was read is stale). Its name made right by its\ntype's rule (a word another record holds now is given up for a new one).\nWritten, not committed: dsm record commit, or --commit. --json: id, type,\nname, path, blob, commit, changed.",
+      "description": "KEY=VALUE sets a front matter key (VALUE as YAML: done, \"a: b\", [a, b],\nJSON; written in dsm's form: flow lists and maps, a reference's map\n{store_id, record_id}; a key it lacks goes before generated:), KEY= takes\nit out; --from: its text whole (front matter and body, its id kept);\n--body-from: its body (below the front matter). --if BLOB: refused (75)\nwhen its file is no longer that blob (what was read is stale). Its name\nmade right by its type's rule (one another record has refused, 73; an\nempty one given a word). Written, not committed: dsm record commit, or\n--commit. --json: id, type, name, path, blob, commit, changed.",
       "name": "dsm.record.update",
       "paramStructure": "by-name",
       "params": [
@@ -80994,6 +81064,21 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--if",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The words its name is given from (default: core's)",
+          "name": "words",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "file",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--words",
           "x-anfs-param": "value"
         },
         {
@@ -84658,12 +84743,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--to 3 (FORMAT.md 11): every item's, unit's and document's front matter, its\nQ&A sidecars and notices, in format 3's names, by the one name map\n(format/names3.tsv): unit_id, after_ids, created_at and closed_at (the time\nof the commit git has on the day written, else 14:00 local, counted),\nrepo_names (old labels made today's), name (one word), refs as {store_id,\nrecord_id}; keys it drops kept in git only. Bodies are never changed, nor a\nkey the map does not name. Writes a root index.md (OKF's bundle) when there\nis none, and format: \"3\" in .anfs/store.yml.\n--to 3.1, on a format 3 store: the items' after_ids made blocked_by_ids and\nthe items' and units' **Blocked by:** markers **Waiting on:** (the map's 3.1\nrows; nothing else changes), and format: \"3.1\". Again: nothing to do. -n\nsays what it would do.",
+      "description": "--to 3.1 (FORMAT.md 11), on a format 3 store: the items' after_ids made\nblocked_by_ids and the items' and units' **Blocked by:** markers **Waiting\non:** (the one name map's 3.1 rows, format/names3.tsv; nothing else\nchanges), and format: \"3.1\". Again: nothing to do. -n says what it would\ndo.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "3 (the front matter's names) or 3.1 (blocked by)",
+          "description": "3.1 (blocked by)",
           "name": "to",
           "required": false,
           "schema": {
@@ -84791,7 +84876,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Move a store to format 3's names, then 3.1's, once each",
+      "summary": "Move a format 3 store to 3.1's names, once",
       "x-anfs-aliases": [],
       "x-anfs-command": "migrate",
       "x-anfs-grant": "write",
@@ -84801,7 +84886,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in dsm.stores (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree), its source: entries among them. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\nspaces each installed space that reads it as its docs (its own, or the nearest\nup the tree): its dir and its register; deprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm validate).",
+      "description": "Found through wsm (wsm ls, wsm repo list): the repository each space's\nspace.yml names in dsm.stores (docs:, register:) is a store, named by its\nprefix (its .anfs/store.yml). KIND is docs, or register (a register that is\nno space's docs: .anfs/id, .anfs/store.yml and notices/). REPOS are the\nrepos whose commits count for its items: its space's tree (each repository\nby the nearest store up the tree), its source: entries among them. --json's up is\nthe store above it (its parent space's docs), above every one up to the top;\nspaces each installed space that reads it as its docs (its own, or the nearest\nup the tree): its dir and its register; deprecated the old keys it is read from (unmigrated: no .anfs/store.yml yet,\ndsm migrate). A store whose settings cannot be read is a warning naming it,\nand is left out; so is an id that names no repo (dsm validate). --json's\nrules are the store's rules, declared (the id and name grammars, each record\nkind's place and the pattern its paths match), what any client applies and\nnever copies; their version moves when one of them does (dsm help stores).",
       "name": "dsm.store.list",
       "paramStructure": "by-name",
       "params": [
@@ -85110,6 +85195,46 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose format matches: globs (--format=GLOBS)",
+          "name": "format",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--format",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rules matches: globs (--rules=GLOBS)",
+          "name": "rules",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rules",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -85270,6 +85395,12 @@
                       "null"
                     ]
                   },
+                  "format": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "id": {
                     "type": [
                       "string",
@@ -85299,6 +85430,12 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "rules": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "settings": {
                     "type": [
@@ -85515,7 +85652,19 @@
                 "null"
               ]
             },
+            "format": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id_pattern": {
               "type": [
                 "string",
                 "null"
@@ -85574,6 +85723,10 @@
                 "type": "object"
               },
               "type": "array"
+            },
+            "rules": {
+              "additionalProperties": true,
+              "type": "object"
             },
             "settings": {
               "type": [
@@ -95182,7 +95335,7 @@
       "x-anfs-tool": "rsm"
     },
     {
-      "description": "The document type a store's reports are (Quire's report: QUIRE.md in\nanfs/quire), as the store applies it: a snapshot, no kinds and no workflow,\nand its fields in the order rsm writes them. --json is quire type show\nreport's object as it is, the schema whole (x-quire-association, $defs).\nThe SDK's models read it once per store.",
+      "description": "The document type a store's reports are (Quire's report: QUIRE.md in\nanfs/quire), as the store applies it: a snapshot, no kinds and no workflow,\nand its fields in the order rsm writes them. --json is quire show\nreport's object as it is, the schema whole (x-quire-association, $defs).\nThe SDK's models read it once per store.",
       "name": "rsm.report_type.show",
       "paramStructure": "by-name",
       "params": [
@@ -103428,12 +103581,12 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "What can start now: ready, nothing open in its way",
+          "description": "What can start: its last open state, nothing in its way",
           "name": "unblocked",
           "required": false,
           "schema": {
@@ -104434,7 +104587,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), a name (falcon: an active item's,\nelse the most recently closed one's, its id said), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire type show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
+      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -104897,8 +105050,8 @@
                   "type": "string"
                 },
                 "name": {
-                  "description": "The one word it is said by, unique among the active items.",
-                  "pattern": "^[a-z]+$",
+                  "description": "The word it is said by (two or three joined by - once the words are spent), one item's for ever, never reused.",
+                  "pattern": "^[a-z]+(-[a-z]+){0,2}$",
                   "type": "string"
                 },
                 "needs": {
@@ -107706,7 +107859,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "The document type a store's items are (Quire's item: QUIRE.md in anfs/quire),\nas the store applies it: its kinds, its workflow states each in a category\n(open, active, done, dropped), the defaults, the tags with a meaning and its\nfields. --json is quire type show item's object as it is, the schema whole\n(x-quire-association, $defs); a store's own values (its quire.yml) are\napplied here once egret lands. The SDK's models read it once per store.",
+      "description": "The document type a store's items are (Quire's item: QUIRE.md in anfs/quire),\nas the store applies it: its kinds, its workflow states each in a category\n(open, active, done, dropped), the defaults, the tags with a meaning and its\nfields. --json is quire show item's object as it is, the schema whole\n(x-quire-association, $defs); a store's own values (its quire.yml) are\napplied here once egret lands. The SDK's models read it once per store.",
       "name": "wim.item_type.show",
       "paramStructure": "by-name",
       "params": [
@@ -108559,7 +108712,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Prints its path, then its link in the anfs ui when ANFS_DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given a name (FORMAT.md 2.4): a word of dsm's list no\nactive item has, unless --name gives one; one another active item has (or an\nid, a unit's) is refused (73). Its research: dsm doc create --attach <id>.",
+      "description": "Prints its path, then its link in the anfs ui when ANFS_DSM_UI_URL is set\n(--json: id, path, url). Commit it with your paths (Dsm-Item: <id>), or --commit.\nAn active item is given a name (FORMAT.md 2.4): a word of dsm's list no\nitem has had (two or three once they are spent), unless --name gives one; one\nanother item has, open or closed (or an id, a unit's), is refused (73). Its research: dsm doc create --attach <id>.",
       "name": "wim.item.create",
       "paramStructure": "by-name",
       "params": [
@@ -108594,7 +108747,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "draft (the default), ready, done or dropped",
+          "description": "One of the store's (draft, the default)",
           "name": "state",
           "required": false,
           "schema": {
@@ -108654,7 +108807,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The word it is said by (a-z only)",
+          "description": "The word it is said by (a-z; two or three joined by -)",
           "name": "name",
           "required": false,
           "schema": {
@@ -108857,7 +109010,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is draft, ready, done or dropped: it writes closed_at:\n(done, dropped: the time; taken out otherwise) and a line in its ## Log (the\ntime, who, --note); done is refused while the item's commits are on a branch\nnot merged (it names the branch), and warned of when no commit in the\nspace's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a-z only, none another active item has). An\nempty value, or -, takes the field out. A closed item made active again\nkeeps its name unless an active item has it now: then it is given a new\none. Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a word of a-z, or two or three joined by -;\nnone another item has, never reused). An empty value, or -, takes the field\nout. A closed item made active again keeps its name (one with none is given\na word). Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [

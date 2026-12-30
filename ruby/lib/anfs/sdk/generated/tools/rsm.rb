@@ -498,7 +498,7 @@ module Anfs
           #
           # The document type a store's reports are (Quire's report: QUIRE.md in
           # anfs/quire), as the store applies it: a snapshot, no kinds and no workflow,
-          # and its fields in the order rsm writes them. --json is quire type show
+          # and its fields in the order rsm writes them. --json is quire show
           # report's object as it is, the schema whole (x-quire-association, $defs).
           # The SDK's models read it once per store.
           #
