@@ -12,19 +12,23 @@ module Anfs
       params.to_h.transform_keys(&:to_s).key?(cond) ? "write" : grant
     end
 
-    # A non-streaming call of a method that takes the API's rpc_timeout (LIMITS), by a client given
-    # a timeout (Client.new(timeout:), with(timeout:)), asks for it (whole seconds; the API runs it
-    # up to the lower of that and the method's most), unless params ask themselves; the transport
-    # then waits GRACE more, so the API's 124 (TimedOut) comes before the client's Timeout
+    # The API's limit on a call (its rpc_timeout: whole seconds; the API runs the call up to the
+    # lower of that and the method's most, LIMITS): asked by a client given one
+    # (Client.new(rpc_timeout:), with(rpc_timeout:)) of every method that takes it (LIMITS), or by
+    # a call's own params; none: the API's default. The client's timeout is only how long it waits:
+    # for an asked limit past it, the limit and GRACE more, so the API's 124 (TimedOut) comes
+    # before the client's Timeout. A streaming call has no limit.
     module Limit
       GRACE = 5
 
-      # How long the transport waits; params gain rpc_timeout when the call asks
-      def self.ask(method, params, timeout, asks:)
-        return timeout unless timeout && LIMITS.key?(method) && (asks || params.key?("rpc_timeout"))
+      # How long the transport waits; params gain rpc_timeout when the client asks one
+      def self.ask(method, params, timeout, rpc_timeout)
+        return timeout unless LIMITS.key?(method)
 
-        params["rpc_timeout"] ||= timeout.ceil
-        [timeout, params["rpc_timeout"].to_i].max + GRACE
+        params["rpc_timeout"] ||= rpc_timeout&.ceil
+        params.delete("rpc_timeout") if params["rpc_timeout"].nil?
+        asked = params["rpc_timeout"].to_i
+        timeout && asked.positive? ? [timeout, asked + GRACE].max : timeout
       end
     end
 
@@ -119,17 +123,16 @@ module Anfs
       GRANTS = %w[read write].freeze
       TIMEOUT = 90
 
-      attr_reader :transport, :grant, :timeout, :cache
+      attr_reader :transport, :grant, :timeout, :rpc_timeout, :cache
 
       def initialize(transport: nil, url: nil, token: nil, token_file: nil, exec: nil, socket: nil, # rubocop:disable Metrics/ParameterLists
-                     grant: "read", timeout: nil, env: ENV, version_check: nil, cache: nil)
+                     grant: "read", timeout: TIMEOUT, rpc_timeout: nil, env: ENV, version_check: nil, cache: nil)
         @grant = grant.to_s
         raise ArgumentError, "grant is read or write, not #{grant}" unless GRANTS.include?(@grant)
 
         @env = env
-        # a timeout given is asked of the API too (rpc_timeout: send_request); the default is not
-        @timeout = timeout || TIMEOUT
-        @asks = !timeout.nil?
+        @timeout = timeout
+        @rpc_timeout = rpc_timeout
         @transport = transport ? Transport.check(transport) : pick(url:, token:, token_file:, exec:, socket:)
         @ids = 0
         @lock = Mutex.new
@@ -153,8 +156,9 @@ module Anfs
 
       def url = transport.url
 
-      # The same transport, another timeout (seconds; nil: none), asked of the API as rpc_timeout
-      def with(timeout:) = dup.tap { it.reset(timeout) }
+      # The same transport, another timeout (the seconds it waits; nil: none) or rpc_timeout (the
+      # API's limit it asks of a call: Limit)
+      def with(timeout: self.timeout, rpc_timeout: self.rpc_timeout) = dup.tap { it.reset(timeout, rpc_timeout) }
 
       # The Request a typed call makes, not sent (Anfs::SDK.request): request { it.wim.item.list(store:) },
       # or request("tool.group.verb", key: value); #call sends it
@@ -182,9 +186,9 @@ module Anfs
 
       protected
 
-      def reset(timeout)
+      def reset(timeout, rpc_timeout)
         @timeout = timeout
-        @asks = true
+        @rpc_timeout = rpc_timeout
         @tools = {}
       end
 
@@ -206,7 +210,7 @@ module Anfs
       def send_request(method, params, &block)
         params = params.to_h.transform_keys(&:to_s)
         params["streaming"] = true if block
-        wait = block ? nil : Limit.ask(method, params, timeout, asks: @asks)
+        wait = block ? nil : Limit.ask(method, params, timeout, rpc_timeout)
         id = next_id
         request = { jsonrpc: "2.0", id:, method:, params: }
         response = transport.request(request, timeout: wait) do |notification|

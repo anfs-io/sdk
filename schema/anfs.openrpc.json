@@ -132,9 +132,30 @@
   },
   "methods": [
     {
+      "description": "With method, only the methods it names (a name, or a glob: pcm.*, *.list), and the tools they are of",
       "name": "rpc.discover",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "description": "A method's name or a glob (* any characters), or a list of them: only those methods",
+          "name": "method",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "openrpc",
         "schema": {
@@ -7129,7 +7150,8 @@
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--auth",
-          "x-anfs-param": "value"
+          "x-anfs-param": "value",
+          "x-anfs-sensitive": true
         },
         {
           "description": "What it is, for the list (Safari on the iPhone)",

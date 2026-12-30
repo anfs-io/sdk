@@ -150,6 +150,8 @@ module StoreTest
           "blocking_count" => f["blocking_count"], "minor_count" => f["minor_count"],
           "claim_accuracy" => f["claim_accuracy"], "docs_accuracy" => f["docs_accuracy"],
           "misses_count" => f["misses_count"], "item_ids" => Array(f["item_ids"]),
+          "done_item_ids" => Array(f["done_item_ids"]), "dropped_item_ids" => Array(f["dropped_item_ids"]),
+          "added_item_ids" => Array(f["added_item_ids"]), "generated_at" => f.dig("generated", "at"),
           "path" => "/t/#{store}/reports/#{f["id"]}-release-notes.md", "url" => "https://t/#{store}/reports/#{f["id"]}",
           "version" => version(f) }
       end

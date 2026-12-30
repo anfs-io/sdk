@@ -8,14 +8,32 @@ require "anfs/sdk/fake"
 class RpcShapesTest < Minitest::Test
   Fake = Anfs::SDK::Transport::Fake
 
-  def test_a_client_given_a_timeout_asks_it_of_a_method_that_takes_rpc_timeout
+  def test_a_client_given_an_rpc_timeout_asks_it_of_a_method_that_takes_it
     fake = Fake.new { |method, _params, _streaming| method == "rpc.discover" ? {} : [] }
-    Anfs.client(transport: fake, timeout: 600).pcm.container.list
-    Anfs.client(transport: fake).pcm.container.list
-    Anfs.client(transport: fake).with(timeout: 30).pcm.container.list
-    Anfs.client(transport: fake, timeout: 600).call("rpc.discover")
+    Anfs.client(transport: fake, rpc_timeout: 600).pcm.container.list
+    Anfs.client(transport: fake, timeout: 5).pcm.container.list
+    Anfs.client(transport: fake).with(rpc_timeout: 30).pcm.container.list
+    Anfs.client(transport: fake).call("pcm.container.list", { "rpc_timeout" => 7 })
+    Anfs.client(transport: fake, rpc_timeout: 600).call("rpc.discover")
 
-    assert_equal [{ "rpc_timeout" => 600 }, {}, { "rpc_timeout" => 30 }, {}], fake.asked.map(&:params)
+    assert_equal [{ "rpc_timeout" => 600 }, {}, { "rpc_timeout" => 30 }, { "rpc_timeout" => 7 }, {}],
+                 fake.asked.map(&:params)
+  end
+
+  def test_the_client_waits_past_an_asked_limit
+    waits = []
+    transport = Fake.new { [] }
+    transport.define_singleton_method(:request) do |request, timeout: nil, &b|
+      waits << timeout
+      super(request, timeout:, &b)
+    end
+    anfs = Anfs.client(transport:, timeout: 90)
+    anfs.pcm.container.list
+    anfs.with(rpc_timeout: 600).pcm.container.list
+    anfs.with(rpc_timeout: 10).pcm.container.list
+    anfs.with(rpc_timeout: 600).pcm.container.list { nil }
+
+    assert_equal [90, 605, 90, nil], waits
   end
 
   def test_a_methods_own_timeout_param_is_its_own
