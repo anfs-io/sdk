@@ -21,9 +21,11 @@ Metrics/BlockLength:
 
 # The Roda plugin is what every app shares: its configure is the list of Roda's plugins it loads
 # (read whole), its instance methods one module, and it opens Roda's plugin namespace (Roda's way).
+# (the tokens: DTCG's resolver, its CSS and its contrast, one module read whole)
 Metrics/ModuleLength:
   Exclude:
     - "lib/anfs/ui_kit/roda.rb"
+    - "lib/anfs/tokens.rb"
 
 Style/OneClassPerFile:
   Exclude:

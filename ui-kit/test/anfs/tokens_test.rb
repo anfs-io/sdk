@@ -8,7 +8,9 @@ require "anfs/tokens"
 class TokensTest < UiTest
   SETS = Anfs::Tokens.load
   # Text on the surfaces it sits on, 4.5:1 (WCAG AA); a mark (a bar's segment, a lit path) 3:1
-  TEXT = %w[foreground ink-2 ink-3 you].freeze
+  # (the accent, primary: links and the selected tab; the states: the legend and the marks, AA as text)
+  TEXT = %w[foreground ink-2 ink-3 you primary state-ready state-active state-blocked state-waiting
+            state-done].freeze
   SURFACES = %w[paper background card muted-surface].freeze
   MARKS = %w[mute accent-strong].freeze
 
@@ -55,7 +57,7 @@ class TokensTest < UiTest
 
   test "text 4.5:1 and marks 3:1 on paper, surface and muted, light and dark" do
     %w[light dark].each do |theme|
-      context = SETS.fetch(theme)
+      context = SETS.fetch("base").merge(SETS.fetch(theme)) # (the themes' primary names the accent's)
       SURFACES.each do |surface|
         TEXT.each do |text|
           ratio = Anfs::Tokens.contrast(context, "color.#{text}", "color.#{surface}")
@@ -70,6 +72,27 @@ class TokensTest < UiTest
       end
       assert_operator Anfs::Tokens.contrast(context, "color.you", "color.you-surface"), :>=, 4.5, theme
     end
+  end
+
+  test "the accent is a modifier: each of its contexts the themes' primary, the default the logo's indigo" do
+    assert_equal %w[indigo teal blue], Anfs::Tokens.accents
+    assert_includes Anfs::Tokens.css, "--accent-light: oklch(0.457 0.24 277);"
+    teal = Anfs::Tokens.css(Anfs::Tokens.load(accent: "teal"))
+    assert_includes teal, "--accent-light: oklch(0.511 0.096 186.4);"
+    assert_includes teal, "--primary: light-dark(var(--accent-light), var(--accent-dark));"
+    %w[indigo teal blue].each do |accent|
+      sets = Anfs::Tokens.load(accent:)
+      %w[light dark].each do |theme|
+        context = sets.fetch("base").merge(sets.fetch(theme))
+        %w[background card paper].each do |surface|
+          ratio = Anfs::Tokens.contrast(context, "color.primary", "color.#{surface}")
+          assert_operator ratio, :>=, 4.5, "#{accent} #{theme}: primary on #{surface} is #{ratio}:1"
+        end
+        ratio = Anfs::Tokens.contrast(context, "color.primary-foreground", "color.primary")
+        assert_operator ratio, :>=, 4.5, "#{accent} #{theme}: a primary button's text is #{ratio}:1"
+      end
+    end
+    assert_raises(ArgumentError) { Anfs::Tokens.load(accent: "puce") }
   end
 
   test "an alias is var() of the token it names; an unknown one, a colour in one theme only, refused" do

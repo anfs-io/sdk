@@ -1,0 +1,18 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The accent teal: Teal (Tailwind's teal-700; teal-400 in the dark). The themes' primary (links, the selected tab, focus, \"can move\") names these",
+    "accent-light": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.511, 0.096, 186.4]
+      }
+    },
+    "accent-dark": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.777, 0.152, 181.9]
+      }
+    }
+  }
+}

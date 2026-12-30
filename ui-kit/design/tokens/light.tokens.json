@@ -39,10 +39,8 @@
       }
     },
     "primary": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.205, 0, 0]
-      }
+      "$value": "{color.accent-light}",
+      "$description": "The accent (the accent modifier's): links, the selected tab, primary buttons"
     },
     "primary-foreground": {
       "$value": {
@@ -114,10 +112,8 @@
       }
     },
     "ring": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.708, 0, 0]
-      }
+      "$value": "{color.accent-light}",
+      "$description": "Focus: the accent"
     },
     "sidebar": {
       "$value": {
@@ -132,10 +128,7 @@
       }
     },
     "sidebar-primary": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.205, 0, 0]
-      }
+      "$value": "{color.accent-light}"
     },
     "sidebar-primary-foreground": {
       "$value": {
@@ -236,6 +229,41 @@
     "accent-strong": {
       "$value": "{color.primary}",
       "$description": "Selection, focus, a lit path: the one accent; our neutral until the hue is chosen from variants side by side (elk Q9)"
+    },
+    "state-ready": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.52, 0.12, 170]
+      },
+      "$description": "Ready: can start (green, toward teal: apart from amber for a protan; the dataviz validator)"
+    },
+    "state-active": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.55, 0.14, 66]
+      },
+      "$description": "Active: work on it (amber)"
+    },
+    "state-blocked": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.46, 0.19, 20]
+      },
+      "$description": "Blocked: waits on an open item (red)"
+    },
+    "state-waiting": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.5, 0.035, 257]
+      },
+      "$description": "Draft, or waiting otherwise (slate)"
+    },
+    "state-done": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.54, 0, 0]
+      },
+      "$description": "Done or dropped (muted)"
     }
   }
 }

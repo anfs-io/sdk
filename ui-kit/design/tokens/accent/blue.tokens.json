@@ -1,0 +1,18 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The accent blue: Blue (Tailwind's blue-600; blue-400 in the dark). The themes' primary (links, the selected tab, focus, \"can move\") names these",
+    "accent-light": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.546, 0.245, 262.9]
+      }
+    },
+    "accent-dark": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.707, 0.165, 254.6]
+      }
+    }
+  }
+}

@@ -39,10 +39,8 @@
       }
     },
     "primary": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.985, 0, 0]
-      }
+      "$value": "{color.accent-dark}",
+      "$description": "The accent (the accent modifier's): links, the selected tab, primary buttons"
     },
     "primary-foreground": {
       "$value": {
@@ -114,10 +112,8 @@
       }
     },
     "ring": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.556, 0, 0]
-      }
+      "$value": "{color.accent-dark}",
+      "$description": "Focus: the accent"
     },
     "sidebar": {
       "$value": {
@@ -132,15 +128,12 @@
       }
     },
     "sidebar-primary": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.488, 0.243, 264.376]
-      }
+      "$value": "{color.accent-dark}"
     },
     "sidebar-primary-foreground": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.985, 0, 0]
+        "components": [0.205, 0, 0]
       }
     },
     "sidebar-accent": {
@@ -236,6 +229,41 @@
     "accent-strong": {
       "$value": "{color.primary}",
       "$description": "Selection, focus, a lit path: the one accent; our neutral until the hue is chosen from variants side by side (elk Q9)"
+    },
+    "state-ready": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.78, 0.13, 170]
+      },
+      "$description": "Ready: can start (green, toward teal: apart from amber for a protan; the dataviz validator)"
+    },
+    "state-active": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.82, 0.15, 80]
+      },
+      "$description": "Active: work on it (amber)"
+    },
+    "state-blocked": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.69, 0.19, 22]
+      },
+      "$description": "Blocked: waits on an open item (red)"
+    },
+    "state-waiting": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.72, 0.035, 257]
+      },
+      "$description": "Draft, or waiting otherwise (slate)"
+    },
+    "state-done": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.66, 0, 0]
+      },
+      "$description": "Done or dropped (muted)"
     }
   }
 }

@@ -1,10 +1,19 @@
 {
-  "$description": "anfs's ui tokens (DTCG 2025.10's resolver: a base set and a theme modifier); bin/tokens builds public/tokens.css from them",
+  "$description": "anfs's ui tokens (DTCG 2025.10's resolver: a base set, an accent modifier and a theme modifier); bin/tokens builds public/tokens.css from them (bin/tokens --accent <name>: another accent than the default)",
   "version": "2025.10",
   "sets": [
     { "name": "base", "sources": [{ "$ref": "base.tokens.json" }] }
   ],
   "modifiers": [
+    {
+      "name": "accent",
+      "default": "indigo",
+      "contexts": {
+        "indigo": [{ "$ref": "accent/indigo.tokens.json" }],
+        "teal": [{ "$ref": "accent/teal.tokens.json" }],
+        "blue": [{ "$ref": "accent/blue.tokens.json" }]
+      }
+    },
     {
       "name": "theme",
       "default": "light",
@@ -14,5 +23,5 @@
       }
     }
   ],
-  "resolutionOrder": [{ "$ref": "#/sets/base" }, { "$ref": "#/modifiers/theme" }]
+  "resolutionOrder": [{ "$ref": "#/sets/base" }, { "$ref": "#/modifiers/accent" }, { "$ref": "#/modifiers/theme" }]
 }
