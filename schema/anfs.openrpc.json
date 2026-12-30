@@ -3920,7 +3920,7 @@
                     "null"
                   ]
                 },
-                "reports": {
+                "report_definitions": {
                   "type": [
                     "number",
                     "null"
@@ -94143,6 +94143,5758 @@
       "x-anfs-tool": "fleet"
     },
     {
+      "description": "Oldest first, by their window's end: REPORT its id (the store's), NAME its\ndefinition's title and the day it was written, ENTRY the space.yml entry it\nran for, which narrows them, FINDINGS how many. --json has each one's\nwindow, counts, scores and items: the rows of its view over the store's\nindex (dsm record list --view rsm), as dsmd answers them.",
+      "name": "rsm.report.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--name",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose entry matches: globs (--entry=GLOBS)",
+          "name": "entry",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--entry",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose findings_count matches: globs (--findings_count=GLOBS)",
+          "name": "findings_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--findings_count",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose coverage matches: globs (--coverage=GLOBS)",
+          "name": "coverage",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--coverage",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose title matches: globs (--title=GLOBS)",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--title",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose report_definition matches: globs (--report_definition=GLOBS)",
+          "name": "report_definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--report_definition",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
+          "name": "space_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose store_id matches: globs (--store_id=GLOBS)",
+          "name": "store_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--store_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose audience matches: globs (--audience=GLOBS)",
+          "name": "audience",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--audience",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose window_from_at matches: globs (--window_from_at=GLOBS)",
+          "name": "window_from_at",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--window_from_at",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose window_to_at matches: globs (--window_to_at=GLOBS)",
+          "name": "window_to_at",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--window_to_at",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose blocking_count matches: globs (--blocking_count=GLOBS)",
+          "name": "blocking_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--blocking_count",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose minor_count matches: globs (--minor_count=GLOBS)",
+          "name": "minor_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--minor_count",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose claim_accuracy matches: globs (--claim_accuracy=GLOBS)",
+          "name": "claim_accuracy",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--claim_accuracy",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose docs_accuracy matches: globs (--docs_accuracy=GLOBS)",
+          "name": "docs_accuracy",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--docs_accuracy",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose misses_count matches: globs (--misses_count=GLOBS)",
+          "name": "misses_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--misses_count",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose item_ids matches: globs (--item_ids=GLOBS)",
+          "name": "item_ids",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--item_ids",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--path",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose url matches: globs (--url=GLOBS)",
+          "name": "url",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--url",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose version matches: globs (--version=GLOBS)",
+          "name": "version",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--version",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "entry_arg",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[entry]",
+            "x-anfs-kind": "entry"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "audience": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blocking_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "claim_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "coverage": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "docs_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "entry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "findings_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "item_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "minor_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "misses_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "report_definition": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "store_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "window_from_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "window_to_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The reports written in the store: REPORT NAME ENTRY FINDINGS COVERAGE",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-cache": "store",
+      "x-anfs-command": "list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "REPORT is its id (rsm list), or its path. Its fields as written (Quire's\nreport type) and its name, derived: its definition's title and the day it\nwas written. --json: its fields, path and url.",
+      "name": "rsm.report.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "report",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "report",
+            "x-anfs-kind": "report"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "added_item_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "audience": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "backed_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "blocking_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "child_report_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "claim_accuracy": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "claims_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "commits_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "coverage": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "decisions_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "docs_accuracy": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "done_item_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "dropped_item_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "findings": {
+              "items": {
+                "properties": {
+                  "check": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "severity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subject": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "item_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "minor_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "missed_findings": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "misses_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "report_definition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "space_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "store_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trailered_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "window_from_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "window_to_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One report: its window, counts, scores, findings and items",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "The document type a store's reports are (Quire's report: QUIRE.md in\nanfs/quire), as the store applies it: a snapshot, no kinds and no workflow,\nand its fields in the order rsm writes them. --json is quire type show\nreport's object as it is, the schema whole (x-quire-association, $defs).\nThe SDK's models read it once per store.",
+      "name": "rsm.report_type.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "categories": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "default_kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "default_state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fields": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kinds": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "schema": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "states": {
+              "items": {
+                "properties": {
+                  "category": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "tags": {
+              "items": {
+                "properties": {
+                  "means": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tag": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "The report type of a store: its fields and schema",
+      "x-anfs-aliases": [],
+      "x-anfs-cache": "store",
+      "x-anfs-command": "report-type show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Each is a source's report-definitions/<name>/report.md; the same name in two\nsources: the higher-priority one is the definition, the other shadowed\n(--json: shadowed true). rsm definition show <definition> has its settings.",
+      "name": "rsm.definition.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose definition matches: globs (--definition=GLOBS)",
+          "name": "definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--definition",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose audience matches: globs (--audience=GLOBS)",
+          "name": "audience",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--audience",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--description",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose path matches: globs (--path=GLOBS)",
+          "name": "path",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--path",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose shadowed matches: globs (--shadowed=GLOBS)",
+          "name": "shadowed",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--shadowed",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "audience": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "definition": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "shadowed": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The report definitions in the sources",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "definition list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "",
+      "name": "rsm.definition.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "definition",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "definition",
+            "x-anfs-kind": "definition"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "appendix": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "audience": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "checks": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "definition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reads": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "severity": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "shadows": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "waits": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One report definition: its settings and where it is",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "definition show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "The store's space.yml's rsm.reports entries, each a definition with its\nsettings given again; LAST is where its last report ended (-: none yet).\nThe store: --store's or --space's, else the current directory's.",
+      "name": "rsm.entry.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose entry matches: globs (--entry=GLOBS)",
+          "name": "entry",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--entry",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose definition matches: globs (--definition=GLOBS)",
+          "name": "definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--definition",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose audience matches: globs (--audience=GLOBS)",
+          "name": "audience",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--audience",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose reads matches: globs (--reads=GLOBS)",
+          "name": "reads",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--reads",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose last matches: globs (--last=GLOBS)",
+          "name": "last",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--last",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose last_report matches: globs (--last_report=GLOBS)",
+          "name": "last_report",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--last_report",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose repos matches: globs (--repos=GLOBS)",
+          "name": "repos",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--repos",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose subspaces matches: globs (--subspaces=GLOBS)",
+          "name": "subspaces",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--subspaces",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose schedule matches: globs (--schedule=GLOBS)",
+          "name": "schedule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--schedule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "audience": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "definition": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "entry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "last": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "last_report": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reads": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "repos": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "schedule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The reports a space runs: ENTRY DEFINITION AUDIENCE READS LAST",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "entry list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "What its report would state: the claims, the evidence and the reconcile's\nfindings and scores. The window starts where the entry's last report ended\n(else its since: setting) and ends now. --json: what the narrative gets.",
+      "name": "rsm.fact.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The start: 2026-12-15, '2026-12-15 13:05 +08', 2d",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--since",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The end (default now)",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--until",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "entry",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "entry",
+            "x-anfs-kind": "entry"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "The facts of an entry's window, gathered with no AI",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "fact list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "The facts rsm gathers for a report, of the whole space: its repos'\ncommits grouped by their Dsm-Item: trailer, versions, branches not merged,\nthe store's items done, dropped and added, decisions, documents, what\nwaits on the owner, and the event log's. For other tools (cxm): --json.\nThe window: --since (default 7d) to --until (default now).",
+      "name": "rsm.activity.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The start (default 7d): 2026-12-15, 2d",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--since",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The end (default now)",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--until",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Of the space's repos, comma-separated (default all)",
+          "name": "repos",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "names",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repos",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "The document as written, or a check's result"
+        }
+      },
+      "summary": "What a space did in a window, with no entry and no reconcile",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "activity show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Each since the last of its entry (rsm fact list). The narrative is the command\nANFS_RSM_NARRATIVE names (rsm help narrative); with none, rsm writes the counted\nsections only. Written as a record of the store, reports/<id>-<slug>.md (its\nid the store's), its front matter the window, the counts, the findings and\nthe scores. Nothing done in the window: nothing written. Exit 1 when it has\nfindings, or is held by them (waits:). --due: the entries whose schedule:\nsays so (what anfsd runs), of the store or, with -a, of every store.",
+      "name": "rsm.report.run",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Only the entries whose schedule: is due (none given: all of them)",
+          "name": "due",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--due",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "With --due: every store dsm finds",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "The start (default: where the last report ended)",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--since",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The end (default now)",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "when",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--until",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The store: its id, wsm repository id or label",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "store",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The document store of this space",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "id",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Say the window, the report and the counts; write nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Replace the report of the entry with the same end",
+          "name": "force",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--force",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Commit the report in the store (its file only)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Also tell the person (anfs notification send)",
+          "name": "notify",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--notify",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "entry",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[entry...]",
+            "x-anfs-kind": "entry"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Write the reports of entries: facts, reconcile, narrative, checks",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "run",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Every setting: its value and where it is from (env, local, shipped,\ndefault)",
+      "name": "rsm.config.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "As export lines for eval (what is from the environment left out)",
+          "name": "export",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--export",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose name matches: globs (--name=GLOBS)",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--name",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose value matches: globs (--value=GLOBS)",
+          "name": "value",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--value",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose from matches: globs (--from=GLOBS)",
+          "name": "from",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--from",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose class matches: globs (--class=GLOBS)",
+          "name": "class",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--class",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose default matches: globs (--default=GLOBS)",
+          "name": "default",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--default",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "class": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "default": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Every setting: its value and where it is from",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "config list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "",
+      "name": "rsm.config.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "setting",
+            "x-anfs-kind": "setting"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "summary": "Print a setting's value; exit 1 when it has none",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "",
+      "name": "rsm.config.update",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Say what would be set, and where; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "assignment",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "assignment...",
+            "x-anfs-kind": "assignment"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Set settings in rsm.local.env (NAME=VALUE)",
+      "x-anfs-aliases": [
+        "set"
+      ],
+      "x-anfs-command": "config update",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "",
+      "name": "rsm.config.remove",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Say what would be taken out; change nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "setting",
+          "required": true,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "setting...",
+            "x-anfs-kind": "setting"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Take settings out of rsm.local.env",
+      "x-anfs-aliases": [
+        "rm"
+      ],
+      "x-anfs-command": "config remove",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "The commits (no merges) that changed the files its kinds declare (their\nfiles:, else a resource's folder), in the repository: COMMIT DATE BY\nSUBJECT RECORDS, the records each changed. NAME: only that record's.\n--rev: what git log takes (main, v0.5.0..main; default HEAD). --trailer\nKEY[=VALUE]: only commits with that trailer (any value, or that one);\ngiven again, every one. --since and --until: git's times (2026-12-01,\n\"2 weeks ago\", @<epoch>). --json also: sha, time, trailers (an object:\neach key's values), files.",
+      "name": "rsm.git.history.list",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "The commits git log lists for it (default HEAD)",
+          "name": "rev",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "rev",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--rev",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Only commits with this trailer, KEY or KEY=VALUE",
+          "name": "trailer",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "type": "array"
+              }
+            ],
+            "x-anfs-kind": "key",
+            "x-anfs-repeat": true
+          },
+          "x-anfs-option": "--trailer",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Made at or after it",
+          "name": "since",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "time",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--since",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Made before it",
+          "name": "until",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "time",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--until",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose commit matches: globs (--commit=GLOBS)",
+          "name": "commit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--commit",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose date matches: globs (--date=GLOBS)",
+          "name": "date",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--date",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose author matches: globs (--author=GLOBS)",
+          "name": "author",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--author",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose subject matches: globs (--subject=GLOBS)",
+          "name": "subject",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--subject",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose records matches: globs (--records=GLOBS)",
+          "name": "records",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--records",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose sha matches: globs (--sha=GLOBS)",
+          "name": "sha",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sha",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose time matches: globs (--time=GLOBS)",
+          "name": "time",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--time",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose trailers matches: globs (--trailers=GLOBS)",
+          "name": "trailers",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--trailers",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose files matches: globs (--files=GLOBS)",
+          "name": "files",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--files",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "name",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[name]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "author": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "commit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "files": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "records": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "sha": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subject": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "time": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "trailers": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The commits that touched its records, newest first",
+      "x-anfs-aliases": [
+        "ls"
+      ],
+      "x-anfs-command": "git history list",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "The commit's subject, body and trailers, then each of its records it\nchanged: its status (added, changed, removed) and a summary.",
+      "name": "rsm.git.history.show",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "commit",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "commit"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "properties": {
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "body": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "files": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "records": {
+              "items": {
+                "properties": {
+                  "record": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "summary": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "sha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subject": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trailers": {
+              "additionalProperties": true,
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "summary": "One commit as its records: what it changed of each",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "git history show",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "What HEAD changes since its merge base with BASE (git diff BASE...HEAD),\nin the files its kinds declare: each record, its status and what it\nneeds. RANGE: BASE..HEAD or BASE...HEAD (the same); default: the default\nbranch...HEAD.",
+      "name": "rsm.git.diff",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose record matches: globs (--record=GLOBS)",
+          "name": "record",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--record",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose note matches: globs (--note=GLOBS)",
+          "name": "note",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--note",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose files matches: globs (--files=GLOBS)",
+          "name": "files",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--files",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "range",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "[range]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "files": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "record": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "The records a range changed, and what each needs",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "git diff",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Each record whose files have changes not committed, staged or not, or are\nnew: STATUS changed, new or removed; --json also its files.",
+      "name": "rsm.git.status",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose record matches: globs (--record=GLOBS)",
+          "name": "record",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--record",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose files matches: globs (--files=GLOBS)",
+          "name": "files",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--files",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "files": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "record": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Its records with uncommitted changes",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "git status",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "What it checks of a commit or a push being made, as the hook runner\n(lib/anfs/git-hooks/run) calls it, with the hook's arguments (commit-msg:\nthe message's file). Most tools have none: nothing, exit 0. 1: refused.",
+      "name": "rsm.git.check",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "The repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "git_hook",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "git-hook",
+            "x-anfs-kind": "git-hook"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "",
+          "name": "arg",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[arg...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Its checks at a git hook: pre-commit, commit-msg, pre-push",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "git check",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Each report named (its id, or its path), or every one of the store: its\nentry and window, the facts gathered again for its window, from the store\nand its repos' history (no network), and the narrative checked as its\nsettings say (checks: trace, internals, percent). A finding is a fail. rsm\nrun checks a draft with the same rules before it writes it.",
+      "name": "rsm.report.validate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every row, the ok ones too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "A warning fails too (exit 1)",
+          "name": "strict",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--strict",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Those the index changes, as staged",
+          "name": "staged",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--staged",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "As commit rev holds them (a tag, a branch, a sha)",
+          "name": "at",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "rev",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--at",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "--staged's and --at's repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose thing matches: globs (--thing=GLOBS)",
+          "name": "thing",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--thing",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose line matches: globs (--line=GLOBS)",
+          "name": "line",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--line",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose field matches: globs (--field=GLOBS)",
+          "name": "field",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--field",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "report",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[report...]",
+            "x-anfs-kind": "report"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "field": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Written reports' narratives against their window's facts",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "validate",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Each definition named (a name, <source>/<name>, or its directory: a path),\nor every one in the sources: its report.md's front matter, what rsm reads\nof it. Fails: a bad name, front matter that is not YAML, a setting that is\nnot one rsm reads (reads, checks, waits, appendix, severity, since,\nschedule: rsm help reports), a value of the wrong type. Warns: a key rsm\ndoes not read, no description, no body. --staged, --at: as git's index or\na commit holds them. Static.",
+      "name": "rsm.definition.validate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every row, the ok ones too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "A warning fails too (exit 1)",
+          "name": "strict",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--strict",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Those the index changes, as staged",
+          "name": "staged",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--staged",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "As commit rev holds them (a tag, a branch, a sha)",
+          "name": "at",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "rev",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--at",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "--staged's and --at's repository (default: the current directory)",
+          "name": "repo",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "dir",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--repo",
+          "x-anfs-param": "value"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose thing matches: globs (--thing=GLOBS)",
+          "name": "thing",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--thing",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose line matches: globs (--line=GLOBS)",
+          "name": "line",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--line",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose field matches: globs (--field=GLOBS)",
+          "name": "field",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--field",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[definition...]",
+            "x-anfs-kind": "definition"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "field": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Report definitions against their rules: those named, or every one",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "definition validate",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
+      "description": "Its settings: a name its local file or the environment sets that it does\nnot declare (a typo, a setting gone), and a setting the environment\noverrides. Never a value.",
+      "name": "rsm.config.validate",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Every row, the ok ones too",
+          "name": "all",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--all",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "A warning fails too (exit 1)",
+          "name": "strict",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--strict",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose thing matches: globs (--thing=GLOBS)",
+          "name": "thing",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--thing",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rule matches: globs (--rule=GLOBS)",
+          "name": "rule",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rule",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose file matches: globs (--file=GLOBS)",
+          "name": "file",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--file",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose line matches: globs (--line=GLOBS)",
+          "name": "line",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--line",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose field matches: globs (--field=GLOBS)",
+          "name": "field",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--field",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tool matches: globs (--tool=GLOBS)",
+          "name": "tool",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tool",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Shell globs against the first column",
+          "name": "pattern",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[pattern...]"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "field": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Its settings: each one declared; what the environment overrides",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "config validate",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/rsm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "rsm"
+    },
+    {
       "description": "",
       "name": "tsm.node.join",
       "paramStructure": "by-name",
@@ -106969,6 +112721,13 @@
       "package": "anfs/psm",
       "source": "anfs/kernel",
       "summary": "skills: agent skills from your sources (linked, live) or npx",
+      "version": "0.52.0"
+    },
+    "rsm": {
+      "description": null,
+      "package": "anfs/rsm",
+      "source": "anfs/kernel",
+      "summary": "the report suite manager: a space's reports, from its records and repos",
       "version": "0.52.0"
     },
     "stm": {

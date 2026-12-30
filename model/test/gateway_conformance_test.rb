@@ -143,9 +143,9 @@ module StoreTest
       assert_equal({ "store" => "mainstore1", "view" => "wim" }, asked.last.last)
     end
 
-    def test_load_is_two_calls_the_store_then_its_item_type
-      assert_equal [["dsm.store.show", { "store" => "main" }], ["wim.item_type.show", { "store" => "mainstore1" }]],
-                   asked.first(2)
+    def test_load_is_three_calls_the_store_its_item_type_then_its_report_type
+      assert_equal [["dsm.store.show", { "store" => "main" }], ["wim.item_type.show", { "store" => "mainstore1" }],
+                    ["rsm.report_type.show", { "store" => "mainstore1" }]], asked.first(3)
     end
 
     def test_a_write_is_the_tools_and_the_row_read_again

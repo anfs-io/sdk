@@ -14,6 +14,8 @@ module StoreTest
   Fake = Anfs::SDK::Transport::Fake
   FIXTURES = File.expand_path("fixtures", __dir__)
   ITEM_TYPE = JSON.parse(File.read(File.join(FIXTURES, "item_type.json")))
+  # Quire 2's report type, as rsm report-type show --json gives it (quire type show report)
+  REPORT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "report_type.json")))
 
   STORES = {
     "mainstore1" => { "id" => "mainstore1", "store" => "main", "space" => "t/main",
@@ -43,6 +45,28 @@ module StoreTest
     ]
   }.freeze
 
+  # A report's front matter as rsm writes it (flat keys: cowboy)
+  def self.report(id, title, at, **fields)
+    { "type" => "report", "id" => id, "title" => title, "created_at" => at,
+      "generated" => { "by" => "rsm", "at" => at }, "report_definition" => "anfs/release-notes",
+      "entry" => "release-notes", "space_id" => "t/main", "store_id" => "mainstore1", "audience" => "owner",
+      "window_to_at" => at, "claims_count" => 2, "blocking_count" => 0, "minor_count" => 1,
+      "findings" => [{ "check" => "untrailered", "severity" => "minor", "subject" => "kernel" }],
+      "coverage" => 0.9, "docs_accuracy" => nil, "misses_count" => 0 }.merge(fields.transform_keys(&:to_s))
+  end
+
+  ROLLUP_CHILD = { "store_id" => "otherstor1", "record_id" => "rws-rrrr9" }.freeze
+
+  REPORTS = {
+    "mainstore1" => [
+      report("anfs-rrrr1", "Release notes", "2026-12-23T21:27:00+08:00",
+             item_ids: %w[anfs-aaaa1 anfs-aaaa4], done_item_ids: %w[anfs-aaaa4]),
+      report("anfs-rrrr2", "Release notes", "2026-12-29T15:45:00+08:00",
+             item_ids: %w[anfs-aaaa4], child_report_ids: [ROLLUP_CHILD])
+    ],
+    "otherstor1" => []
+  }.freeze
+
   UNITS = {
     "mainstore1" => [{ "unit" => "dsm", "state" => "active", "items" => "2", "objective" => "The store" },
                      { "unit" => "ui", "state" => "active", "items" => "1", "objective" => "The ui" }],
@@ -69,6 +93,7 @@ module StoreTest
     def call(method, params)
       case method
       when "wim.item_type.show" then ITEM_TYPE
+      when "rsm.report_type.show" then REPORT_TYPE
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)
@@ -112,6 +137,29 @@ module StoreTest
       row
     end
 
+    # rsm's view's rows (rsm report list --json): its name derived, numbers as numbers
+    def report_rows(store)
+      REPORTS.fetch(store).map do |f|
+        { "id" => f["id"], "name" => "#{f["title"]}, #{f.dig("generated", "at").to_s[0, 10]}", "entry" => f["entry"],
+          "findings_count" => f["findings"].size, "coverage" => f["coverage"], "title" => f["title"],
+          "report_definition" => f["report_definition"], "space_id" => f["space_id"], "store_id" => f["store_id"],
+          "audience" => f["audience"], "window_from_at" => f["window_from_at"], "window_to_at" => f["window_to_at"],
+          "blocking_count" => f["blocking_count"], "minor_count" => f["minor_count"],
+          "claim_accuracy" => f["claim_accuracy"], "docs_accuracy" => f["docs_accuracy"],
+          "misses_count" => f["misses_count"], "item_ids" => Array(f["item_ids"]),
+          "path" => "/t/#{store}/reports/#{f["id"]}-release-notes.md", "url" => "https://t/#{store}/reports/#{f["id"]}",
+          "version" => version(f) }
+      end
+    end
+
+    def raw_report_rows(store)
+      REPORTS.fetch(store).map do |f|
+        fields = f.to_h { |k, v| [k, v.is_a?(Integer) || v.is_a?(Float) ? v.to_s : v] }
+        { "id" => f["id"], "type" => "reports", "title" => f["title"], "fields" => fields, "blob" => version(f),
+          "file" => "reports/#{f["id"]}-release-notes.md" }
+      end
+    end
+
     def raw_rows(store)
       @items.fetch(store).values.map do |f|
         fields = f.to_h do |k, v|
@@ -132,7 +180,8 @@ module StoreTest
 
       rows = case params["view"]
              when "wim.units" then UNITS.fetch(store, [])
-             when nil then raw_rows(store)
+             when "rsm" then report_rows(store)
+             when nil then params["type"] == "reports" ? raw_report_rows(store) : raw_rows(store)
              else view_rows(store)
              end
       Array(params["where"]).each do |w|

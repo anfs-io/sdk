@@ -190,7 +190,7 @@ module StoreTest
     end
 
     def test_reflections
-      assert_equal %i[unit blocked_by external_blocked_by blocks], @item.reflect_on_all_associations.map(&:name)
+      assert_equal %i[unit blocked_by external_blocked_by blocks reports], @item.reflect_on_all_associations.map(&:name)
       assert_equal %i[unit], @item.reflect_on_all_associations(:belongs_to).map(&:name)
       blocks = @item.reflect_on_association(:blocks)
       assert_equal [:has_many, :blocks, "Item", "blocked_by_ids"],
