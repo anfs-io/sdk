@@ -81510,7 +81510,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "Every document of the source (FORMAT.md 2.9): a .md file with a type, in its\nfront matter or by its place (an item's .research.md, adr/, standards/,\nnotes/, reports/). Logs and transcripts only when --type names them, or with\n--all. Filter by any key, a comma list each: --type review --unit records\n--status accepted --tags proposal; --sort=-date. --json adds created_at,\ndescription, item_ids, attached_to and attached_kind (the record it is an\nattachment of), decision_ids, superseded_ids, superseded_by, justifies,\nlinked_from, updated\n(its last commit), generated, verified, tags, typed (false: by its place\nonly), frozen (an accepted ADR), file and url (its page in the anfs ui);\n--front-matter: fields, each one's front matter whole (a tool's own keys).",
+      "description": "Every document of the source (FORMAT.md 2.9): a .md file of Quire's document\ntype (type: document; quire show document), its kind in its front matter or\nby its place (an item's .research.md, adr/, standards/, notes/). Logs and\ntranscripts (kept as written: raw) only when --kind names them, or with\n--all. Filter by any key, a comma list each: --kind review --unit records\n--status accepted --tags proposal; --sort=-date. --json adds created_at,\ndescription, item_ids, attached_to and attached_kind (the record it is an\nattachment of), decision_ids, superseded_ids, superseded_by, justifies,\nlinked_from, updated\n(its last commit), generated, verified, tags, typed (false: by its place\nonly), frozen (an accepted ADR), file and url (its page in the anfs ui);\n--front-matter: fields, each one's front matter whole (a tool's own keys).",
       "name": "dsm.doc.list",
       "paramStructure": "by-name",
       "params": [
@@ -81594,8 +81594,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose type matches: globs (--type=GLOBS)",
-          "name": "type",
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
           "required": false,
           "schema": {
             "anyOf": [
@@ -81610,7 +81610,7 @@
               }
             ]
           },
-          "x-anfs-option": "--type",
+          "x-anfs-option": "--kind",
           "x-anfs-param": "filter"
         },
         {
@@ -82284,6 +82284,12 @@
                     },
                     "type": "array"
                   },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "linked_from": {
                     "items": {
                       "type": "string"
@@ -82321,12 +82327,6 @@
                     "type": "array"
                   },
                   "title": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "type": {
                     "type": [
                       "string",
                       "null"
@@ -82373,7 +82373,7 @@
           ]
         }
       },
-      "summary": "The source's documents: DOCUMENT TYPE DATE STATUS UNIT TITLE",
+      "summary": "The source's documents: DOCUMENT KIND DATE STATUS UNIT TITLE",
       "x-anfs-aliases": [
         "ls"
       ],
@@ -83864,23 +83864,23 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--type adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-NNN-\n<slug>.md or the project's pattern's, status proposed, today's date, MADR's\nsections), standard (standards/, status draft), guide (guides/), glossary\n(GLOSSARY.md at the root: FORMAT.md 2.13), note (notes/), or the project's\n(docs.types, at docs.<type>.dir). --from: the document whole, as a tool writes\nit (also report, release, context: reports/, releases/, context/), checked;\n--name its file (default: the title's slug). Prints its path, then its ui link\nwith ANFS_DSM_UI_URL set (--json: path, type, url, commit). -n: where it would\nwrite, nothing written (--json: exists too; 73 as the write). --attach <type>\n<id> [description]: the record's attachment beside it, a document as above (-n,\n--from: its front matter merged, --replace, --commit: Dsm-Item: <id>).",
+      "description": "A document of Quire's (type: document, kind: --kind's; quire show document):\n--kind adr (adr/, or .anfs/store.yml's docs.adr: the next number, <prefix>-\nNNN-<slug>.md or the project's pattern's, status proposed, today's date,\nMADR's sections), standard (standards/, status draft), guide (guides/),\nglossary (GLOSSARY.md at the root: FORMAT.md 2.13), note (notes/), or the\nproject's (docs.types, at docs.<kind>.dir). --from: the document whole, as a\ntool writes it (also a generated kind: release, context: releases/,\ncontext/), checked by Quire's rules for its kind; --name its file (default:\nthe title's slug). Prints its path, then its ui link with ANFS_DSM_UI_URL set\n(--json: path, kind, url, commit). -n: where it would write, nothing written\n(--json: exists too; 73 as the write). --attach <kind> <id> [description]:\nthe record's attachment beside it, a document as above (-n, --from: its front\nmatter merged, --replace, --commit: Dsm-Item: <id>).",
       "name": "dsm.doc.create",
       "paramStructure": "by-name",
       "params": [
         {
           "description": "adr standard guide glossary note, the project's",
-          "name": "type",
+          "name": "kind",
           "required": false,
           "schema": {
             "type": [
               "string",
               "number"
             ],
-            "x-anfs-kind": "type",
+            "x-anfs-kind": "kind",
             "x-anfs-repeat": false
           },
-          "x-anfs-option": "--type",
+          "x-anfs-option": "--kind",
           "x-anfs-param": "value"
         },
         {
@@ -83892,7 +83892,7 @@
               "string",
               "number"
             ],
-            "x-anfs-kind": "type",
+            "x-anfs-kind": "kind",
             "x-anfs-repeat": false
           },
           "x-anfs-option": "--attach",
@@ -83914,7 +83914,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Its file's name at its type's home (<name>.md)",
+          "description": "Its file's name at its kind's home (<name>.md)",
           "name": "name",
           "required": false,
           "schema": {
@@ -84151,7 +84151,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "A new document at its type's home, its front matter written",
+      "summary": "A new document at its kind's home, its front matter written",
       "x-anfs-aliases": [
         "new"
       ],
@@ -85251,6 +85251,12 @@
                       "null"
                     ]
                   },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "path": {
                     "type": [
                       "string",
@@ -85270,12 +85276,6 @@
                     ]
                   },
                   "title": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "type": {
                     "type": [
                       "string",
                       "null"
@@ -89663,12 +89663,12 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--to 3.1 (FORMAT.md 11), on a format 3 store: the items' after_ids made\nblocked_by_ids and the items' and units' **Blocked by:** markers **Waiting\non:** (the one name map's 3.1 rows, format/names3.tsv; nothing else\nchanges), and format: \"3.1\". Again: nothing to do. -n says what it would\ndo.",
+      "description": "--to 3.1 (FORMAT.md 11), on a format 3 store: the items' after_ids made\nblocked_by_ids and the items' and units' **Blocked by:** markers **Waiting\non:** (the one name map's 3.1 rows, format/names3.tsv; nothing else\nchanges), and format: \"3.1\". --to 3.2, on a 3.1 store: each document\nwritten before Quire 3 (type: <kind>) made Quire's document (type: document,\nkind: <kind>; its units are wim migrate's), and format: \"3.2\". Again:\nnothing to do. -n says what it would do.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "3.1 (blocked by)",
+          "description": "3.1 (blocked by) or 3.2 (a document is Quire's)",
           "name": "to",
           "required": false,
           "schema": {
@@ -89805,7 +89805,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Move a format 3 store to 3.1's names, once",
+      "summary": "Move a store to a later format's names, once",
       "x-anfs-aliases": [],
       "x-anfs-command": "migrate",
       "x-anfs-grant": "write",
@@ -111069,7 +111069,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nlist --kind feature has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes. An item's epic_id\nand parent_id are its epic and parent (Epic:, Parent: with their names and\ntitles); one with no epic_id inherits its parent's (Epic: ... from its\nparent; effective_epic_id, never written); an epic's items are those naming\nit in epic_id, an item's children those naming it in parent_id. An epic\n(the rollup capability, Quire's) shows its progress n/m, the items under it\n(through epic_id, inherited, and its child epics) done or dropped of all\n(rollup_count, rollup_done_count), and is done when they all are.",
+      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, kind, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nlist --kind feature has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes. An item's epic_id\nand parent_id are its epic and parent (Epic:, Parent: with their names and\ntitles); one with no epic_id inherits its parent's (Epic: ... from its\nparent; effective_epic_id, never written); an epic's items are those naming\nit in epic_id, an item's children those naming it in parent_id. An epic\n(the rollup capability, Quire's) shows its progress n/m, the items under it\n(through epic_id, inherited, and its child epics) done or dropped of all\n(rollup_count, rollup_done_count), and is done when they all are.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -111384,6 +111384,12 @@
                       "null"
                     ]
                   },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "path": {
                     "type": [
                       "string",
@@ -111403,12 +111409,6 @@
                     ]
                   },
                   "title": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "type": {
                     "type": [
                       "string",
                       "null"
