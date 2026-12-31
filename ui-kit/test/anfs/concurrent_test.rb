@@ -116,6 +116,20 @@ class ReadCacheTest < UiTest
     assert_equal %w[wsm.space.show wsm.space.show], rpc.calls.map(&:first)
   end
 
+  # wim's lists keep their own by the store's version: a version move read the list again by
+  # forgetting the client's every read (changed!), so the next page asked every tool again (harvest,
+  # anfs-qypns: a space's page 10 s cold)
+  test "a plugin's read_now asks the tool each time, keeps nothing and forgets nothing" do
+    rpc = FakeTools.new { |method| method == "wsm.space.show" ? { "space" => "anfs" } : [] }
+    plugin = Anfs::Plugin.new("items", label: "Items", dir: __dir__, rpc:)
+
+    plugin.read { it.wsm.space.show(space: "anfs") }
+    2.times { assert plugin.read_now { it.wim.item.list(store: "anfs/docs") }.ok? }
+    plugin.read { it.wsm.space.show(space: "anfs") }
+
+    assert_equal %w[wsm.space.show wim.item.list wim.item.list], rpc.calls.map(&:first)
+  end
+
   # After `fleet leave` in a terminal the fleet's ui showed the fleet for STALE_TTL: the read again
   # failed (in no fleet) and was never stored, so the old value stayed served
   test "a read again that the tool answers with its error forgets the value served meanwhile" do
