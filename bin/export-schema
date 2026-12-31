@@ -23,8 +23,8 @@ require "optparse"
 
 ROOT = File.expand_path("..", __dir__)
 # The tools whose methods the SDK leaves out, each with why: Quire is read through wim
-# (wim.item_type.show, the models' read), never by a client going around it (anfs-vpwr0 Q1 d)
-NOT_EXPORTED = { "quire" => "read through wim: wim.item_type.show (anfs-vpwr0 Q1 d)" }.freeze
+# (wim.type.show, the models' read), never by a client going around it (anfs-vpwr0 Q1 d)
+NOT_EXPORTED = { "quire" => "read through wim: wim.type.show (anfs-vpwr0 Q1 d)" }.freeze
 TARGET = File.join(ROOT, "schema", "anfs.openrpc.json")
 
 options = { stdout: false, sources: [] }

@@ -45,7 +45,7 @@ class DriftTest < Minitest::Test
         "x-anfs-tool" => tool, "x-anfs-source" => "anfs/kernel" }
     end
     discover = { "openrpc" => "1.3.2", "info" => { "title" => "anfs", "version" => "0.52.0" },
-                 "methods" => [method.call("quire.type.show", "quire"), method.call("wim.item_type.show", "wim")],
+                 "methods" => [method.call("quire.type.show", "quire"), method.call("wim.type.show", "wim")],
                  "x-anfs-tools" => { "quire" => {}, "wim" => {} } }
     answer = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "result" => discover })
     File.write(File.join(bin, "anfs"), "#!/bin/sh\ncat >/dev/null\nprintf '%s\\n' '#{answer}'\n")
@@ -54,7 +54,7 @@ class DriftTest < Minitest::Test
                                       File.join(ROOT, "bin", "export-schema"), "--stdout")
     assert status.success?, err
     got = JSON.parse(out)
-    assert_equal(["wim.item_type.show"], got["methods"].map { it["name"] })
+    assert_equal(["wim.type.show"], got["methods"].map { it["name"] })
     assert_equal(["wim"], got["x-anfs-tools"].keys)
   end
 
