@@ -22,9 +22,14 @@ module StoreTest
         StoreTest.item("anfs-eeee2", "Beta", kind: "epic", name: "ridge", parent_id: "anfs-eeee1"),
         StoreTest.item("anfs-tttt1", "In beta", epic_id: "anfs-eeee2", state: "ready"),
         StoreTest.item("anfs-tttt2", "Done one", state: "done", priority: 4),
-        StoreTest.item("anfs-tttt3", "In launch", epic_id: "anfs-eeee1")
+        StoreTest.item("anfs-tttt3", "In launch", epic_id: "anfs-eeee1"),
+        StoreTest.item("anfs-tttt4", "A subtask of in beta", parent_id: "anfs-tttt1"),
+        StoreTest.item("anfs-eeee3", "Nothing yet", kind: "epic", name: "butte")
       ].to_h { [it["id"], it] }, "otherstor1" => {} }
     end
+
+    # A record's value as the store holds it (a write by another hand)
+    def set(id, field, value) = @items["mainstore1"].fetch(id)[field] = value
 
     def call(method, params)
       return ITEM_TYPE_EPICS if method == "wim.item_type.show"
@@ -105,6 +110,59 @@ module StoreTest
       refute task.valid?
       assert_includes task.errors[:parent_id], "names anfs-eeee1, of kind epic, not task"
       task.parent_id = "anfs-tttt1"
+      assert task.valid?, task.errors.full_messages.inspect
+    end
+
+    # crag Q2: a subtask inherits its parent's epic (x-quire-inherit: parent_id), never written
+    def test_a_subtask_inherits_its_parents_epic_and_is_present_by_it
+      assert_equal "parent_id", @registry.schema.kind(:item).field("epic_id").inherit
+      sub = @item.find("anfs-tttt4")
+      assert_nil sub.epic_id
+      assert_equal "anfs-eeee2", sub.inherited_value(:epic_id)
+      assert sub.inherited_value?(:epic_id)
+      assert sub.valid?, sub.errors.full_messages.inspect
+      refute sub.changed?, "nothing written"
+      sub.parent_id = "anfs-tttt2"
+      refute sub.valid?, "its parent has none"
+      assert_equal ["can't be blank"], sub.errors[:epic_id]
+      own = @item.find("anfs-tttt1")
+      refute own.inherited_value?(:epic_id)
+      assert_equal "anfs-eeee2", own.inherited_value(:epic_id)
+      assert_nil @item.find("anfs-eeee1").inherited_value(:epic_id), "an epic has no epic_id to inherit"
+    end
+
+    # crag Q5, Q10: the rollup capability (the type's capabilities.rollup), never keyed by kind
+    def test_an_epics_rollup_over_its_items_child_epics_and_subtasks
+      kind = @registry.schema.kind(:item)
+      assert_equal %w[epic], kind.capable_kinds("rollup")
+      assert_equal %w[epic_id parent_id], kind.capability_fields("rollup", "under")
+      summit = @item.find("anfs-eeee1")
+      assert_equal [0, 3], [summit.rollup.done, summit.rollup.total]
+      assert_equal "0/3", summit.rollup.to_s
+      assert_equal "0/2", @item.find("anfs-eeee2").rollup.to_s
+      empty = @item.find("anfs-eeee3")
+      assert_equal "0/0", empty.rollup.to_s
+      refute empty.rollup.done?, "nothing under it: not done"
+      assert_equal "draft", empty.derived_state
+      assert_nil @item.find("anfs-tttt1").rollup
+      @engine.set("anfs-tttt1", "state", "done")
+      @engine.set("anfs-tttt4", "state", "dropped")
+      ridge = @item.find("anfs-eeee2")
+      assert ridge.rollup.done?
+      assert_equal %w[done draft], [ridge.derived_state, ridge.state]
+      summit = @item.find("anfs-eeee1")
+      assert_equal ["2/3", "draft"], [summit.rollup.to_s, summit.derived_state]
+    end
+
+    def test_an_epics_done_is_never_set
+      summit = @item.find("anfs-eeee1")
+      summit.state = "done"
+      refute summit.valid?
+      assert_includes summit.errors[:state].first, "is derived for kind epic, never set"
+      summit.state = "dropped"
+      assert summit.valid?, summit.errors.full_messages.inspect
+      task = @item.find("anfs-tttt3")
+      task.state = "done"
       assert task.valid?, task.errors.full_messages.inspect
     end
 
