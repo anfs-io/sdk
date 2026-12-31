@@ -45,7 +45,21 @@ module AnfsSdkGenerator
                                       "with the fields #{fields_doc(object)}.", WIDTH)
         lines += nested_docs(object, result_constant(method))
         docs = lines.map { it.empty? ? "#" : "# #{it}" }.join("\n")
-        "#{docs}\n#{result_constant(method)} = ::Anfs::SDK::Result.define(\n#{fields(object, 1)}\n)\n"
+        "#{docs}\n#{result_constant(method)} = ::Anfs::SDK::Result.define(\n#{fields(object, 1)}\n)\n" \
+          "#{kinds(method, object)}"
+      end
+
+      # A list of several kinds' rows (x-anfs-kinds: wim list's items, units, features, decisions):
+      # each kind's keys, declared on the result class (Result::Of#kinds)
+      def kinds(method, object)
+        kinds = object["x-anfs-kinds"]
+        return "" unless kinds.is_a?(Hash) && !kinds.empty?
+
+        pairs = kinds.map do |kind, keys|
+          words = AnfsSdkGenerator.wrap(keys.join(" "), WIDTH - 20).map { "    #{it}" }.join("\n")
+          "  #{kind.inspect} => %w[\n#{words}\n  ].freeze"
+        end
+        "#{result_constant(method)}.kinds = {\n#{pairs.join(",\n")}\n}.freeze\n"
       end
 
       # A result's fields as Ruby keywords, one per line, depth levels in
