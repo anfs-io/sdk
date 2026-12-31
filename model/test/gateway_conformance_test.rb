@@ -41,13 +41,13 @@ module StoreTest
     end
 
     def test_the_item_type_and_the_stores
-      answers = { "wim.item_type.show" => ITEM_TYPE, "dsm.store.show" => STORES["mainstore1"],
+      answers = { "wim.type.show" => ITEM_TYPE, "dsm.store.show" => STORES["mainstore1"],
                   "dsm.store.list" => { "rows" => STORES.values } }
       g = gateway { |method, _, _| answers.fetch(method) }
       assert_equal "item", g.item_type(store: "mainstore1")["name"]
       assert_equal "mainstore1", g.store("main")["id"]
       assert_equal(%w[mainstore1 otherstor1], g.stores.map { it["id"] })
-      assert_equal [["wim.item_type.show", { "store" => "mainstore1" }], ["dsm.store.show", { "store" => "main" }],
+      assert_equal [["wim.type.show", { "store" => "mainstore1" }], ["dsm.store.show", { "store" => "main" }],
                     ["dsm.store.list", {}]], asked
       g.store(nil)
       assert_equal ["dsm.store.show", {}], asked.last, "none named: the current directory's, as the tools take none"
@@ -78,38 +78,41 @@ module StoreTest
     end
 
     def test_a_kind_with_no_view_declared_is_refused
-      error = assert_raises(ArgumentError) { gateway { [] }.rows("unit", store: "s") }
-      assert_match(/no view declared for unit/, error.message)
+      error = assert_raises(ArgumentError) { gateway { [] }.rows("feature", store: "s") }
+      assert_match(/no view declared for feature/, error.message)
     end
 
     def test_every_call_is_counted_and_call_is_the_clients_typed
-      g = gateway { |method, _, _| method == "wim.unit.list" ? [{ "unit" => "dsm" }] : ROWS }
+      g = gateway { |method, _, _| method == "wim.item.list" ? [{ "unit" => "dsm", "kind" => "unit" }] : ROWS }
       g.rows("item", store: "s")
-      units = g.call("wim.unit.list", { "store" => "s", "unit" => "D*" })
+      units = g.call("wim.item.list", { "store" => "s", "kind" => "unit" })
       assert_equal "dsm", units.first.unit, "typed as the SDK types it"
       assert_equal 2, g.calls
     end
 
-    # anfs-a58qo: the units through the store engine's view of them (anfsd keeps it by version,
-    # dsmd answers it), not wim's list (its whole load after every change)
-    def test_a_generated_list_a_view_answers_alike_is_the_views_rows_typed_as_the_lists
-      g = gateway { |method, _, _| method == "dsm.record.list" ? [{ "unit" => "dsm", "items" => "2" }] : [] }
-      units = g.call("wim.unit.list", { "store" => "s", "unit" => %w[dsm ui] })
-      assert_equal [["dsm.record.list", { "store" => "s", "view" => "wim.units", "where" => ["unit=dsm,ui"] }]], asked
-      assert_equal "dsm", units.first.unit, "typed as wim.unit.list's rows"
-      assert_equal 1, g.calls
-      g.call("wim.unit.list", { store: "s" })
+    # anfs-a58qo, cove: the units (Quire's document of kind unit) through the store engine's view of
+    # them (anfsd keeps it by version, dsmd answers it), its key unit asked and read as their id
+    def test_the_units_are_the_view_wim_units_their_key_their_id
+      g = gateway { [{ "unit" => "dsm", "state" => "active", "items" => "2" }] }
+      rows = g.rows("unit", store: "s", where: ["id=dsm,ui", "state=active"])
+      assert_equal [["dsm.record.list", { "store" => "s", "view" => "wim.units",
+                                          "where" => ["unit=dsm,ui", "state=active"] }]], asked
+      assert_equal [{ "id" => "dsm", "state" => "active", "items" => "2" }], rows
+      g.rows("unit", store: "s")
       assert_equal ["dsm.record.list", { "store" => "s", "view" => "wim.units" }], asked.last, "every unit: no where"
+      g.records("unit", store: "s", where: ["id=dsm"])
+      assert_equal ["dsm.record.list", { "store" => "s", "type" => "units", "where" => ["id=dsm"] }], asked.last,
+                   "their front matter by id"
     end
 
-    def test_a_generated_list_a_view_would_not_answer_alike_is_the_tools
-      g = gateway { [] }
-      [{ "store" => "s", "unit" => "d*" }, { "store" => "s", "unit" => "UI" }, { "store" => "s", "unit" => "a,b" },
-       { "store" => "s", "unit" => [] }, { "store" => "s", "state" => "active" }, { "unit" => "dsm" },
-       { "store" => "s", "unit" => "dsm", "limit" => 5 }].each do |params|
-        g.call("wim.unit.list", params)
-        assert_equal "wim.unit.list", asked.last.first, params.inspect
-      end
+    def test_the_types_the_item_type_first_then_the_document_and_report_types
+      answers = { "wim.type.show" => ->(p) { p["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE },
+                  "rsm.report_type.show" => ->(_) { REPORT_TYPE } }
+      g = gateway { |method, params, _| answers.fetch(method).call(params) }
+      assert_equal "item", g.item_type(store: "s")["name"]
+      assert_equal(%w[document report], g.types(store: "s").map { it["name"] })
+      assert_equal [["wim.type.show", { "store" => "s" }], ["wim.type.show", { "type" => "document", "store" => "s" }],
+                    ["rsm.report_type.show", { "store" => "s" }]], asked
     end
 
     def test_it_reaches_only_its_client
@@ -143,9 +146,10 @@ module StoreTest
       assert_equal({ "store" => "mainstore1", "view" => "wim" }, asked.last.last)
     end
 
-    def test_load_is_three_calls_the_store_its_item_type_then_its_report_type
-      assert_equal [["dsm.store.show", { "store" => "main" }], ["wim.item_type.show", { "store" => "mainstore1" }],
-                    ["rsm.report_type.show", { "store" => "mainstore1" }]], asked.first(3)
+    def test_load_is_four_calls_the_store_its_item_document_and_report_types
+      assert_equal [["dsm.store.show", { "store" => "main" }], ["wim.type.show", { "store" => "mainstore1" }],
+                    ["wim.type.show", { "type" => "document", "store" => "mainstore1" }],
+                    ["rsm.report_type.show", { "store" => "mainstore1" }]], asked.first(4)
     end
 
     def test_a_write_is_the_tools_and_the_row_read_again

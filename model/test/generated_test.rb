@@ -49,7 +49,7 @@ module ModelTest
       assert_equal %w[store space], Anfs::Item.spec.scope
       assert_equal "assignment", Anfs::Item.spec.update[:assignment]
       assert_nil Anfs::Item.spec.create[:key], "wim create gives the id"
-      assert Anfs::Item.method_defined?(:promote)
+      refute Anfs::Item.method_defined?(:promote), "promote is update kind=plan, a row's create --from (cove)"
       refute Anfs::Item.method_defined?(:destroy_), "no remove verb"
     end
 

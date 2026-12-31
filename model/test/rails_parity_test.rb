@@ -149,8 +149,8 @@ module StoreTest
     end
 
     def test_lazy_loading_is_a_call_per_row
-      # 1 for the rows, 1 for each of the three that has a unit_id (wim.unit.show)
-      assert_equal(%w[dsm.record.list wim.unit.show wim.unit.show wim.unit.show],
+      # 1 for the rows, 1 for each of the three that has a unit_id (the units' view, its key)
+      assert_equal(%w[dsm.record.list dsm.record.list dsm.record.list dsm.record.list],
                    calls { @item.where(id: IDS).each(&:unit) })
       assert_equal 5, calls { @item.where(id: IDS).each { it.blocks.to_a } }.size
     end
@@ -177,7 +177,7 @@ module StoreTest
   class RailsParityTest < Case
     def test_update_assigns_then_saves
       item = @item.find("anfs-aaaa1")
-      assert item.update(state: "ready", unit: @unit.find("ui", store: "mainstore1"))
+      assert item.update(state: "ready", unit: @unit.in("mainstore1").find("ui"))
       assert_equal ["state=ready", "unit_id=ui"], @engine.writes.last["assignment"]
       assert_equal "ui", @item.find("anfs-aaaa1").unit_id
       refute item.update(state: "nope")
@@ -200,16 +200,16 @@ module StoreTest
       unit = @item.reflect_on_association("unit")
       assert_equal [:belongs_to, "unit_id", :items], [unit.macro, unit.foreign_key, unit.inverse_name]
       assert_same @unit, unit.klass
-      assert unit.generated?, "the tool's generated Unit (Q6 a)"
+      assert_equal "Unit", unit.class_name, "built from Quire's document, kind unit (cove)"
       assert @item.reflect_on_association(:external_blocked_by).external?
       assert_nil @item.reflect_on_association(:after_items)
     end
 
     def test_an_association_never_writes_the_other_end
       refute_respond_to @item.find("anfs-aaaa1"), :blocks=
-      unit = @unit.find("dsm", store: "mainstore1")
-      # wim unit list's items column (a count) keeps its attribute; the name is the inverse's
-      assert_equal "2", unit.attributes["items"]
+      unit = @unit.in("mainstore1").find("dsm")
+      # wim list --kind unit's items column (a count) is the row's; the name is the inverse's
+      assert_equal "2", unit.derived["items"]
       assert_kind_of @item.relation_class, unit.items
       item = @item.find("anfs-aaaa4")
       item.blocked_by = [@item.find("anfs-aaaa1")]
@@ -271,7 +271,9 @@ module StoreTest
       assert_includes out,
                       %(  validates :state, inclusion: {in: ["draft", "ready", "done", "dropped"]}, allow_nil: true\n)
       assert_includes out, "  def items = Item.in(self)\n"
-      assert_match(/# derived by the view, read only: blocked, blocks, .*version/, out)
+      assert_match(/# derived by the view, read only: .*\bblocked, .*version/, out)
+      assert_includes out, "class Unit < Anfs::Model::Quire::Base\n"
+      assert_includes out, "  def units = Unit.in(self)\n"
     end
 
     def test_bin_models_dump_writes_it_to_stdout_from_a_type_read_already
@@ -279,9 +281,10 @@ module StoreTest
       env = { "RUBYLIB" => nil, "ANFS_RPC_URL" => "exec:/usr/bin/false" } # no call reaches an anfs
       sdk = "-I#{File.expand_path("../../ruby/lib", __dir__)}"
       out, status = Open3.capture2(env, RbConfig.ruby, sdk, bin, "--type", File.join(FIXTURES, "item_type.json"),
+                                   "--type", File.join(FIXTURES, "document_type.json"),
                                    "--store", "mainstore1", stdin_data: "")
       assert status.success?
-      registry = Anfs::Model::Registry.new(store: "mainstore1", item_type: ITEM_TYPE, client: @client)
+      registry = Anfs::Model::Registry.new(store: "mainstore1", item_type: [ITEM_TYPE, DOCUMENT_TYPE], client: @client)
       assert_equal Anfs::Model::Quire::ModelsDump.call(registry), out
     end
   end

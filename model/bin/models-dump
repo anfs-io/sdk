@@ -1,26 +1,27 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# robin's quire models dump (keel, anfs-klmu0 Q8): the classes a store's item type builds, written
+# robin's quire models dump (keel, anfs-klmu0 Q8): the classes a store's document types build, written
 # out as Ruby to stdout (their attributes, associations with their macros, validations, what the
 # view derives), marked generated: for reading, never edited or loaded.
 #
-#   bin/models-dump [--store <name>]       the item type of a store (its id, wsm repository id or
+#   bin/models-dump [--store <name>]       the types of a store (its id, wsm repository id or
 #                                          label; none: the current directory's), through anfs rpc
-#   bin/models-dump --type <file> [--store <id>]
-#                                          a type read already (wim item-type show --json), no call
+#   bin/models-dump --type <file>... [--store <id>]
+#                                          types read already, the item's first (wim type show
+#                                          --json, wim type show document --json), no call
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "json"
 require "anfs/model"
 
 store = nil
-type = nil
+types = []
 args = ARGV.dup
 until args.empty?
   case (arg = args.shift)
   when "--store" then store = args.shift
-  when "--type" then type = JSON.parse(File.read(args.shift))
+  when "--type" then types << JSON.parse(File.read(args.shift))
   when "-h", "--help"
     puts File.read(__FILE__).lines.grep(/^#( |$)/).drop(1).map { it.sub(/^# ?/, "") }.join
     exit 0
@@ -30,5 +31,5 @@ until args.empty?
   end
 end
 
-registry = Anfs::Model::Registry.new(store: store || ("local" if type), item_type: type)
+registry = Anfs::Model::Registry.new(store: store || ("local" if types.any?), item_type: (types unless types.empty?))
 puts Anfs::Model::Quire::ModelsDump.call(registry)

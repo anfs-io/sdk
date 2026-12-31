@@ -8,7 +8,7 @@ require_relative "store_helper"
 # epic.items, epic.parent, epic.children); the store's quire.yml validates (the type's validates:
 # presence, inclusion, format, length; if/unless by the state's category) as ActiveModel's
 # validations, Rails' errors on the field. The type is quire show item --json's with a store's
-# validates over it (fixtures/item_type_epics.json), as wim item-type show gives it.
+# validates over it (fixtures/item_type_epics.json), as wim type show gives it.
 module StoreTest
   ITEM_TYPE_EPICS = JSON.parse(File.read(File.join(FIXTURES, "item_type_epics.json")))
 
@@ -32,7 +32,7 @@ module StoreTest
     def set(id, field, value) = @items["mainstore1"].fetch(id)[field] = value
 
     def call(method, params)
-      return ITEM_TYPE_EPICS if method == "wim.item_type.show"
+      return ITEM_TYPE_EPICS if method == "wim.type.show" && params["type"].nil?
 
       super
     end

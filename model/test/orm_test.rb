@@ -6,7 +6,7 @@ require_relative "store_helper"
 # the built class's attributes, validations, queries, associations and writes, over the gateway
 module StoreTest
   class SchemaTest < Minitest::Test
-    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE)
+    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE, DOCUMENT_TYPE, parts: %w[unit])
 
     def test_the_kind_its_fields_lists_and_associations_come_from_the_item_type
       kind = schema.kind(:item)
@@ -17,8 +17,9 @@ module StoreTest
       assert_equal "item", kind.discriminator
       assert_equal([%w[unit_id unit belongs_to unit], %w[blocked_by_ids blocked_by has_many_by_ids item],
                     %w[external_blocked_by external_blocked_by has_many_by_ids item]],
-                   kind.associations.map { [it.field, it.name, it.macro.to_s, it.class_name] })
-      assert_equal ["unit"], schema.other_kinds, "a kind it names and does not describe: the tool's generated model"
+                   kind.associations.map { [it.field, it.name, it.macro.to_s, it.class_name] },
+                   "unit_id names Quire's document of kind unit (class_name: document, kind: unit): the unit model")
+      assert_nil kind.field("unit_id").association.target_kind
       assert_nil kind.field("refs").association, "refs is polymorphic: no association yet"
     end
 
@@ -32,9 +33,11 @@ module StoreTest
     end
 
     def test_its_digest_is_the_types
-      assert_equal schema.digest, Anfs::Model::Quire::Schema.new(JSON.parse(JSON.generate(ITEM_TYPE))).digest
+      one = Anfs::Model::Quire::Schema.new(ITEM_TYPE)
+      assert_equal one.digest, Anfs::Model::Quire::Schema.new(JSON.parse(JSON.generate(ITEM_TYPE))).digest
       other = JSON.parse(JSON.generate(ITEM_TYPE)).merge("version" => 2)
-      refute_equal schema.digest, Anfs::Model::Quire::Schema.new(other).digest
+      refute_equal one.digest, Anfs::Model::Quire::Schema.new(other).digest
+      refute_equal one.digest, schema.digest, "the document type's too"
     end
   end
 
@@ -168,7 +171,7 @@ module StoreTest
     end
 
     def test_where_takes_the_associations_names_and_records
-      dsm = @unit.find("dsm", store: "mainstore1")
+      dsm = @unit.in("mainstore1").find("dsm")
       assert_equal 2, @item.where(unit: dsm).count
       assert_equal 2, @item.where(unit: "dsm").count
       assert_equal 2, @item.where(blocked_by: "anfs-aaaa1").count
@@ -185,11 +188,11 @@ module StoreTest
       assert_equal ["anfs-aaaa3"], @item.where(external_blocked_by: pair).pluck(:id)
     end
 
-    def test_belongs_to_and_its_inverse_on_the_generated_unit
+    def test_belongs_to_and_its_inverse_on_the_unit
       item = @item.find("anfs-aaaa1")
       assert_equal "dsm", item.unit.key
-      assert_kind_of Anfs::Model::Base, item.unit, "the Unit model is the tool's generated one (Q6 a)"
-      assert_equal %w[anfs-aaaa1 anfs-aaaa2], @unit.find("dsm", store: "mainstore1").items.order(:id).pluck(:id)
+      assert_kind_of Anfs::Model::Quire::Base, item.unit, "the Unit model is built from Quire's document, kind unit"
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2], @unit.in("mainstore1").find("dsm").items.order(:id).pluck(:id)
       assert_nil @item.find("anfs-aaaa4").unit
       assert_equal %w[dsm ui], @store.current.units.map(&:key)
     end

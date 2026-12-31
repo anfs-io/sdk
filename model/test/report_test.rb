@@ -24,7 +24,6 @@ module StoreTest
                     %w[child_report_ids child_report_ids has_many_by_ids report]],
                    report.associations.map { [it.field, it.name, it.macro.to_s, it.class_name] })
       assert_equal %w[item_ids], schema.inverses_of(:item).select { it.owner == "report" }.map(&:field)
-      assert_equal ["unit"], schema.other_kinds
       assert_equal [{ "type" => "number", "minimum" => 0, "maximum" => 1 }, { "type" => "null" }],
                    report.field("coverage").one_of, "its own $defs resolved"
     end
@@ -96,7 +95,7 @@ module StoreTest
         engine.call(method, params)
       end
       registry = Anfs::Model::Registry.new(store: "main", client: Anfs.client(transport: fake))
-      assert_equal(%w[item], registry.classes.map { it.kind.name })
+      assert_equal(%w[item unit], registry.classes.map { it.kind.name })
       refute registry.model(:item).reflections.key?("reports")
     ensure
       Anfs::Model::Registry.current = nil

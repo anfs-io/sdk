@@ -72,7 +72,7 @@ module StoreTest
     def test_klass_and_model_are_the_model
       assert_same @item, @item.where(state: "ready").klass
       assert_same @item, @item.where(state: "ready").model
-      assert_same @item, @unit.find("dsm", store: "mainstore1").items.model, "an association's relation: its target's"
+      assert_same @item, @unit.in("mainstore1").find("dsm").items.model, "an association's relation: its target's"
     end
 
     def test_a_scope_after_where_keeps_the_where
@@ -193,13 +193,12 @@ module StoreTest
       rel = @item.where(id: %w[anfs-aaaa2 anfs-aaaa3]).preload(:unit, :blocked_by, :blocks, :external_blocked_by)
       lines = rel.to_cli_all
       assert_equal ["#{MAIN} --where id=anfs-aaaa2,anfs-aaaa3 --json",
-                    "wim unit list --store mainstore1 --unit dsm --unit ui --json",
+                    "dsm record list --store mainstore1 --view wim.units --where unit=dsm,ui --json",
                     "#{MAIN} --where id=anfs-aaaa1,anfs-aaaa2 --json",
                     "#{MAIN} --where blocked_by_ids=anfs-aaaa2,anfs-aaaa3 --json",
                     "dsm record list --store mainstore1 --type items --where id=anfs-aaaa2,anfs-aaaa3 --json " \
                     "# then one read a store, the ids its GlobalIDs name"], lines
-      assert_flags lines[1], "wim.unit.list", %w[wim unit list]
-      lines.values_at(0, 2, 3, 4).each { assert_flags it }
+      lines.each { assert_flags it }
     end
 
     def test_to_cli_all_reads_the_first_line_once_unless_loaded

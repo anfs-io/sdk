@@ -7,13 +7,15 @@ require "stringio"
 
 # The tests of the models built from Quire (keel, anfs-klmu0) over Transport::Fake: a store
 # engine in memory that answers the gateway's methods as anfsd would (dsm.record.list with wim's
-# view and without, wim.item.update with if:, wim.item_type.show, dsm.store.show and list,
-# wim.unit.list and show; the units' view, wim.units: wim unit list's rows), on two small
-# stores. Nothing reaches anfsd, a socket or a tool.
+# view and without, wim.item.update with if:, wim.type.show (the item type, the document
+# type), dsm.store.show and list; the units' view, wim.units: wim list --kind unit's rows), on
+# two small stores. Nothing reaches anfsd, a socket or a tool.
 module StoreTest
   Fake = Anfs::SDK::Transport::Fake
   FIXTURES = File.expand_path("fixtures", __dir__)
   ITEM_TYPE = JSON.parse(File.read(File.join(FIXTURES, "item_type.json")))
+  # Quire 3's document type, as wim type show document --json gives it (quire type show document)
+  DOCUMENT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "document_type.json")))
   # Quire 2's report type, as rsm report-type show --json gives it (quire type show report)
   REPORT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "report_type.json")))
 
@@ -94,14 +96,12 @@ module StoreTest
 
     def call(method, params)
       case method
-      when "wim.item_type.show" then ITEM_TYPE
+      when "wim.type.show" then params["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE
       when "rsm.report_type.show" then REPORT_TYPE
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)
       when "wim.item.update" then update(params)
-      when "wim.unit.list" then unit_list(params)
-      when "wim.unit.show" then unit_show(params)
       when "wim.item.list" then view_rows(params["store"])
       else Fake.error("the engine has no #{method}", code: -32_601)
       end
@@ -187,7 +187,7 @@ module StoreTest
       rows = case params["view"]
              when "wim.units" then UNITS.fetch(store, [])
              when "rsm" then report_rows(store)
-             when nil then params["type"] == "reports" ? raw_report_rows(store) : raw_rows(store)
+             when nil then raw_records(store, params["type"])
              else view_rows(store)
              end
       Array(params["where"]).each do |w|
@@ -227,15 +227,22 @@ module StoreTest
       value
     end
 
-    def unit_list(params)
-      rows = UNITS.fetch(params["store"], [])
-      wanted = params["unit"] && Array(params["unit"])
-      wanted ? rows.select { wanted.include?(it["unit"]) } : rows
+    def raw_records(store, type)
+      case type
+      when "reports" then raw_report_rows(store)
+      when "units" then raw_unit_rows(store)
+      else raw_rows(store)
+      end
     end
 
-    def unit_show(params)
-      UNITS.fetch(params["store"], []).find { it["unit"] == params["unit"] } ||
-        Fake.failed("wim: no unit #{params["unit"]}", exit: 1)
+    # The units' records as the store engine keeps them: their front matter (Quire 3's: type:
+    # document, kind: unit), in fields
+    def raw_unit_rows(store)
+      UNITS.fetch(store, []).map do |u|
+        fields = { "type" => "document", "kind" => "unit", "id" => u["unit"], "objective" => u["objective"],
+                   "state" => u["state"] }
+        { "id" => u["unit"], "type" => "units", "fields" => fields, "file" => "units/#{u["unit"]}.md" }
+      end
     end
   end
 

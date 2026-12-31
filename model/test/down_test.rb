@@ -17,7 +17,7 @@ module StoreTest
         one: [one.to_h, one.derived, one.unit.key, one.blocked_by.map(&:key), one.blocks.map(&:key),
               one.external_blocked_by.map { it.find&.key }, one.objective],
         priorities: item.where(priority: [1, 2]).order(:id).pluck(:id, :priority),
-        unit: unit.find("dsm", store: "mainstore1").items.order(:id).pluck(:id),
+        unit: unit.in("mainstore1").find("dsm").items.order(:id).pluck(:id),
         other: item.in("other").order(:id).map(&:to_h)
       }
     end
