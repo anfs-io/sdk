@@ -14,10 +14,9 @@ module StoreTest
   Fake = Anfs::SDK::Transport::Fake
   FIXTURES = File.expand_path("fixtures", __dir__)
   ITEM_TYPE = JSON.parse(File.read(File.join(FIXTURES, "item_type.json")))
-  # Quire 3's document type, as wim type show document --json gives it (quire type show document)
+  # Quire 3's document type, as wim type show document --json gives it (quire type show document):
+  # its kinds unit and report the Unit and Report models
   DOCUMENT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "document_type.json")))
-  # Quire 2's report type, as rsm report-type show --json gives it (quire type show report)
-  REPORT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "report_type.json")))
 
   STORES = {
     "mainstore1" => { "id" => "mainstore1", "store" => "main", "space" => "t/main",
@@ -47,9 +46,9 @@ module StoreTest
     ]
   }.freeze
 
-  # A report's front matter as rsm writes it (flat keys: cowboy)
+  # A report's front matter as rsm writes it (Quire 3's document of kind report; flat keys: cowboy)
   def self.report(id, title, at, **fields)
-    { "type" => "report", "id" => id, "title" => title, "created_at" => at,
+    { "type" => "document", "kind" => "report", "id" => id, "title" => title, "created_at" => at,
       "generated" => { "by" => "rsm", "at" => at }, "report_definition" => "anfs/release-notes",
       "entry" => "release-notes", "space_id" => "t/main", "store_id" => "mainstore1", "audience" => "owner",
       "window_to_at" => at, "claims_count" => 2, "blocking_count" => 0, "minor_count" => 1,
@@ -67,7 +66,7 @@ module StoreTest
              item_ids: %w[anfs-aaaa4], child_report_ids: [ROLLUP_CHILD])
     ],
     # a report written by hand (2026-12-15's): no store_id, no counts, no items
-    "otherstor1" => [{ "type" => "report", "id" => "rws-rrrr9", "title" => "Summary",
+    "otherstor1" => [{ "type" => "document", "kind" => "report", "id" => "rws-rrrr9", "title" => "Summary",
                        "created_at" => "2026-12-15T13:06:05+08:00" }]
   }.freeze
 
@@ -97,7 +96,6 @@ module StoreTest
     def call(method, params)
       case method
       when "wim.type.show" then params["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE
-      when "rsm.report_type.show" then REPORT_TYPE
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)

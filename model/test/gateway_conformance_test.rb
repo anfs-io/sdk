@@ -105,14 +105,13 @@ module StoreTest
                    "their front matter by id"
     end
 
-    def test_the_types_the_item_type_first_then_the_document_and_report_types
-      answers = { "wim.type.show" => ->(p) { p["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE },
-                  "rsm.report_type.show" => ->(_) { REPORT_TYPE } }
+    def test_the_types_the_item_type_first_then_the_document_type
+      answers = { "wim.type.show" => ->(p) { p["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE } }
       g = gateway { |method, params, _| answers.fetch(method).call(params) }
       assert_equal "item", g.item_type(store: "s")["name"]
-      assert_equal(%w[document report], g.types(store: "s").map { it["name"] })
-      assert_equal [["wim.type.show", { "store" => "s" }], ["wim.type.show", { "type" => "document", "store" => "s" }],
-                    ["rsm.report_type.show", { "store" => "s" }]], asked
+      assert_equal(%w[document], g.types(store: "s").map { it["name"] })
+      assert_equal [["wim.type.show", { "store" => "s" }], ["wim.type.show", { "type" => "document", "store" => "s" }]],
+                   asked
     end
 
     def test_it_reaches_only_its_client
@@ -146,10 +145,9 @@ module StoreTest
       assert_equal({ "store" => "mainstore1", "view" => "wim" }, asked.last.last)
     end
 
-    def test_load_is_four_calls_the_store_its_item_document_and_report_types
+    def test_load_is_three_calls_the_store_its_item_and_document_types
       assert_equal [["dsm.store.show", { "store" => "main" }], ["wim.type.show", { "store" => "mainstore1" }],
-                    ["wim.type.show", { "type" => "document", "store" => "mainstore1" }],
-                    ["rsm.report_type.show", { "store" => "mainstore1" }]], asked.first(4)
+                    ["wim.type.show", { "type" => "document", "store" => "mainstore1" }]], asked.first(3)
     end
 
     def test_a_write_is_the_tools_and_the_row_read_again

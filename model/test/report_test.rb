@@ -2,35 +2,38 @@
 
 require_relative "store_helper"
 
-# The report (Quire 2, scholar anfs-9w5zq): a kind of its own, built from the store's report type
-# (rsm.report_type.show) beside the item's, read through rsm's view (dsm.record.list {view: rsm}:
-# rsm report list's rows); its item_ids an association whose inverse is item.reports; written by
-# rsm alone, so read only
+# The report (Quire 3's document of kind report, scholar anfs-9w5zq; treasure, anfs-ax51s): a kind
+# of the store's document type (wim.type.show document) built beside the unit, read through rsm's
+# view (dsm.record.list {view: rsm}: rsm report list's rows); its item_ids an association whose
+# inverse is item.reports (the type's documents, from the kind: its reports); written by rsm
+# alone, so read only
 module StoreTest
   class ReportSchemaTest < Minitest::Test
-    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE, REPORT_TYPE)
+    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE, DOCUMENT_TYPE, parts: Anfs::Model::Gateway::PARTS)
 
-    def test_each_type_is_a_kind_and_the_inverse_spans_them
+    def report_fields
+      DOCUMENT_TYPE["schema"]["properties"].select { |_, p| (p["x-quire-kinds"] || ["report"]).include?("report") }.keys
+    end
+
+    def test_a_kind_of_the_document_type_and_the_inverse_named_for_it
       report = schema.kind(:report)
-      assert_equal %w[item report], schema.kinds.keys
+      assert_equal %w[item unit report], schema.kinds.keys
       assert_equal %w[reports id], [report.plural, report.key]
-      assert_equal REPORT_TYPE["fields"], report.fields.keys
-      assert_equal [[], []], [report.kinds, report.states], "a snapshot: no kinds, no workflow"
-      assert_equal %w[type id title], report.required
-      assert_equal "report", report.discriminator
-      assert_equal([%w[item_ids items has_many_by_ids item], %w[done_item_ids done_items has_many_by_ids item],
+      assert_equal report_fields, report.fields.keys
+      assert_equal [%w[report], []], [report.kinds, report.states], "a snapshot: no lifecycle"
+      assert_equal %w[type kind], report.required
+      assert_equal "document", report.discriminator
+      assert_equal([%w[added_item_ids added_items has_many_by_ids item],
+                    %w[child_report_ids child_report_ids has_many_by_ids report],
+                    %w[done_item_ids done_items has_many_by_ids item],
                     %w[dropped_item_ids dropped_items has_many_by_ids item],
-                    %w[added_item_ids added_items has_many_by_ids item],
-                    %w[child_report_ids child_report_ids has_many_by_ids report]],
-                   report.associations.map { [it.field, it.name, it.macro.to_s, it.class_name] })
+                    %w[item_ids items has_many_by_ids item reports]],
+                   report.associations.map { [it.field, it.name, it.macro.to_s, it.class_name, it.inverse_of].compact }
+                         .sort)
       assert_equal %w[item_ids], schema.inverses_of(:item).select { it.owner == "report" }.map(&:field)
       assert_equal [{ "type" => "number", "minimum" => 0, "maximum" => 1 }, { "type" => "null" }],
                    report.field("coverage").one_of, "its own $defs resolved"
-    end
-
-    def test_its_digest_is_the_types
-      refute_equal Anfs::Model::Quire::Schema.new(ITEM_TYPE).digest, schema.digest
-      assert_equal schema.digest, Anfs::Model::Quire::Schema.new(ITEM_TYPE, REPORT_TYPE).digest
+      assert report.capable?(:generated, :report)
     end
   end
 
@@ -80,25 +83,12 @@ module StoreTest
 
     def test_a_report_is_read_only
       r = report.find("anfs-rrrr1")
-      assert_raises(Anfs::Model::NotSupported) { r.update!(audience: "team") }
+      error = assert_raises(Anfs::Model::NotSupported) { r.update!(audience: "team") }
+      assert_equal "a report is written by rsm alone (read only)", error.message
       assert_empty @engine.writes
     end
   end
 
-  # A machine without rsm (its method not found): the models are the item's alone
-  class NoReportTypeTest < Minitest::Test
-    def test_the_report_kind_is_left_out
-      engine = Engine.new
-      fake = Anfs::SDK::Transport::Fake.new do |method, params, _|
-        next Fake.error("no #{method}", code: -32_601) if method == "rsm.report_type.show"
-
-        engine.call(method, params)
-      end
-      registry = Anfs::Model::Registry.new(store: "main", client: Anfs.client(transport: fake))
-      assert_equal(%w[item unit], registry.classes.map { it.kind.name })
-      refute registry.model(:item).reflections.key?("reports")
-    ensure
-      Anfs::Model::Registry.current = nil
-    end
-  end
+  # A store's document type has the kind report (Quire 3), so the models have Report and item.reports
+  # wherever wim answers the document type; a machine without rsm has no rows for it (rsm's view)
 end
