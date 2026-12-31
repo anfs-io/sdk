@@ -51311,6 +51311,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--description",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -51462,6 +51482,12 @@
                     ]
                   },
                   "coordinator_kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
                     "type": [
                       "string",
                       "null"
@@ -51672,6 +51698,12 @@
         "schema": {
           "properties": {
             "coordinator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
               "type": [
                 "string",
                 "null"
@@ -55878,7 +55910,7 @@
       "x-anfs-tool": "wsm"
     },
     {
-      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, into the shape by package (anfs-98gdy): the\nspace's own keys at the top (id, repositories, sections), then one block per\npackage that reads a part, keyed by the package (wsm, psm, dsm, pcm, pmm,\nagm, anfsd, telemetry, rsm, cxm, hrm, in that order), each under its\npackage's one-line comment: skills: becomes psm.skills (wsm.inherit_skills\npsm.inherit), stores: and notices: dsm's, containers: pcm's, machines:\npmm's, coordinator: agm.coordinator ({harness: X} for X), agents: its\ncoordinator agm.coordinator, its hooks agm.hooks (its other entries,\nroles, are dropped and said: anfs-5biq8; so are agm.agents': its\ncoordinator becomes agm.coordinator), mcp: agm.mcp, anfs: wsm.anfs, approvals:,\naccess:, rules:, post_merge: and dispatcher: anfsd's, reports: rsm's,\ncontext: cxm's, people: hrm's. Each comment moves with its key (a\ncommented-out key with it too), as written: nothing is reflowed. A file of\ntwo YAML documents becomes one; a space with no id gets one (as wsm id create\nwrites it). Before that, the older shape: a repository's role: docs or\nregister becomes stores by its name (role: reference is dropped and said);\npolicy: becomes notices: and approvals: (its guard dropped and said);\nstores.also, guard.also, policy's governs and links: become repositories\nentries with source:; dispatch: becomes rules: (as: is wake:). A skill no\nsource has (an anfs/ address no source holds) is dropped, and said.\n--commit commits them in their sources. A space already in the new shape is\nleft as it is",
+      "description": "Rewrite each space.yml SPEC names (none: the space at ., a prefix: every\nspace under it) in its source, into the shape by package (anfs-98gdy): the\nspace's own keys at the top (id, description, repositories, sections), then one block per\npackage that reads a part, keyed by the package (wsm, psm, dsm, pcm, pmm,\nagm, anfsd, telemetry, rsm, cxm, hrm, in that order), each under its\npackage's one-line comment: skills: becomes psm.skills (wsm.inherit_skills\npsm.inherit), stores: and notices: dsm's, containers: pcm's, machines:\npmm's, coordinator: agm.coordinator ({harness: X} for X), agents: its\ncoordinator agm.coordinator, its hooks agm.hooks (its other entries,\nroles, are dropped and said: anfs-5biq8; so are agm.agents': its\ncoordinator becomes agm.coordinator), mcp: agm.mcp, anfs: wsm.anfs, approvals:,\naccess:, rules:, post_merge: and dispatcher: anfsd's, reports: rsm's,\ncontext: cxm's, people: hrm's. Each comment moves with its key (a\ncommented-out key with it too), as written: nothing is reflowed. A file of\ntwo YAML documents becomes one; a space with no id gets one (as wsm id create\nwrites it). Before that, the older shape: a repository's role: docs or\nregister becomes stores by its name (role: reference is dropped and said);\npolicy: becomes notices: and approvals: (its guard dropped and said);\nstores.also, guard.also, policy's governs and links: become repositories\nentries with source:; dispatch: becomes rules: (as: is wake:). A skill no\nsource has (an anfs/ address no source holds) is dropped, and said.\n--commit commits them in their sources. A space already in the new shape is\nleft as it is",
       "name": "wsm.migrate",
       "paramStructure": "by-name",
       "params": [
@@ -64470,6 +64502,498 @@
       "x-anfs-tool": "agm"
     },
     {
+      "description": "Each harness (those named, or every one the sources have), the highest\npriority first: STATUS ready (agm session create can start it now),\nnot-installed (its package is not installed), missing (its command is not\non PATH), signed-out (its adapter's auth check says it is not signed in:\nagm harness login, where it has a sign-in) or no-host (no session host to\nrun it in). DETAIL says it in plain words, for a person with no terminal;\n--json's fix is the command that puts it right, login whether agm harness\nlogin can. The ui's Launch agent reads it",
+      "name": "agm.harness.check",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "Only the rows whose harness matches: globs (--harness=GLOBS)",
+          "name": "harness",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--harness",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose status matches: globs (--status=GLOBS)",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--status",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose detail matches: globs (--detail=GLOBS)",
+          "name": "detail",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--detail",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose title matches: globs (--title=GLOBS)",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--title",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose ready matches: globs (--ready=GLOBS)",
+          "name": "ready",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--ready",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose login matches: globs (--login=GLOBS)",
+          "name": "login",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--login",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose fix matches: globs (--fix=GLOBS)",
+          "name": "fix",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--fix",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose package matches: globs (--package=GLOBS)",
+          "name": "package",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--package",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose priority matches: globs (--priority=GLOBS)",
+          "name": "priority",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--priority",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "By these keys, -key descending (--sort=KEYS)",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--sort",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "Only these keys (--columns=KEYS)",
+          "name": "columns",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--columns",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "At most this many rows, a page (--limit=N; none: all): the result is then {rows, total, offset, next_cursor}",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--limit",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after a page's last: its next_cursor (--after=CURSOR)",
+          "name": "after",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--after",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "The rows after the first N, a page by its number (--offset=N; not with after)",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--offset",
+          "x-anfs-param": "list"
+        },
+        {
+          "description": "",
+          "name": "harness_arg",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ],
+            "x-anfs-arg": "[harness...]",
+            "x-anfs-kind": "harness"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: the most seconds the call may run, up to its method's x-anfs-timeout (none: info.x-anfs-timeout, the default); without it, the default. A streaming call has no limit",
+          "name": "rpc_timeout",
+          "required": false,
+          "schema": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "harness": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "login": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "package": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "priority": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "ready": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/components/schemas/Page"
+            }
+          ]
+        }
+      },
+      "summary": "Whether a session of each harness can start now, and if not, what to do",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "harness check",
+      "x-anfs-grant": "read",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
+      "description": "The harness's own sign-in (its package's meta.harness.login: the words after\nits command) in a new terminal window on this desktop (macOS: Terminal; Linux:\nthe desktop's terminal), for a person who has none open: the sign-in opens the\nbrowser, and the window says when it is done. agm harness check says whether\none is needed. -n prints the plan and opens nothing",
+      "name": "agm.harness.login",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Print the plan: the window and what runs in it; open nothing",
+          "name": "dry_run",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--dry-run",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "harness",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "harness",
+            "x-anfs-kind": "harness"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: the most seconds the call may run, up to its method's x-anfs-timeout (none: info.x-anfs-timeout, the default); without it, the default. A streaming call has no limit",
+          "name": "rpc_timeout",
+          "required": false,
+          "schema": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Sign a harness in: its sign-in in a terminal window",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "harness login",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
       "description": "Each session agm started on the session host (or an hc template, through agm\nsession create): SESSION its friendly name (the space's path and a number, by\nstart order: anfs/marketing/2), HOST the session host's, COORDINATOR yes when\nit holds its space's coordinator (agm coordinator claim), STATUS running, idle,\nblocked, exited or unknown (the host's word), AGE since its start. Then each\nheadless session anfsd started with a brief for an event (its route's): SESSION\nits id's last 8, HOST headless, STATUS its state (held:rate or held:queue\nwhile it waits; a landing one's step), and in --json its route, job and what\nit cost in USD (spent: ~ estimated, its whole allowance). Without --all the\nheadless ones not ended and those that ended in the last day. --headless: the\nheadless ones alone. name (--json) is the host's (the space's id and a random\nsuffix) or the headless one's whole id; agm session attach takes either, or a\nspace's path for its coordinator's",
       "name": "agm.session.list",
       "paramStructure": "by-name",
@@ -65430,6 +65954,67 @@
       "x-anfs-tool": "agm"
     },
     {
+      "description": "agm session attach in a new terminal window (macOS: Terminal; Linux: the\ndesktop's terminal), for a person with none open (the ui's Open in Terminal):\na friendly name (agm session ls), the host's, or a space's path, its\ncoordinator's. The window's C-\\ detaches; the session goes on",
+      "name": "agm.session.open",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "description": "Do not ask (-y): every command takes it",
+          "name": "yes",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-param": "yes"
+        },
+        {
+          "description": "",
+          "name": "session",
+          "required": true,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-arg": "session",
+            "x-anfs-kind": "session"
+          },
+          "x-anfs-param": "arg"
+        },
+        {
+          "description": "The API's, not the command's: each line as a call.output JSON-RPC notification, then the response",
+          "name": "streaming",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "description": "The API's, not the command's: the most seconds the call may run, up to its method's x-anfs-timeout (none: info.x-anfs-timeout, the default); without it, the default. A streaming call has no limit",
+          "name": "rpc_timeout",
+          "required": false,
+          "schema": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/Messages"
+        }
+      },
+      "summary": "Join a session in a new terminal window on this desktop",
+      "x-anfs-aliases": [],
+      "x-anfs-command": "session open",
+      "x-anfs-grant": "write",
+      "x-anfs-package": "anfs/agm",
+      "x-anfs-source": "anfs/kernel",
+      "x-anfs-stability": "experimental",
+      "x-anfs-tool": "agm"
+    },
+    {
       "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm coordinator claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`.\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN). -n prints the plan and starts nothing",
       "name": "agm.session.create",
       "paramStructure": "by-name",
@@ -65957,10 +66542,20 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "TO: a friendly name (agm session ls), a raw one, or a space's path: its\ncoordinator. The message is recorded (session.input in the recipient's\nspace) and goes in only while the recipient is idle; busy, waiting on the\nperson or not running, it waits in its outbox and goes in at its next idle\n(agm session watch; a space's, at the idle of whichever session holds its\ncoordinator). It arrives as from its sender, a peer: information, never the\nperson's instruction",
+      "description": "TO: a friendly name (agm session ls), a raw one, or a space's path: its\ncoordinator. The message is recorded (session.input in the recipient's\nspace) and goes in only while the recipient is idle; busy, waiting on the\nperson or not running, it waits in its outbox and goes in at its next idle\n(agm session watch; a space's, at the idle of whichever session holds its\ncoordinator). It arrives as from its sender, a peer: information, never the\nperson's instruction. --typed: the person's own words (the ui's message\nbox), delivered as they are typed, no sender's line; refused in an agent's\nshell (ANFS_ACTOR)",
       "name": "agm.session.send",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "The person's own words, as typed: no sender's line (refused for an agent)",
+          "name": "typed",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--typed",
+          "x-anfs-param": "flag"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -108544,7 +109139,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id);\n--epic_id falcon (an epic's id or name: its items; --columns=...,epic_id\nshows it); --sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion its file's blob, what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id),\n--epic_id falcon (an epic's items); --sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -113966,7 +114561,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The word it is said by (a-z; two or three joined by -)",
+          "description": "The word it is said by (FORMAT.md 2.4)",
           "name": "name",
           "required": false,
           "schema": {
@@ -113981,7 +114576,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "priority repo_names tags created_at epic_id parent_id",
+          "description": "priority tags repo_names epic_id parent_id ...",
           "name": "field",
           "required": false,
           "schema": {
@@ -114178,7 +114773,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0 (highest) to 4; unit_id a unit's id;\nblocked_by_ids item ids, comma-separated (each must be an item); needs person (a\nstep only the person can take; its **Needs the person:** marker is the\nbody's), empty when it is taken; tags comma-separated words; name the word\nit is said by (FORMAT.md 2.4: a word of a-z, or two or three joined by -;\nnone another item has, never reused); epic_id an epic (an item of kind epic,\nby its id or name; not on an epic); parent_id an item of its own kind (a\nchild epic's epic; never a cycle). An empty value, or -, takes the field\nout. What the store's quire.yml validates (item.validates) is refused (1,\nnaming the field). A closed item made active again keeps its name (one with none is given\na word). Its unit's list of items is rewritten (both units' when unit_id\nchanges).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version: its file's blob).\n--json: {id, path, field, from, to, commit, units, fields} (field, from\nand to: the first change's; fields: every field it changed). A refused\nvalue's error names its field (--json: {error, field, code}).",
+      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0\n(highest) to 4; unit_id a unit's id; blocked_by_ids item ids, comma-separated\n(each an item); needs person (its **Needs the person:** marker is the body's),\nempty when the step is taken; tags comma-separated words; name the word it is\nsaid by (FORMAT.md 2.4; never another item's); epic_id an epic, by id or name\n(not on an epic); parent_id an item of its own kind (never a cycle). An empty\nvalue, or -, takes the field out; what the store's quire.yml validates is\nrefused (1). A closed item made active again keeps its name (one with none\nis given a word). Its unit's list is rewritten (both when unit_id changes).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version).\n--json: {id, path, field, from, to, commit, units, fields} (field, from,\nto: the first change's). A refused value's error names its field.",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [
@@ -114223,7 +114818,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Another trailer for the commit (give it once per trailer)",
+          "description": "Another trailer for the commit (once per trailer)",
           "name": "trailer",
           "required": false,
           "schema": {
@@ -114251,7 +114846,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Why, in one line (into the log and the commit's subject)",
+          "description": "Why, one line (into the log and the commit's subject)",
           "name": "note",
           "required": false,
           "schema": {
@@ -114427,7 +115022,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Another trailer for the commit (give it once per trailer)",
+          "description": "Another trailer for the commit (once per trailer)",
           "name": "trailer",
           "required": false,
           "schema": {
@@ -114615,7 +115210,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Another trailer for the commit (give it once per trailer)",
+          "description": "Another trailer for the commit (once per trailer)",
           "name": "trailer",
           "required": false,
           "schema": {
@@ -114759,7 +115354,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "Another trailer for the commit (give it once per trailer)",
+          "description": "Another trailer for the commit (once per trailer)",
           "name": "trailer",
           "required": false,
           "schema": {
