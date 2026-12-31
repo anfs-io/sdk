@@ -64502,10 +64502,25 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Each harness (those named, or every one the sources have), the highest\npriority first: STATUS ready (agm session create can start it now),\nnot-installed (its package is not installed), missing (its command is not\non PATH), signed-out (its adapter's auth check says it is not signed in:\nagm harness login, where it has a sign-in) or no-host (no session host to\nrun it in). DETAIL says it in plain words, for a person with no terminal;\n--json's fix is the command that puts it right, login whether agm harness\nlogin can. The ui's Launch agent reads it",
+      "description": "Each harness (those named, or every one the sources have), the highest\npriority first: STATUS ready (agm session create can start it now),\nnot-installed (its package is not installed), missing (its command is not\non PATH), signed-out (its adapter's auth check says it is not signed in:\nagm harness login, where it has a sign-in) or no-host (no session host to\nrun it in). DETAIL says it in plain words, for a person with no terminal;\n--json's fix is the command that puts it right, login whether agm harness\nlogin can; remote_control whether it declares Remote Control (its title and\nhelp the words a person reads), remote_control_default whether agm session\ncreate turns it on for a session of it at the space's root now (it would take\nthe coordinator), remote_control_name its name there. The ui's Launch agent\nreads it",
       "name": "agm.harness.check",
       "paramStructure": "by-name",
       "params": [
+        {
+          "description": "The space a session would start in (default: ANFS_SPACE, else the directory's)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "x-anfs-kind": "space",
+            "x-anfs-repeat": false
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "value"
+        },
         {
           "description": "Do not ask (-y): every command takes it",
           "name": "yes",
@@ -64693,6 +64708,106 @@
             ]
           },
           "x-anfs-option": "--priority",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose remote_control matches: globs (--remote_control=GLOBS)",
+          "name": "remote_control",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--remote_control",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose remote_control_default matches: globs (--remote_control_default=GLOBS)",
+          "name": "remote_control_default",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--remote_control_default",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose remote_control_name matches: globs (--remote_control_name=GLOBS)",
+          "name": "remote_control_name",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--remote_control_name",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose remote_control_title matches: globs (--remote_control_title=GLOBS)",
+          "name": "remote_control_title",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--remote_control_title",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose remote_control_help matches: globs (--remote_control_help=GLOBS)",
+          "name": "remote_control_help",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--remote_control_help",
           "x-anfs-param": "filter"
         },
         {
@@ -64887,6 +65002,36 @@
                   "ready": {
                     "type": [
                       "boolean",
+                      "null"
+                    ]
+                  },
+                  "remote_control": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "remote_control_default": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "remote_control_help": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "remote_control_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "remote_control_title": {
+                    "type": [
+                      "string",
                       "null"
                     ]
                   },
@@ -65644,7 +65789,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, and whether it holds its space's coordinator. A headless one (its id\nor the id's last 8): its record, the event and route that started it, its\ncommand line, its job, what it cost, its landing. A space's coordinator is agm\ncoordinator show <space>. Exit 0 when found, 1 not",
+      "description": "A session (its friendly name or the host's): its space, harness, host,\nstatus, whether it holds its space's coordinator, and its Remote Control (on,\nand its name: agm help harnesses). A headless one (its id\nor the id's last 8): its record, the event and route that started it, its\ncommand line, its job, what it cost, its landing. A space's coordinator is agm\ncoordinator show <space>. Exit 0 when found, 1 not",
       "name": "agm.session.show",
       "paramStructure": "by-name",
       "params": [
@@ -65808,6 +65953,18 @@
               ]
             },
             "redispatch": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "remote_control": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "remote_control_name": {
               "type": [
                 "string",
                 "null"
@@ -66015,12 +66172,12 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm coordinator claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`.\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN). -n prints the plan and starts nothing",
+      "description": "Start the harness's command (default claude) in a session on the session\nhost, in the space at --dir (default the current directory): named by the\nspace's id and a random suffix, labelled org, space, harness and model\n(when given; --model also goes to the harness), numbered in its space.\nRefused outside an organisation's spaces. It is not the coordinator unless it\nclaims it (agm coordinator claim). Its environment is the host's (your login\nshell's). anfs/herdr's hc template runs this for `hc run claude`. Remote\nControl: agm help harnesses\n\n--event ID: a headless session for an event of the log after all (a route\ndid not start one, or a second try): what the routes would do with it, then a\nrequest for anfsd (it waits for anfsd's start); the route's harness, brief and\njob. It skips stale, rate and loop. Refused by anfsd: a disabled route, a\nspace whose dispatcher is none, an event the route handled (unless --again)\nor has a headless session of not ended; refused in a headless session\n(ANFS_RUN)",
       "name": "agm.session.create",
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Print the plan (with --event: the routes'); start nothing",
+          "description": "Print the plan (--event: the routes'); start nothing",
           "name": "dry_run",
           "required": false,
           "schema": {
@@ -66060,7 +66217,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The host keeps it after its stop (herdr: a shell in its folder)",
+          "description": "The host keeps it after its stop (herdr: a shell)",
           "name": "keep",
           "required": false,
           "schema": {
@@ -66070,7 +66227,7 @@
           "x-anfs-param": "flag"
         },
         {
-          "description": "Through your interactive login shell ($SHELL -lic), so its wrappers apply (a harness's keys)",
+          "description": "Through your login shell ($SHELL -lic), wrappers too",
           "name": "shell",
           "required": false,
           "schema": {
@@ -66087,6 +66244,26 @@
             "type": "boolean"
           },
           "x-anfs-option": "--continue",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Remote Control on (default: the coordinator's)",
+          "name": "remote_control",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--remote-control",
+          "x-anfs-param": "flag"
+        },
+        {
+          "description": "Remote Control off, the coordinator's too",
+          "name": "no_remote_control",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          },
+          "x-anfs-option": "--no-remote-control",
           "x-anfs-param": "flag"
         },
         {
@@ -66145,7 +66322,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The session's space (default: ANFS_SPACE, else --dir's)",
+          "description": "Its space (default: ANFS_SPACE, else --dir's)",
           "name": "space",
           "required": false,
           "schema": {
@@ -66639,7 +66816,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "A space's path (none: the space at .'s): the harness whose sessions take its\ncoordinator (the cascade: agm help coordinators) and its lease\n(lib/anfs/lease.sh): the holder (an actor), its status (listening, working:\nlive; free, expired, dead: takeable), the session holding it when agm started\nthat one, since and renewed. Exit 0 when its coordinator is live, 1 not",
+      "description": "A space's path (none: the space at .'s): the harness whose sessions take its\ncoordinator (the cascade: agm help coordinators) and its lease\n(lib/anfs/lease.sh): the holder (an actor), its status (listening, working:\nlive; free, expired, dead: takeable), the session holding it when agm started\nthat one, since and renewed; remote_control_name the name its Remote Control\ntakes (agm help harnesses). Exit 0 when its coordinator is live, 1 not",
       "name": "agm.coordinator.show",
       "paramStructure": "by-name",
       "params": [
@@ -66731,6 +66908,12 @@
               ]
             },
             "pid": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "remote_control_name": {
               "type": [
                 "string",
                 "null"
@@ -67085,7 +67268,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Give every installed harness what is declared for it: your instructions file\n(ANFS_AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm apply: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks. -n says what it\nwould do (agm installation validate's rows)",
+      "description": "Give every installed harness what is declared for it: your instructions file\n(ANFS_AGM_INSTRUCTIONS, linked where each harness reads its user instructions; a\nfile of yours there is left, said), the skills (psm apply: the user scope;\nwsm skill install: each installed space's), the spaces' MCP servers (wsm mcp\nsync, to each harness's adapter) and each adapter's hooks, with what it sets\nup for your phone (ANFS_AGM_REMOTE). -n says what it would do (agm\ninstallation validate's rows)",
       "name": "agm.apply",
       "paramStructure": "by-name",
       "params": [
@@ -85619,7 +85802,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "KEY=VALUE sets a front matter key (VALUE as YAML: done, \"a: b\", [a, b],\nJSON; written in dsm's form: flow lists and maps, a reference's map\n{store_id, record_id}; a key it lacks goes before generated:), KEY= takes\nit out; --from: its text whole (front matter and body, its id kept);\n--body-from: its body (below the front matter). --if BLOB: refused (75)\nwhen its file is no longer that blob (what was read is stale). Its name\nmade right by its type's rule (one another record has refused, 73; an\nempty one given a word). Written, not committed: dsm record commit, or\n--commit. --json: id, type, name, path, blob, commit, changed.",
+      "description": "KEY=VALUE sets a front matter key (VALUE as YAML: done, \"a: b\", [a, b],\nJSON; written in dsm's form: flow lists and maps, a reference's map\n{store_id, record_id}; a key it lacks goes before generated:), KEY= takes\nit out; --from: its text whole (front matter and body, its id kept);\n--body-from: its body (below the front matter). --if BLOB: refused (75)\nwhen its file is no longer that blob (what was read is stale). Its name\nmade right by its type's rule (one another record has refused, 73; an\nempty one given a word). A title changed renames its file by its type's\nplace: (the new title's slug, in its directory; one there already refused,\n73), the old path's deletion in its commit. Written, not committed: dsm\nrecord commit, or --commit. --json: id, type, name, path, blob, commit,\nchanged, moved_from (the old path, when renamed).",
       "name": "dsm.record.update",
       "paramStructure": "by-name",
       "params": [
@@ -109139,7 +109322,7 @@
       "x-anfs-tool": "tsm"
     },
     {
-      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written (draft, ready,\ndone, dropped; the store's quire.yml's); PROGRESS is what git says, from the store's repos (the item's\nrepo_names:, else its space's tree): active (a branch named for it, or its Dsm-Item\ncommits not merged), merged (all on a default branch), - (nothing). Filter by any\nkey, a comma list each: --state ready,draft --needs person --unit dsm (unit_id),\n--epic_id falcon (an epic's items); --sort=priority, --columns. --json has every key (blocked, depth, unblocks_count\nderived from blocked_by_ids and blocks its inverse, FORMAT.md 7.1; url its page in the anfs ui;\nversion what update --if takes). --up:\nthe stores above too, nearest first, STORE after ID; --at: as a commit held them.",
+      "description": "The store is DIR, --store's or --space's, else the current directory's (FORMAT.md).\nNAME is the word it is said by (FORMAT.md 2.4). STATE is written; PROGRESS is\nwhat git says (repo_names:, else the space's tree): active, merged, or -;\nan epic's are derived from the items under it: PROGRESS n/m done or dropped,\nSTATE done when all are. Filter by any key, a comma list each: --state\nready,draft --needs person --unit dsm, --epic_id falcon (an epic's items, its\nsubtasks' too: effective_epic_id); --sort=priority, --columns. --json has every\nkey (blocked, depth, unblocks_count, blocks: FORMAT.md 7.1; url; rollup_count,\nrollup_done_count; version, update --if's). --up: the stores above too, STORE\nafter ID; --at: as a commit held them.",
       "name": "wim.item.list",
       "paramStructure": "by-name",
       "params": [
@@ -109853,6 +110036,66 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose effective_epic_id matches: globs (--effective_epic_id=GLOBS)",
+          "name": "effective_epic_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--effective_epic_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rollup_count matches: globs (--rollup_count=GLOBS)",
+          "name": "rollup_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rollup_count",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose rollup_done_count matches: globs (--rollup_done_count=GLOBS)",
+          "name": "rollup_done_count",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--rollup_done_count",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -110045,6 +110288,12 @@
                       "null"
                     ]
                   },
+                  "effective_epic_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "epic_id": {
                     "type": [
                       "string",
@@ -110122,6 +110371,18 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "rollup_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rollup_done_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
                   },
                   "state": {
                     "type": [
@@ -110206,7 +110467,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes. An item's epic_id\nand parent_id are its epic and parent (Epic:, Parent: with their names and\ntitles); an epic's items are those naming it in epic_id, an item's children\nthose naming it in parent_id.",
+      "description": "REF is an id (anfs-7k3q), a name (falcon: the one item that has it, open or\nclosed, never reused), a path, a unit, or a row\nof a unit's feature catalog (crm#deal-outcome: its item, else the row); a\ndocument is dsm show's. --json: list's keys, then commit_log (each commit:\nsha, repo, subject, merged), files, documents (its typed attachments and the\ndocuments naming it: path, type, created_at, status, title, description,\nrelation), body and sections (the body's ## sections as text, by heading:\nspec, plan, tasks, log, ...), fields (the front matter: its schema Quire's\nitem, quire show item); a unit's catalog, features (its rows: wim\nfeature list has every column), items, documents and body. url: its page in\nthe anfs ui (ANFS_DSM_UI_URL; a catalog's row: its unit's page); --url prints\nonly that. An id of another store on the machine\n(by its prefix, or <store id>:<id>) is read from that store. refs: what it\nnames, backlinks: what names it (dsm record show's, FORMAT.md 2.11).\nversion: an item's file's blob, what update --if takes. An item's epic_id\nand parent_id are its epic and parent (Epic:, Parent: with their names and\ntitles); one with no epic_id inherits its parent's (Epic: ... from its\nparent; effective_epic_id, never written); an epic's items are those naming\nit in epic_id, an item's children those naming it in parent_id. An epic\n(the rollup capability, Quire's) shows its progress n/m, the items under it\n(through epic_id, inherited, and its child epics) done or dropped of all\n(rollup_count, rollup_done_count), and is done when they all are.",
       "name": "wim.item.show",
       "paramStructure": "by-name",
       "params": [
@@ -110562,6 +110823,12 @@
                 "null"
               ]
             },
+            "effective_epic_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "epic_id": {
               "type": [
                 "string",
@@ -110649,6 +110916,7 @@
                     "inverse_of": "items",
                     "kind": "epic"
                   },
+                  "x-quire-inherit": "parent_id",
                   "x-quire-kinds": [
                     "plan",
                     "bug",
@@ -111054,6 +111322,18 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "rollup_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rollup_done_count": {
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "sections": {
               "additionalProperties": true,
@@ -114773,7 +115053,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Each FIELD=VALUE in one write and one commit (git commit --only) with\nDsm-Item: <id>. state is the store's (draft, ready, done, dropped; quire.yml's\nand its moves): it writes closed_at: (done, dropped: the time; taken out\notherwise) and a line in its ## Log (the time, who, --note); done is refused\nwhile the item's commits are on a branch not merged (it names the branch),\nand warned of when no commit in the space's repos names it yet. priority 0\n(highest) to 4; unit_id a unit's id; blocked_by_ids item ids, comma-separated\n(each an item); needs person (its **Needs the person:** marker is the body's),\nempty when the step is taken; tags comma-separated words; name the word it is\nsaid by (FORMAT.md 2.4; never another item's); epic_id an epic, by id or name\n(not on an epic); parent_id an item of its own kind (never a cycle). An empty\nvalue, or -, takes the field out; what the store's quire.yml validates is\nrefused (1). A closed item made active again keeps its name (one with none\nis given a word). Its unit's list is rewritten (both when unit_id changes).\n--if VERSION: refused (75), nothing written, when the item is no longer at\nthe version it was read at (show's and list's version).\n--json: {id, path, field, from, to, commit, units, fields} (field, from,\nto: the first change's). A refused value's error names its field.",
+      "description": "Each FIELD=VALUE in one write and one commit with Dsm-Item: <id>. state is\nthe store's (quire.yml's, its moves): closed_at: and a line in its ## Log\n(who, --note); done refused while its commits are on a branch not merged,\nwarned of when none names it; an epic's done is derived (refused). kind by\nthe new kind's rules from Quire's schema (a field it cannot have, its\nparent_id, the items naming it: refused, naming them; give field=- with it),\nlogged. title one line of at most 100: the heading that was it follows, its\nfile renamed by the store's place in the same commit. priority 0 to 4;\nunit_id a unit; blocked_by_ids items, comma-separated; needs person, or\nempty; tags words; name (FORMAT.md 2.4); epic_id an epic (id or name);\nparent_id its own kind (never a cycle; a subtask inherits its epic). Empty,\nor -, takes a field out; what quire.yml validates is refused (1). Made active\nagain it keeps its name. Its unit's list is rewritten. --if VERSION: 75,\nnothing written, when the item moved since. --json: {id, path, field, from,\nto, commit, units, fields}. A refused value's error names its field.",
       "name": "wim.item.update",
       "paramStructure": "by-name",
       "params": [
@@ -114965,7 +115245,7 @@
           "$ref": "#/components/schemas/Messages"
         }
       },
-      "summary": "Change an item's state, priority, unit_id, blocked_by_ids or more",
+      "summary": "Change an item's state, kind, title, priority, unit_id or more",
       "x-anfs-aliases": [
         "set"
       ],
@@ -115165,7 +115445,7 @@
       "x-anfs-tool": "wim"
     },
     {
-      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nOne commit, as update's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, its name a word; the row's Item cell then names it.",
+      "description": "Spec (an acceptance line to write), Plan and Tasks go below its body (before\nits ## Log), nothing removed; a line in its log; its state is not changed.\nIts kind becomes plan by update's rule (wim update <id> kind=plan: refused as\nit is); another kind is update's (kind=).\nOne commit, as update's. A feature catalog's row (crm#deal-outcome) becomes a\nplan item: the feature its title, What its Spec, the row's priority, area\nand Deferred, its name a word; the row's Item cell then names it.",
       "name": "wim.item.promote",
       "paramStructure": "by-name",
       "params": [
