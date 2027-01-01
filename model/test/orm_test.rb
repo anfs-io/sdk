@@ -80,10 +80,19 @@ module StoreTest
 
     def test_the_front_matters_undeclared_keys_are_extras
       item = @item.find("anfs-aaaa1")
-      assert_equal({ "reviewer_note" => "kept as written" }, item.extras)
+      assert_equal({ "reviewer_note" => "kept as written", "x-okf-source" => "somewhere" }, item.extras)
       refute_includes item.derived.keys, "reviewer_note", "never what the tool derives"
       refute_respond_to item, :reviewer_note
       assert_empty @item.find("anfs-aaaa2").extras
+    end
+
+    def test_a_closed_type_its_undeclared_key_an_error_its_x_keys_extensions_kept
+      assert @item.kind.closed, "Quire's item: additionalProperties false (spigot Q13)"
+      item = @item.find("anfs-aaaa1")
+      assert_equal({ "x-okf-source" => "somewhere" }, item.extensions)
+      assert_equal({ "reviewer_note" => "kept as written" }, item.undeclared)
+      assert_predicate item, :valid?, "a key read is the tool's validate's, never a stop on a write"
+      assert_empty @item.find("anfs-aaaa2").undeclared
     end
 
     def test_the_store_engines_text_is_read_back_by_the_schemas_type

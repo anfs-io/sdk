@@ -307,7 +307,7 @@
     },
     "$id": "https://anfs.io/quire/3/document.schema.json",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": true,
+    "additionalProperties": false,
     "description": "What a document store holds that is not work, each sort a kind: its stored front matter. What is derived (what names it, its successor, a unit's items and counts) is the tool's, never stored.",
     "properties": {
       "added_item_ids": {
@@ -980,7 +980,10 @@
       "kind"
     ],
     "title": "Document",
-    "type": "object"
+    "type": "object",
+    "patternProperties": {
+      "^x-": {}
+    }
   },
   "states": [],
   "tags": [

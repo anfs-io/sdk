@@ -34,7 +34,7 @@ module StoreTest
   ITEMS = {
     "mainstore1" => [
       item("anfs-aaaa1", "First", unit_id: "dsm", priority: 1, name: "first", objective: "The first one",
-                                  reviewer_note: "kept as written"),
+                                  reviewer_note: "kept as written", "x-okf-source": "somewhere"),
       item("anfs-aaaa2", "Second", unit_id: "dsm", blocked_by_ids: ["anfs-aaaa1"], tags: %w[x y]),
       item("anfs-aaaa3", "Third", unit_id: "ui", blocked_by_ids: %w[anfs-aaaa1 anfs-aaaa2], state: "ready",
                                   external_blocked_by: [{ "store_id" => "otherstor1", "record_id" => "rws-bbbb1" },
