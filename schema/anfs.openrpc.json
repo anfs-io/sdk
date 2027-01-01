@@ -87616,7 +87616,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "A named type's id",
+          "description": "Its name (a named type's: its id)",
           "name": "name",
           "required": false,
           "schema": {
@@ -113130,6 +113130,26 @@
           "x-anfs-param": "filter"
         },
         {
+          "description": "Only the rows whose part_id matches: globs (--part_id=GLOBS)",
+          "name": "part_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--part_id",
+          "x-anfs-param": "filter"
+        },
+        {
           "description": "By these keys, -key descending (--sort=KEYS)",
           "name": "sort",
           "required": false,
@@ -113473,6 +113493,12 @@
                     ]
                   },
                   "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "part_id": {
                     "type": [
                       "string",
                       "null"
