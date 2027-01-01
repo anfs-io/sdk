@@ -47,7 +47,8 @@ class ViewsConformanceTest < Minitest::Test
 
         assert_equal row[field], record.raw(field), "#{record.key} #{field}"
       end
-      assert_equal row.except(*record.class.field_names), record.derived, record.key
+      assert_equal row.slice(*record.class.derived_names), record.derived, record.key
+      assert_equal row.except(*record.class.field_names, *record.class.derived_names), record.extras, record.key
     end
   end
 end

@@ -165,15 +165,12 @@ module StoreTest
       assert_flags line
     end
 
-    def test_a_field_the_view_lacks_is_the_records_first
+    def test_every_field_is_the_views
       gid = GlobalID.parse("gid://otherstor1/Item/rws-bbbb1")
       line = @item.where(external_blocked_by: gid).to_cli
-      assert_equal "dsm record list --store mainstore1 --type items --json # then the view's rows of the ids it " \
-                   "gives (--view wim --where id=...); in Ruby: where(external_blocked_by: " \
+      assert_equal "#{MAIN} --json # then in Ruby: where(external_blocked_by: " \
                    '{store_id: "otherstor1", record_id: "rws-bbbb1"})', line
-      assert_equal "dsm record list --store mainstore1 --type items --where 'objective=The first one' --json # then " \
-                   "the view's rows of the ids it gives (--view wim --where id=...)",
-                   @item.where(objective: "The first one").to_cli
+      assert_equal "#{MAIN} --where 'objective=The first one' --json", @item.where(objective: "The first one").to_cli
       assert_flags line
     end
 
@@ -193,11 +190,13 @@ module StoreTest
       rel = @item.where(id: %w[anfs-aaaa2 anfs-aaaa3]).preload(:unit, :blocked_by, :blocks, :external_blocked_by)
       lines = rel.to_cli_all
       assert_equal ["#{MAIN} --where id=anfs-aaaa2,anfs-aaaa3 --json",
-                    "dsm record list --store mainstore1 --view wim.units --where unit=dsm,ui --json",
+                    "dsm record list --store mainstore1 --view wim.units --where id=dsm,ui --json",
                     "#{MAIN} --where id=anfs-aaaa1,anfs-aaaa2 --json",
                     "#{MAIN} --where blocked_by_ids=anfs-aaaa2,anfs-aaaa3 --json",
-                    "dsm record list --store mainstore1 --type items --where id=anfs-aaaa2,anfs-aaaa3 --json " \
-                    "# then one read a store, the ids its GlobalIDs name"], lines
+                    "dsm record list --store otherstor1 --view wim --where id=rws-bbbb1 --json " \
+                    "# if the store is reachable here",
+                    "dsm record list --store zz9zz9zz9z --view wim --where id=lgat-0abc --json " \
+                    "# if the store is reachable here"], lines
       lines.each { assert_flags it }
     end
 

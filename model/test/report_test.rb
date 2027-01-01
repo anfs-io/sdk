@@ -52,12 +52,16 @@ module StoreTest
       assert_equal ["anfs-rrrr1"], report.where(item_ids: "anfs-aaaa1").map(&:id)
     end
 
-    def test_a_field_the_view_lacks_is_its_front_matter_read_back_typed
-      r = report.find("anfs-rrrr1")
-      assert r.unread?("claims_count")
-      assert_equal 2, r.claims_count, "the index's text read back as the schema's integer"
-      assert_equal [{ "check" => "untrailered", "severity" => "minor", "subject" => "kernel" }], r.findings
-      assert_equal({ "store" => "mainstore1", "type" => "reports", "where" => ["id=anfs-rrrr1"] }, asked.last.last)
+    def test_its_front_matter_is_the_rows_read_back_typed
+      r = nil
+      assert_equal(["dsm.record.list"], calls { r = report.find("anfs-rrrr1") })
+      seen = calls do
+        assert_equal 2, r.claims_count, "the index's text read back as the schema's integer"
+        assert_equal [{ "check" => "untrailered", "severity" => "minor", "subject" => "kernel" }], r.findings,
+                     "a map in a list, its YAML text read back"
+      end
+      assert_empty seen, "no second call"
+      assert_equal({ "store" => "mainstore1", "view" => "rsm", "where" => ["id=anfs-rrrr1"] }, asked.last.last)
     end
 
     def test_its_items_and_their_inverse

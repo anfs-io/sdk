@@ -7,7 +7,8 @@ require "stringio"
 
 # The tests of the models built from Quire (keel, anfs-klmu0) over Transport::Fake: a store
 # engine in memory that answers the gateway's methods as anfsd would (dsm.record.list with wim's
-# view and without, wim.item.update with if:, wim.type.show (the item type, the document
+# view, rsm's and wim.units: every field of a record beside what the tool derives,
+# wim.item.update with if:, wim.type.show (the item type, the document
 # type), dsm.store.show and list; the units' view, wim.units: wim list --kind unit's rows), on
 # two small stores. Nothing reaches anfsd, a socket or a tool.
 module StoreTest
@@ -32,7 +33,8 @@ module StoreTest
 
   ITEMS = {
     "mainstore1" => [
-      item("anfs-aaaa1", "First", unit_id: "dsm", priority: 1, name: "first", objective: "The first one"),
+      item("anfs-aaaa1", "First", unit_id: "dsm", priority: 1, name: "first", objective: "The first one",
+                                  reviewer_note: "kept as written"),
       item("anfs-aaaa2", "Second", unit_id: "dsm", blocked_by_ids: ["anfs-aaaa1"], tags: %w[x y]),
       item("anfs-aaaa3", "Third", unit_id: "ui", blocked_by_ids: %w[anfs-aaaa1 anfs-aaaa2], state: "ready",
                                   external_blocked_by: [{ "store_id" => "otherstor1", "record_id" => "rws-bbbb1" },
@@ -71,15 +73,10 @@ module StoreTest
   }.freeze
 
   UNITS = {
-    "mainstore1" => [{ "unit" => "dsm", "state" => "active", "items" => "2", "objective" => "The store" },
-                     { "unit" => "ui", "state" => "active", "items" => "1", "objective" => "The ui" }],
+    "mainstore1" => [{ "id" => "dsm", "state" => "active", "items" => "2", "objective" => "The store" },
+                     { "id" => "ui", "state" => "active", "items" => "1", "objective" => "The ui" }],
     "otherstor1" => []
   }.freeze
-
-  # wim list --json's row of an item: its columns in wim's order, what it derives beside them
-  VIEW_COLUMNS = %w[id name kind state progress unit_id title path needs needs_line needs_at blocked_by_ids blocks
-                    created_at closed_at priority tags repo_names merged unmerged branches commits done_tasks_count
-                    tasks_count url store blocked depth unblocks_count version epic_id parent_id].freeze
 
   # The store engine in memory. shape: :dsmd (the view's rows as dsmd gives them) or :tool (as
   # dsm record list --view wim --json would: the same rows, keys in another order, the front
@@ -127,6 +124,7 @@ module StoreTest
                 "blocked" => blockers.any? { items[it] && !%w[done dropped].include?(items[it]["state"]) },
                 "depth" => blockers.empty? ? 0 : 1, "unblocks_count" => blocks.size, "version" => version(f),
                 "epic_id" => f["epic_id"], "parent_id" => f["parent_id"] }
+        row = front_matter(f).merge(row)
         @shape == :tool ? tool_row(row) : row
       end
     end
@@ -138,7 +136,20 @@ module StoreTest
       row
     end
 
-    # rsm's view's rows (rsm report list --json): its name derived, numbers as numbers
+    # The front matter as the index gives it, beside the view's columns: a number as its text, a
+    # map in a list as its YAML text
+    def front_matter(fields)
+      fields.transform_values do |v|
+        case v
+        when Integer, Float then v.to_s
+        when Array then v.map { it.is_a?(Hash) ? "{#{it.map { |a, b| "#{a}: #{b}" }.join(", ")}}" : it }
+        else v
+        end
+      end
+    end
+
+    # rsm's view's rows (rsm report list --json): its name derived, its columns' numbers as
+    # numbers, the rest of the front matter as the index's text
     def report_rows(store)
       REPORTS.fetch(store).map do |f|
         day = (f.dig("generated", "at") || f["created_at"]).to_s[0, 10]
@@ -152,29 +163,7 @@ module StoreTest
           "done_item_ids" => Array(f["done_item_ids"]), "dropped_item_ids" => Array(f["dropped_item_ids"]),
           "added_item_ids" => Array(f["added_item_ids"]), "generated_at" => f.dig("generated", "at"),
           "path" => "/t/#{store}/reports/#{f["id"]}-release-notes.md", "url" => "https://t/#{store}/reports/#{f["id"]}",
-          "version" => version(f) }
-      end
-    end
-
-    def raw_report_rows(store)
-      REPORTS.fetch(store).map do |f|
-        fields = f.to_h { |k, v| [k, v.is_a?(Integer) || v.is_a?(Float) ? v.to_s : v] }
-        { "id" => f["id"], "type" => "reports", "title" => f["title"], "fields" => fields, "blob" => version(f),
-          "file" => "reports/#{f["id"]}-release-notes.md" }
-      end
-    end
-
-    def raw_rows(store)
-      @items.fetch(store).values.map do |f|
-        fields = f.to_h do |k, v|
-          [k, case v
-              when Integer then v.to_s
-              when Array then v.map { it.is_a?(Hash) ? "{#{it.map { |a, b| "#{a}: #{b}" }.join(", ")}}" : it }
-              else v
-              end]
-        end
-        { "id" => f["id"], "type" => "items", "title" => f["title"], "fields" => fields, "blob" => version(f),
-          "file" => "items/#{f["id"]}.md" }
+          "version" => version(f) }.then { front_matter(f).merge(it) }
       end
     end
 
@@ -185,14 +174,13 @@ module StoreTest
       rows = case params["view"]
              when "wim.units" then UNITS.fetch(store, [])
              when "rsm" then report_rows(store)
-             when nil then raw_records(store, params["type"])
              else view_rows(store)
              end
       Array(params["where"]).each do |w|
         key, values = w.split("=", 2)
         values = values.to_s.split(",")
         rows = rows.select do |r|
-          v = params["view"] ? r[key] : r.dig("fields", key)
+          v = r[key]
           v.is_a?(Array) ? v.any? { values.include?(it.to_s) } : values.include?(v.to_s)
         end
       end
@@ -223,24 +211,6 @@ module StoreTest
       return Integer(value, 10) if key == "priority"
 
       value
-    end
-
-    def raw_records(store, type)
-      case type
-      when "reports" then raw_report_rows(store)
-      when "units" then raw_unit_rows(store)
-      else raw_rows(store)
-      end
-    end
-
-    # The units' records as the store engine keeps them: their front matter (Quire 3's: type:
-    # document, kind: unit), in fields
-    def raw_unit_rows(store)
-      UNITS.fetch(store, []).map do |u|
-        fields = { "type" => "document", "kind" => "unit", "id" => u["unit"], "objective" => u["objective"],
-                   "state" => u["state"] }
-        { "id" => u["unit"], "type" => "units", "fields" => fields, "file" => "units/#{u["unit"]}.md" }
-      end
     end
   end
 

@@ -68,16 +68,22 @@ module StoreTest
       assert_equal "main", item.derived["store"], "the store's label, not the Store method"
     end
 
-    def test_a_field_the_view_lacks_is_read_from_the_front_matter_once
-      item = @item.find("anfs-aaaa1")
-      assert item.unread?("objective")
-      assert_equal(["dsm.record.list"], calls { assert_equal "The first one", item.objective })
+    def test_every_field_is_the_views_row_no_second_call
+      item = nil
+      assert_equal(["dsm.record.list"], calls { item = @item.find("anfs-aaaa1") })
       assert_equal [], calls {
-        item.objective
-        item.refs
-      }, "read once"
-      assert_equal({ "store" => "mainstore1", "type" => "items", "where" => ["id=anfs-aaaa1"] }, asked.last.last)
+        assert_equal "The first one", item.objective
+        assert_nil item.refs
+      }, "the front matter is in the row"
       refute item.changed?
+    end
+
+    def test_the_front_matters_undeclared_keys_are_extras
+      item = @item.find("anfs-aaaa1")
+      assert_equal({ "reviewer_note" => "kept as written" }, item.extras)
+      refute_includes item.derived.keys, "reviewer_note", "never what the tool derives"
+      refute_respond_to item, :reviewer_note
+      assert_empty @item.find("anfs-aaaa2").extras
     end
 
     def test_the_store_engines_text_is_read_back_by_the_schemas_type
@@ -178,10 +184,11 @@ module StoreTest
       assert_raises(ArgumentError) { @item.where(after: "anfs-aaaa1") }
     end
 
-    def test_where_on_a_field_the_view_lacks_reads_the_front_matter_first
+    def test_where_on_any_field_is_the_views_one_call
       seen = calls { assert_equal ["anfs-aaaa1"], @item.where(objective: "The first one").pluck(:id) }
-      assert_equal %w[dsm.record.list dsm.record.list], seen
-      assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["id=anfs-aaaa1"] }, asked.last.last)
+      assert_equal %w[dsm.record.list], seen
+      assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["objective=The first one"] },
+                   asked.last.last)
       pair = { "store_id" => "otherstor1", "record_id" => "rws-bbbb1" }
       assert_equal ["anfs-aaaa3"],
                    @item.where(external_blocked_by: GlobalID.parse("gid://otherstor1/Item/rws-bbbb1")).pluck(:id)

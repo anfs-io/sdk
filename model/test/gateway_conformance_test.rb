@@ -34,12 +34,6 @@ module StoreTest
       assert_equal ROWS, g.send(:rows_of, { "rows" => ROWS, "total" => 1 })
     end
 
-    def test_records_are_the_store_engines_front_matter_by_type
-      g = gateway { [{ "id" => "anfs-aaaa1", "fields" => { "priority" => "1" } }] }
-      g.records("item", store: "s", where: ["id=anfs-aaaa1"])
-      assert_equal [["dsm.record.list", { "store" => "s", "type" => "items", "where" => ["id=anfs-aaaa1"] }]], asked
-    end
-
     def test_the_item_type_and_the_stores
       answers = { "wim.type.show" => ITEM_TYPE, "dsm.store.show" => STORES["mainstore1"],
                   "dsm.store.list" => { "rows" => STORES.values } }
@@ -83,26 +77,23 @@ module StoreTest
     end
 
     def test_every_call_is_counted_and_call_is_the_clients_typed
-      g = gateway { |method, _, _| method == "wim.item.list" ? [{ "unit" => "dsm", "kind" => "unit" }] : ROWS }
+      g = gateway { |method, _, _| method == "wim.item.list" ? [{ "id" => "dsm", "kind" => "unit" }] : ROWS }
       g.rows("item", store: "s")
       units = g.call("wim.item.list", { "store" => "s", "kind" => "unit" })
-      assert_equal "dsm", units.first.unit, "typed as the SDK types it"
+      assert_equal "dsm", units.first.id, "typed as the SDK types it"
       assert_equal 2, g.calls
     end
 
     # anfs-a58qo, cove: the units (Quire's document of kind unit) through the store engine's view of
-    # them (anfsd keeps it by version, dsmd answers it), its key unit asked and read as their id
-    def test_the_units_are_the_view_wim_units_their_key_their_id
-      g = gateway { [{ "unit" => "dsm", "state" => "active", "items" => "2" }] }
+    # them (anfsd keeps it by version, dsmd answers it), keyed by id as Quire names it (trinket Q2)
+    def test_the_units_are_the_view_wim_units_by_id
+      g = gateway { [{ "id" => "dsm", "state" => "active", "items" => "2" }] }
       rows = g.rows("unit", store: "s", where: ["id=dsm,ui", "state=active"])
       assert_equal [["dsm.record.list", { "store" => "s", "view" => "wim.units",
-                                          "where" => ["unit=dsm,ui", "state=active"] }]], asked
+                                          "where" => ["id=dsm,ui", "state=active"] }]], asked
       assert_equal [{ "id" => "dsm", "state" => "active", "items" => "2" }], rows
       g.rows("unit", store: "s")
       assert_equal ["dsm.record.list", { "store" => "s", "view" => "wim.units" }], asked.last, "every unit: no where"
-      g.records("unit", store: "s", where: ["id=dsm"])
-      assert_equal ["dsm.record.list", { "store" => "s", "type" => "units", "where" => ["id=dsm"] }], asked.last,
-                   "their front matter by id"
     end
 
     def test_the_types_the_item_type_first_then_the_document_type

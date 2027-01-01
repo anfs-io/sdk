@@ -138,7 +138,7 @@ module StoreTest
 
     def test_preload_reads_n_rows_and_their_association_in_two_calls
       assert_equal(%w[dsm.record.list dsm.record.list], calls { @item.where(id: IDS).preload(:unit).to_a.each(&:unit) })
-      assert_equal({ "store" => "mainstore1", "view" => "wim.units", "where" => ["unit=dsm,ui"] }, asked.last.last,
+      assert_equal({ "store" => "mainstore1", "view" => "wim.units", "where" => ["id=dsm,ui"] }, asked.last.last,
                    "one call for every id: the units' view")
       assert_equal 2, calls { @item.where(id: IDS).preload(:blocked_by).each { it.blocked_by.to_a } }.size
       assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["id=anfs-aaaa1,anfs-aaaa2"] },
@@ -160,8 +160,8 @@ module StoreTest
         item = @item.where(id: "anfs-aaaa3").preload(:unit, :blocked_by, :blocks, :external_blocked_by).first
         [item.unit.key, item.blocked_by.map(&:key), item.blocks.to_a, item.external_blocked_by.map(&:find)]
       end
-      # the row; the unit; blocked_by; blocks; the front matter of external_blocked_by; otherstor1's
-      assert_equal %w[dsm.record.list dsm.record.list dsm.record.list dsm.record.list dsm.record.list dsm.store.show
+      # the row (external_blocked_by in it); the unit; blocked_by; blocks; otherstor1's
+      assert_equal %w[dsm.record.list dsm.record.list dsm.record.list dsm.record.list dsm.store.show
                       dsm.record.list dsm.store.show], seen
     end
 
@@ -272,6 +272,7 @@ module StoreTest
                       %(  validates :state, inclusion: {in: ["draft", "ready", "done", "dropped"]}, allow_nil: true\n)
       assert_includes out, "  def items = Item.in(self)\n"
       assert_match(/# derived by the view, read only: .*\bblocked, .*version/, out)
+      refute_includes out, "front matter", "every field is the view's: none read apart"
       assert_includes out, "class Unit < Anfs::Model::Quire::Base\n"
       assert_includes out, "  def units = Unit.in(self)\n"
     end

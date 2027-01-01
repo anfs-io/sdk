@@ -49,11 +49,11 @@ module StoreTest
                                         .pluck(:id)
     end
 
-    def test_external_entries_preload_one_call_for_the_front_matter_and_one_per_reachable_store
+    def test_external_entries_are_the_rows_then_one_call_per_reachable_store
       items = nil
       seen = calls { items = @item.where(id: %w[anfs-aaaa2 anfs-aaaa3]).preload(:external_blocked_by).to_a }
-      assert_equal %w[dsm.record.list dsm.record.list dsm.store.show dsm.record.list dsm.store.show], seen,
-                   "the rows; the front matter; otherstor1 (asked once), its items; zz9zz9zz9z: not reachable"
+      assert_equal %w[dsm.record.list dsm.store.show dsm.record.list dsm.store.show], seen,
+                   "the rows (their GlobalIDs in them); otherstor1 (asked once), its items; zz9zz9zz9z: not reachable"
       found = nil
       assert_equal([], calls { found = items.map { Array(it.external_blocked_by).map { |g| g.find&.key } } })
       assert_equal [[], ["rws-bbbb1", nil]], found
