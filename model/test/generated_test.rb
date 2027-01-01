@@ -78,6 +78,38 @@ module ModelTest
       assert_equal({ "space" => "anfs" }, item.scope)
     end
 
+    # Its key is its id (c763fa51): show takes a ref, the answers fill id, and save sends it
+    def test_an_item_found_by_its_ref_saves_by_its_id
+      fake do |method, params|
+        { "wim.item.show" => { "id" => params["ref"], "state" => "draft", "version" => "v1" },
+          "wim.item.update" => [] }.fetch(method)
+      end
+      item = Anfs::Item.find("cnfs-dak1", space: "cnfs")
+
+      assert_equal %w[cnfs-dak1 cnfs-dak1], [item.key, item.to_param]
+      item.state = "ready"
+
+      assert item.save
+      assert_equal ["wim.item.update", { "space" => "cnfs", "yes" => true, "id" => "cnfs-dak1",
+                                         "assignment" => ["state=ready"], "if" => "v1" }], asked[1]
+    end
+
+    # Every model's key is a field the record its show answers fills (when it declares one): a
+    # key no answer fills sends no key
+    def test_every_models_key_is_a_field_its_show_fills
+      schema = JSON.parse(File.read(File.join(ROOT, "schema", "anfs.openrpc.json")))
+      methods = schema["methods"].to_h { [it["name"], it] }
+      Anfs::Model.models.each do |model|
+        next if model.name.start_with?("ModelTest::") || !model.spec.show
+
+        shown = methods.dig(model.spec.show.fetch(:method), "result", "schema") || {}
+        next unless shown["type"] == "object" && shown["properties"]
+
+        assert_includes shown["properties"].keys, model.spec.key.to_s,
+                        "#{model.name}: #{model.spec.show[:method]} fills no #{model.spec.key}"
+      end
+    end
+
     def test_the_generated_files_are_what_the_schema_generates
       Dir.mktmpdir do |dir|
         _, err, status = Open3.capture3(File.join(ROOT, "bin", "generate"), "model", "--out", dir)

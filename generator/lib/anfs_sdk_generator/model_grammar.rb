@@ -15,7 +15,7 @@ module AnfsSdkGenerator
         return [] if show && args.empty?
 
         key_param = show ? args.last : args.find { it == node.word } || args.first
-        key = override[:key] || (key_field(key_param, rows) if key_param)
+        key = override[:key] || (key_field(key_param, rows, record_fields(show)) if key_param)
         key ||= ([node.word, "id", "name"] & rows).first unless show
         [key_param, key, args.take_while { it != key_param }]
       end
@@ -69,10 +69,20 @@ module AnfsSdkGenerator
           remove: remove && { method: remove.name, key: key_arg(remove, key_param), params: names(remove) } }
       end
 
-      def key_field(param, rows)
-        return param if rows.include?(param)
+      # The field its key is: its param's own when its rows have it and so does its show's record
+      # (when it answers one), else its id for a ref or an id: a field no answer fills is no key
+      # (wim item's rows have a ref, a feature's, its show none: its key is its id)
+      def key_field(param, rows, shown = [])
+        filled = shown.empty? ? rows : rows & shown
+        return param if filled.include?(param)
 
-        "id" if %w[ref id].include?(param) && rows.include?("id")
+        "id" if %w[ref id].include?(param) && filled.include?("id")
+      end
+
+      # The fields of the record a show answers (none when it answers rows or declares nothing)
+      def record_fields(method)
+        shape, object = method && Ruby.result_shape(method.result)
+        shape == :record ? object["properties"].keys : []
       end
 
       # A write's argument the key goes in: the one named as its show's (or its writes') key
