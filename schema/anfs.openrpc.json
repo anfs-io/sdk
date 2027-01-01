@@ -79457,7 +79457,7 @@
       "x-anfs-tool": "cxm"
     },
     {
-      "description": "Oldest first: each is context/<record>.md in its document store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph).",
+      "description": "Oldest first: each is context/<record>.md in its document store, written when\nthe facts changed. SUMMARY: who wrote its summary (cxm: AGENTS.md's first\nparagraph). --json: its fields as Quire has them (summary the map as written,\nsummary_by who wrote it), its file.",
       "name": "cxm.record.list",
       "paramStructure": "by-name",
       "params": [
@@ -79471,8 +79471,8 @@
           "x-anfs-param": "yes"
         },
         {
-          "description": "Only the rows whose record matches: globs (--record=GLOBS)",
-          "name": "record",
+          "description": "Only the rows whose id matches: globs (--id=GLOBS)",
+          "name": "id",
           "required": false,
           "schema": {
             "anyOf": [
@@ -79487,7 +79487,7 @@
               }
             ]
           },
-          "x-anfs-option": "--record",
+          "x-anfs-option": "--id",
           "x-anfs-param": "filter"
         },
         {
@@ -79511,8 +79511,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose summary matches: globs (--summary=GLOBS)",
-          "name": "summary",
+          "description": "Only the rows whose summary_by matches: globs (--summary_by=GLOBS)",
+          "name": "summary_by",
           "required": false,
           "schema": {
             "anyOf": [
@@ -79527,7 +79527,307 @@
               }
             ]
           },
-          "x-anfs-option": "--summary",
+          "x-anfs-option": "--summary_by",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose type matches: globs (--type=GLOBS)",
+          "name": "type",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--type",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose kind matches: globs (--kind=GLOBS)",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--kind",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose title matches: globs (--title=GLOBS)",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--title",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--description",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose created_at matches: globs (--created_at=GLOBS)",
+          "name": "created_at",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--created_at",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose item_ids matches: globs (--item_ids=GLOBS)",
+          "name": "item_ids",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--item_ids",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose generated matches: globs (--generated=GLOBS)",
+          "name": "generated",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--generated",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose verified matches: globs (--verified=GLOBS)",
+          "name": "verified",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--verified",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose tags matches: globs (--tags=GLOBS)",
+          "name": "tags",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--tags",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose refs matches: globs (--refs=GLOBS)",
+          "name": "refs",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--refs",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space_id matches: globs (--space_id=GLOBS)",
+          "name": "space_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space_id",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose window matches: globs (--window=GLOBS)",
+          "name": "window",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--window",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose space matches: globs (--space=GLOBS)",
+          "name": "space",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--space",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose store matches: globs (--store=GLOBS)",
+          "name": "store",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--store",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose definition matches: globs (--definition=GLOBS)",
+          "name": "definition",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--definition",
           "x-anfs-param": "filter"
         },
         {
@@ -79548,6 +79848,46 @@
             ]
           },
           "x-anfs-option": "--digest",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose summary matches: globs (--summary=GLOBS)",
+          "name": "summary",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--summary",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose facts matches: globs (--facts=GLOBS)",
+          "name": "facts",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--facts",
           "x-anfs-param": "filter"
         },
         {
@@ -79672,7 +80012,7 @@
         },
         {
           "description": "",
-          "name": "space",
+          "name": "space_arg",
           "required": false,
           "schema": {
             "type": [
@@ -79709,7 +80049,25 @@
             {
               "items": {
                 "properties": {
+                  "created_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "definition": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "description": {
                     "type": [
                       "string",
                       "null"
@@ -79721,13 +80079,61 @@
                       "null"
                     ]
                   },
+                  "facts": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "file": {
                     "type": [
                       "string",
                       "null"
                     ]
                   },
-                  "record": {
+                  "generated": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "item_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "refs": {
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "space": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "space_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "store": {
                     "type": [
                       "string",
                       "null"
@@ -79735,7 +80141,43 @@
                   },
                   "summary": {
                     "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "summary_by": {
+                    "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verified": {
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "window": {
+                    "type": [
+                      "object",
                       "null"
                     ]
                   }
@@ -84208,8 +84650,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose unit matches: globs (--unit=GLOBS)",
-          "name": "unit",
+          "description": "Only the rows whose unit_id matches: globs (--unit_id=GLOBS)",
+          "name": "unit_id",
           "required": false,
           "schema": {
             "anyOf": [
@@ -84224,7 +84666,7 @@
               }
             ]
           },
-          "x-anfs-option": "--unit",
+          "x-anfs-option": "--unit_id",
           "x-anfs-param": "filter"
         },
         {
@@ -84618,7 +85060,7 @@
                       "null"
                     ]
                   },
-                  "unit": {
+                  "unit_id": {
                     "type": [
                       "string",
                       "null"
@@ -112328,26 +112770,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose unit matches: globs (--unit=GLOBS)",
-          "name": "unit",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--unit",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "Only the rows whose items matches: globs (--items=GLOBS)",
           "name": "items",
           "required": false,
@@ -112408,8 +112830,8 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose item matches: globs (--item=GLOBS)",
-          "name": "item",
+          "description": "Only the rows whose description matches: globs (--description=GLOBS)",
+          "name": "description",
           "required": false,
           "schema": {
             "anyOf": [
@@ -112424,7 +112846,27 @@
               }
             ]
           },
-          "x-anfs-option": "--item",
+          "x-anfs-option": "--description",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose item_id matches: globs (--item_id=GLOBS)",
+          "name": "item_id",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--item_id",
           "x-anfs-param": "filter"
         },
         {
@@ -112448,26 +112890,6 @@
           "x-anfs-param": "filter"
         },
         {
-          "description": "Only the rows whose feature matches: globs (--feature=GLOBS)",
-          "name": "feature",
-          "required": false,
-          "schema": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ]
-          },
-          "x-anfs-option": "--feature",
-          "x-anfs-param": "filter"
-        },
-        {
           "description": "Only the rows whose area matches: globs (--area=GLOBS)",
           "name": "area",
           "required": false,
@@ -112485,6 +112907,26 @@
             ]
           },
           "x-anfs-option": "--area",
+          "x-anfs-param": "filter"
+        },
+        {
+          "description": "Only the rows whose item_ids matches: globs (--item_ids=GLOBS)",
+          "name": "item_ids",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "x-anfs-option": "--item_ids",
           "x-anfs-param": "filter"
         },
         {
@@ -112898,6 +113340,12 @@
                       "null"
                     ]
                   },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "done": {
                     "type": [
                       "string",
@@ -112928,12 +113376,6 @@
                       "null"
                     ]
                   },
-                  "feature": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
                   "generated": {
                     "type": [
                       "object",
@@ -112946,11 +113388,17 @@
                       "null"
                     ]
                   },
-                  "item": {
+                  "item_id": {
                     "type": [
                       "string",
                       "null"
                     ]
+                  },
+                  "item_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "items": {
                     "type": [
@@ -113144,12 +113592,6 @@
                       "null"
                     ]
                   },
-                  "unit": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
                   "unit_id": {
                     "type": [
                       "string",
@@ -113193,30 +113635,48 @@
                     "id",
                     "date",
                     "status",
-                    "unit",
+                    "unit_id",
                     "title",
-                    "ref",
+                    "type",
                     "kind",
-                    "path",
-                    "line",
+                    "description",
+                    "created_at",
+                    "item_ids",
+                    "generated",
+                    "verified",
+                    "tags",
+                    "refs",
+                    "ref",
                     "by",
                     "supersedes",
+                    "path",
+                    "line",
                     "superseded_by"
                   ],
                   "feature": [
-                    "item",
-                    "unit",
+                    "item_id",
+                    "unit_id",
                     "n",
                     "priority",
                     "state",
                     "progress",
-                    "feature",
+                    "title",
                     "area",
+                    "type",
                     "kind",
+                    "id",
+                    "description",
+                    "created_at",
+                    "item_ids",
+                    "generated",
+                    "verified",
+                    "tags",
+                    "refs",
                     "slug",
                     "what",
                     "ref",
                     "deferred",
+                    "done",
                     "p",
                     "path",
                     "line"
@@ -113266,13 +113726,21 @@
                     "rollup_done_count"
                   ],
                   "unit": [
-                    "unit",
+                    "id",
                     "state",
                     "items",
                     "open",
                     "done",
                     "objective",
+                    "type",
                     "kind",
+                    "title",
+                    "description",
+                    "created_at",
+                    "generated",
+                    "verified",
+                    "tags",
+                    "refs",
                     "path",
                     "url"
                   ]

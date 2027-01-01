@@ -277,19 +277,19 @@ module Anfs
           # The result of wim.item.list: a row with the fields area (String, nil), blocked (Boolean, nil),
           # blocked_by_ids (Array<String>), blocks (Array<String>), branches (Array<String>), by (String, nil),
           # closed_at (String, nil), commits (Array<String>), created_at (String, nil), date (String, nil),
-          # deferred (Boolean, nil), depth (Numeric, nil), done (String, nil), done_tasks_count (Numeric, nil),
-          # effective_epic_id (String, nil), epic_id (String, nil), external_blocked_by (Array<Object>, nil),
-          # feature (String, nil), generated (Hash, nil), id (String, nil), item (String, nil), items (String,
-          # nil), kind (String, nil), line (Numeric, nil), merged (Numeric, nil), n (Numeric, nil), name
-          # (String, nil), needs (String, nil), needs_at (Numeric, nil), needs_line (String, nil), objective
-          # (String, nil), open (String, nil), p (String, nil), parent_id (String, nil), path (String, nil),
-          # priority (Numeric, nil), progress (String, nil), ref (String, nil), refs (Array<Object>, nil),
-          # repo_names (Array<String>), rollup_count (Numeric, nil), rollup_done_count (Numeric, nil), slug
-          # (String, nil), state (String, nil), status (String, nil), store (String, nil), superseded_by
-          # (Array<String>), supersedes (Array<String>), tags (Array<String>), tasks_count (Numeric, nil), title
-          # (String, nil), type (String, nil), unblocks_count (Numeric, nil), unit (String, nil), unit_id
-          # (String, nil), unmerged (Numeric, nil), url (String, nil), verified (Array<Object>, nil), version
-          # (String, nil), what (String, nil).
+          # deferred (Boolean, nil), depth (Numeric, nil), description (String, nil), done (String, nil),
+          # done_tasks_count (Numeric, nil), effective_epic_id (String, nil), epic_id (String, nil),
+          # external_blocked_by (Array<Object>, nil), generated (Hash, nil), id (String, nil), item_id (String,
+          # nil), item_ids (Array<String>), items (String, nil), kind (String, nil), line (Numeric, nil), merged
+          # (Numeric, nil), n (Numeric, nil), name (String, nil), needs (String, nil), needs_at (Numeric, nil),
+          # needs_line (String, nil), objective (String, nil), open (String, nil), p (String, nil), parent_id
+          # (String, nil), path (String, nil), priority (Numeric, nil), progress (String, nil), ref (String,
+          # nil), refs (Array<Object>, nil), repo_names (Array<String>), rollup_count (Numeric, nil),
+          # rollup_done_count (Numeric, nil), slug (String, nil), state (String, nil), status (String, nil),
+          # store (String, nil), superseded_by (Array<String>), supersedes (Array<String>), tags
+          # (Array<String>), tasks_count (Numeric, nil), title (String, nil), type (String, nil), unblocks_count
+          # (Numeric, nil), unit_id (String, nil), unmerged (Numeric, nil), url (String, nil), verified
+          # (Array<Object>, nil), version (String, nil), what (String, nil).
           ListResult = ::Anfs::SDK::Result.define(
             area: nil,
             blocked: nil,
@@ -303,15 +303,16 @@ module Anfs
             date: nil,
             deferred: nil,
             depth: nil,
+            description: nil,
             done: nil,
             done_tasks_count: nil,
             effective_epic_id: nil,
             epic_id: nil,
             external_blocked_by: nil,
-            feature: nil,
             generated: nil,
             id: nil,
-            item: nil,
+            item_id: nil,
+            item_ids: :array,
             items: nil,
             kind: nil,
             line: nil,
@@ -344,7 +345,6 @@ module Anfs
             title: nil,
             type: nil,
             unblocks_count: nil,
-            unit: nil,
             unit_id: nil,
             unmerged: nil,
             url: nil,
@@ -354,10 +354,12 @@ module Anfs
           )
           ListResult.kinds = {
             "decision" => %w[
-              id date status unit title ref kind path line by supersedes superseded_by
+              id date status unit_id title type kind description created_at item_ids generated
+              verified tags refs ref by supersedes path line superseded_by
             ].freeze,
             "feature" => %w[
-              item unit n priority state progress feature area kind slug what ref deferred p
+              item_id unit_id n priority state progress title area type kind id description
+              created_at item_ids generated verified tags refs slug what ref deferred done p
               path line
             ].freeze,
             "item" => %w[
@@ -368,7 +370,8 @@ module Anfs
               unblocks_count version effective_epic_id rollup_count rollup_done_count
             ].freeze,
             "unit" => %w[
-              unit state items open done objective kind path url
+              id state items open done objective type kind title description created_at
+              generated verified tags refs path url
             ].freeze
           }.freeze
 
@@ -667,14 +670,16 @@ module Anfs
           #   (--rollup_count=GLOBS)
           # @param rollup_done_count [String, Array<String>] Only the rows whose rollup_done_count matches:
           #   globs (--rollup_done_count=GLOBS)
-          # @param unit [String, Array<String>] Only the rows whose unit matches: globs (--unit=GLOBS)
           # @param items [String, Array<String>] Only the rows whose items matches: globs (--items=GLOBS)
           # @param open [String, Array<String>] Only the rows whose open matches: globs (--open=GLOBS)
           # @param done [String, Array<String>] Only the rows whose done matches: globs (--done=GLOBS)
-          # @param item [String, Array<String>] Only the rows whose item matches: globs (--item=GLOBS)
+          # @param description [String, Array<String>] Only the rows whose description matches: globs
+          #   (--description=GLOBS)
+          # @param item_id [String, Array<String>] Only the rows whose item_id matches: globs (--item_id=GLOBS)
           # @param n [String, Array<String>] Only the rows whose n matches: globs (--n=GLOBS)
-          # @param feature [String, Array<String>] Only the rows whose feature matches: globs (--feature=GLOBS)
           # @param area [String, Array<String>] Only the rows whose area matches: globs (--area=GLOBS)
+          # @param item_ids [String, Array<String>] Only the rows whose item_ids matches: globs
+          #   (--item_ids=GLOBS)
           # @param slug [String, Array<String>] Only the rows whose slug matches: globs (--slug=GLOBS)
           # @param what [String, Array<String>] Only the rows whose what matches: globs (--what=GLOBS)
           # @param ref [String, Array<String>] Only the rows whose ref matches: globs (--ref=GLOBS)
@@ -749,14 +754,14 @@ module Anfs
             effective_epic_id: nil,
             rollup_count: nil,
             rollup_done_count: nil,
-            unit: nil,
             items: nil,
             open: nil,
             done: nil,
-            item: nil,
+            description: nil,
+            item_id: nil,
             n: nil,
-            feature: nil,
             area: nil,
+            item_ids: nil,
             slug: nil,
             what: nil,
             ref: nil,
@@ -824,14 +829,14 @@ module Anfs
               "effective_epic_id" => effective_epic_id,
               "rollup_count" => rollup_count,
               "rollup_done_count" => rollup_done_count,
-              "unit" => unit,
               "items" => items,
               "open" => open,
               "done" => done,
-              "item" => item,
+              "description" => description,
+              "item_id" => item_id,
               "n" => n,
-              "feature" => feature,
               "area" => area,
+              "item_ids" => item_ids,
               "slug" => slug,
               "what" => what,
               "ref" => ref,

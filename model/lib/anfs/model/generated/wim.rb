@@ -18,8 +18,9 @@ module Anfs
                   external_blocked_by needs created_at closed_at repo_names objective priority refs
                   generated verified tags status path needs_line needs_at blocks merged unmerged
                   branches commits done_tasks_count tasks_count url blocked depth unblocks_count
-                  version effective_epic_id rollup_count rollup_done_count unit items open done item
-                  n feature area slug what ref deferred p line date by supersedes superseded_by
+                  version effective_epic_id rollup_count rollup_done_count items open done
+                  description item_id n area item_ids slug what ref deferred p line date by
+                  supersedes superseded_by
                 ],
                 options: %w[
                   unblocked blocked_by up at store space sort columns limit after offset dir
@@ -53,16 +54,16 @@ module Anfs
 
         attributes(
           :area, :blocked, :blocked_by_ids, :blocks, :branches, :by, :closed_at, :commits,
-          :created_at, :date, :deferred, :depth, :done, :done_tasks_count, :effective_epic_id,
-          :epic_id, :external_blocked_by, :feature, :generated, :id, :item, :items, :kind, :line,
-          :merged, :n, :name, :needs, :needs_at, :needs_line, :objective, :open, :p, :parent_id,
-          :path, :priority, :progress, :ref, :refs, :repo_names, :rollup_count,
-          :rollup_done_count, :slug, :state, :status, :store, :superseded_by, :supersedes, :tags,
-          :tasks_count, :title, :type, :unblocks_count, :unit, :unit_id, :unmerged, :url,
-          :verified, :version, :what, :attached_to, :backlinks, :body, :catalog, :children,
-          :commit_log, :decision_ids, :decision_makers, :description, :documents, :features,
-          :fields, :files, :frozen, :justifies, :linked_from, :links_to, :sections,
-          :superseded_ids, :updated, :from, :blocked_by, :message, :trailer, :source
+          :created_at, :date, :deferred, :depth, :description, :done, :done_tasks_count,
+          :effective_epic_id, :epic_id, :external_blocked_by, :generated, :id, :item_id,
+          :item_ids, :items, :kind, :line, :merged, :n, :name, :needs, :needs_at, :needs_line,
+          :objective, :open, :p, :parent_id, :path, :priority, :progress, :ref, :refs,
+          :repo_names, :rollup_count, :rollup_done_count, :slug, :state, :status, :store,
+          :superseded_by, :supersedes, :tags, :tasks_count, :title, :type, :unblocks_count,
+          :unit_id, :unmerged, :url, :verified, :version, :what, :attached_to, :backlinks, :body,
+          :catalog, :children, :commit_log, :decision_ids, :decision_makers, :documents,
+          :features, :fields, :files, :frozen, :justifies, :linked_from, :links_to, :sections,
+          :superseded_ids, :updated, :from, :unit, :blocked_by, :message, :trailer, :source
         )
 
         # Items against their own rules: front matter, type, id, title, kind, state (wim.item.validate)
