@@ -29,7 +29,7 @@ module Anfs
   #   require "anfs/model"
   #   Anfs::Space.where(organization: "anfs")          # wsm.space.list(spec: "anfs/")
   #   Anfs::Space.find("anfs").children                # the tree from the path
-  #   Anfs::Model::Wim::Item.where(space: "anfs", state: "draft")
+  #   Anfs::Model::Dsm::Item.where(space: "anfs", state: "draft")
   #   item.state = "done"; item.save                   # dsm.item.update, the changed fields only
   #   Anfs::Model.load(store: "anfs/technical")        # the store's schemas' classes (Anfs::Item)
   module Model

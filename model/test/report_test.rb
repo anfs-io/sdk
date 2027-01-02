@@ -102,5 +102,5 @@ module StoreTest
   end
 
   # A store's document type has the kind report (Quire 3), so the models have Report and item.reports
-  # wherever wim answers the document type; a machine without rsm has no rows for it (rsm's view)
+  # wherever dsm answers the document type; a machine without rsm has no rows for it (rsm's view)
 end

@@ -71,7 +71,7 @@ module AnfsSdkGenerator
 
       # The field its key is: its param's own when its rows have it and so does its show's record
       # (when it answers one), else its id for a ref or an id: a field no answer fills is no key
-      # (wim item's rows have a ref, a feature's, its show none: its key is its id)
+      # (dsm item's rows have a ref, a feature's, its show none: its key is its id)
       def key_field(param, rows, shown = [])
         filled = shown.empty? ? rows : rows & shown
         return param if filled.include?(param)
@@ -93,7 +93,7 @@ module AnfsSdkGenerator
       end
 
       # A create's: the param its key goes in when it names its record (wsm create's space), none
-      # when the command gives it one (wim create's id, from its title)
+      # when the command gives it one (dsm item create's id, from its title)
       def create_spec(method, keys)
         fields = method.params.find { it.name == "field" && it.kind == "key=value" }&.name
         key = key_arg(method, keys.first)

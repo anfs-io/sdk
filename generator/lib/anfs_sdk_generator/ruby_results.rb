@@ -49,7 +49,7 @@ module AnfsSdkGenerator
           "#{kinds(method, object)}"
       end
 
-      # A list of several kinds' rows (x-anfs-kinds: wim list's items, units, features, decisions):
+      # A list of several kinds' rows (x-anfs-kinds: dsm item list's items, units, features, decisions):
       # each kind's keys, declared on the result class (Result::Of#kinds)
       def kinds(method, object)
         kinds = object["x-anfs-kinds"]

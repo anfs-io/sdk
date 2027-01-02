@@ -23,7 +23,7 @@ module AnfsSdkGenerator
     def sensitive? = sensitive
 
     # A list's filter of its rows (--<key>); an option of a key's name is the option's (dsm's and
-    # wim's --store, the store a list reads), no filter
+    # dsm item's --store, the store a list reads), no filter
     def filter? = role == "filter"
 
     def kind = schema["x-anfs-kind"]

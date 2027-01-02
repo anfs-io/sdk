@@ -92,7 +92,7 @@ module Anfs
     # A call whose result is never typed (Client includes it)
     module RawCalls
       # One method's result as anfs gave it (the JSON parsed), never typed: for a reader of the
-      # fields a method's declared result lacks (anfs-model's rows of wim's view through
+      # fields a method's declared result lacks (anfs-model's rows of dsm's view through
       # dsm.record.list, keel). The version check, its errors and a write's cache clearing as call's
       def call_raw(method, params = {})
         server_version if version_check?
@@ -101,7 +101,7 @@ module Anfs
     end
 
     # A client of the toolkit API (`anfs rpc`, core AGENTS.md "The toolkit API"): JSON-RPC 2.0, a
-    # request per line. The tools are its accessors (client.wim.item.list, client.pmm.image.list,
+    # request per line. The tools are its accessors (client.dsm.item.list, client.pmm.image.list,
     # generated from the schema); #call reaches any method, a tool's the schema does not cover too.
     #
     # Where it goes, the first that is given:
@@ -175,7 +175,7 @@ module Anfs
       # API's limit it asks of a call: Limit)
       def with(timeout: self.timeout, rpc_timeout: self.rpc_timeout) = dup.tap { it.reset(timeout, rpc_timeout) }
 
-      # The Request a typed call makes, not sent (Anfs::SDK.request): request { it.wim.item.list(store:) },
+      # The Request a typed call makes, not sent (Anfs::SDK.request): request { it.dsm.item.list(store:) },
       # or request("tool.group.verb", key: value); #call sends it
       def request(method = nil, params = {}, &) = SDK.request(method, params, &)
 

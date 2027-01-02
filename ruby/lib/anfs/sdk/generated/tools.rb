@@ -15,7 +15,6 @@ require_relative "tools/agm"
 require_relative "tools/dsm"
 require_relative "tools/fleet"
 require_relative "tools/tsm"
-require_relative "tools/wim"
 
 module Anfs
   module SDK
@@ -539,25 +538,7 @@ module Anfs
       "tsm.git.status" => "read",
       "tsm.git.check" => "read",
       "tsm.config.validate" => "read",
-      "tsm.installation.validate" => "read",
-      "wim.item.list" => "read",
-      "wim.item.show" => "read",
-      "wim.graph.show" => "read",
-      "wim.stats.show" => "read",
-      "wim.count" => "read",
-      "wim.type.show" => "read",
-      "wim.render" => "write",
-      "wim.item.create" => "write",
-      "wim.item.update" => "write",
-      "wim.log.create" => "write",
-      "wim.migrate" => "write",
-      "wim.validate" => "read",
-      "wim.git.history.list" => "read",
-      "wim.git.history.show" => "read",
-      "wim.git.diff" => "read",
-      "wim.git.status" => "read",
-      "wim.git.check" => "read",
-      "wim.config.validate" => "read"
+      "tsm.installation.validate" => "read"
     }.freeze
 
     # Each method whose read is a write when one of its params is given (x-anfs-write-if: its
@@ -1094,25 +1075,7 @@ module Anfs
       "tsm.git.status" => nil,
       "tsm.git.check" => nil,
       "tsm.config.validate" => nil,
-      "tsm.installation.validate" => nil,
-      "wim.item.list" => nil,
-      "wim.item.show" => nil,
-      "wim.graph.show" => nil,
-      "wim.stats.show" => nil,
-      "wim.count" => nil,
-      "wim.type.show" => nil,
-      "wim.render" => nil,
-      "wim.item.create" => nil,
-      "wim.item.update" => nil,
-      "wim.log.create" => nil,
-      "wim.migrate" => nil,
-      "wim.validate" => nil,
-      "wim.git.history.list" => nil,
-      "wim.git.history.show" => nil,
-      "wim.git.diff" => nil,
-      "wim.git.status" => nil,
-      "wim.git.check" => nil,
-      "wim.config.validate" => nil
+      "tsm.installation.validate" => nil
     }.freeze
 
     # Each method whose result the schema declares, by name: the class its result is made
@@ -1349,18 +1312,7 @@ module Anfs
       "tsm.git.diff" => [Tools::Tsm::Git::DiffResult],
       "tsm.git.status" => [Tools::Tsm::Git::StatusResult],
       "tsm.config.validate" => [Tools::Tsm::Config::ValidateResult],
-      "tsm.installation.validate" => [Tools::Tsm::Installation::ValidateResult],
-      "wim.item.list" => [Tools::Wim::Item::ListResult],
-      "wim.item.show" => Tools::Wim::Item::ShowResult,
-      "wim.graph.show" => [Tools::Wim::Graph::ShowResult],
-      "wim.stats.show" => Tools::Wim::Stats::ShowResult,
-      "wim.type.show" => Tools::Wim::Type::ShowResult,
-      "wim.validate" => [Tools::Wim::ValidateResult],
-      "wim.git.history.list" => [Tools::Wim::Git::History::ListResult],
-      "wim.git.history.show" => Tools::Wim::Git::History::ShowResult,
-      "wim.git.diff" => [Tools::Wim::Git::DiffResult],
-      "wim.git.status" => [Tools::Wim::Git::StatusResult],
-      "wim.config.validate" => [Tools::Wim::Config::ValidateResult]
+      "tsm.installation.validate" => [Tools::Tsm::Installation::ValidateResult]
     }.freeze
 
     module Tools
@@ -1401,9 +1353,6 @@ module Anfs
 
         # The tsm tool's methods
         def tsm = tool(:tsm, Tools::Tsm)
-
-        # The wim tool's methods
-        def wim = tool(:wim, Tools::Wim)
       end
     end
   end

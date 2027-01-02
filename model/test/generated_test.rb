@@ -25,7 +25,7 @@ module ModelTest
         held = Anfs.const_defined?(name, false) ? Anfs.const_get(name, false) : nil
         refute held && held < Anfs::Model::Base, "Anfs::#{name} is a schema's class, never a tool's model"
       end
-      assert Anfs::Model::Wim.const_defined?(:Item, false)
+      assert Anfs::Model::Dsm.const_defined?(:Item, false)
       assert Anfs::Model::Dsm.const_defined?(:Record, false)
     end
 
@@ -56,12 +56,12 @@ module ModelTest
     end
 
     def test_item_scope_and_its_verbs
-      assert_equal %w[store space], Anfs::Model::Wim::Item.spec.scope
-      assert_equal "assignment", Anfs::Model::Wim::Item.spec.update[:assignment]
-      assert_nil Anfs::Model::Wim::Item.spec.create[:key], "wim create gives the id"
-      refute Anfs::Model::Wim::Item.method_defined?(:promote),
+      assert_equal %w[store space], Anfs::Model::Dsm::Item.spec.scope
+      assert_equal "assignment", Anfs::Model::Dsm::Item.spec.update[:assignment]
+      assert_nil Anfs::Model::Dsm::Item.spec.create[:key], "dsm item create gives the id"
+      refute Anfs::Model::Dsm::Item.method_defined?(:promote),
              "promote is update kind=plan, a row's create --from (cove)"
-      refute Anfs::Model::Wim::Item.method_defined?(:destroy_), "no remove verb"
+      refute Anfs::Model::Dsm::Item.method_defined?(:destroy_), "no remove verb"
     end
 
     def test_space_where_organization_is_the_lists_prefix_and_children_the_paths
@@ -83,7 +83,7 @@ module ModelTest
 
     def test_items_come_typed_from_the_sdk
       fake { [{ "id" => "anfs-x", "state" => "draft", "blocked_by_ids" => ["anfs-y"], "priority" => 1 }] }
-      item = Anfs::Model::Wim::Item.where(space: "anfs").first(1).first
+      item = Anfs::Model::Dsm::Item.where(space: "anfs").first(1).first
 
       assert_equal ["anfs-x", "draft", ["anfs-y"], 1], [item.id, item.state, item.blocked_by_ids, item.priority]
       assert_equal({ "space" => "anfs" }, item.scope)
@@ -92,16 +92,16 @@ module ModelTest
     # Its key is its id (c763fa51): show takes a ref, the answers fill id, and save sends it
     def test_an_item_found_by_its_ref_saves_by_its_id
       fake do |method, params|
-        { "wim.item.show" => { "id" => params["ref"], "state" => "draft", "version" => "v1" },
-          "wim.item.update" => [] }.fetch(method)
+        { "dsm.item.show" => { "id" => params["ref"], "state" => "draft", "version" => "v1" },
+          "dsm.item.update" => [] }.fetch(method)
       end
-      item = Anfs::Model::Wim::Item.find("cnfs-dak1", space: "cnfs")
+      item = Anfs::Model::Dsm::Item.find("cnfs-dak1", space: "cnfs")
 
       assert_equal %w[cnfs-dak1 cnfs-dak1], [item.key, item.to_param]
       item.state = "ready"
 
       assert item.save
-      assert_equal ["wim.item.update", { "space" => "cnfs", "yes" => true, "id" => "cnfs-dak1",
+      assert_equal ["dsm.item.update", { "space" => "cnfs", "yes" => true, "id" => "cnfs-dak1",
                                          "assignment" => ["state=ready"], "if" => "v1" }], asked[1]
     end
 

@@ -30,9 +30,9 @@ class DriftTest < Minitest::Test
            "then bin/generate"
   end
 
-  # Quire is read through wim (anfs-vpwr0 Q1 d): no quire method in the schema or the stubs, and
+  # Quire is read through dsm (dsm.schema.show; anfs-vpwr0 Q1 d): no quire method in the schema or the stubs, and
   # export-schema leaves out one rpc.discover offers
-  def test_no_method_goes_around_wim_to_quire
+  def test_no_method_goes_around_dsm_to_quire
     doc = JSON.parse(File.read(SCHEMA))
     assert_empty(doc["methods"].select { it["x-anfs-tool"] == "quire" || it["name"].start_with?("quire.") })
     refute(doc.fetch("x-anfs-tools", {}).key?("quire"))
@@ -45,8 +45,8 @@ class DriftTest < Minitest::Test
         "x-anfs-tool" => tool, "x-anfs-source" => "anfs/kernel" }
     end
     discover = { "openrpc" => "1.3.2", "info" => { "title" => "anfs", "version" => "0.52.0" },
-                 "methods" => [method.call("quire.type.show", "quire"), method.call("wim.type.show", "wim")],
-                 "x-anfs-tools" => { "quire" => {}, "wim" => {} } }
+                 "methods" => [method.call("quire.type.show", "quire"), method.call("dsm.schema.show", "dsm")],
+                 "x-anfs-tools" => { "quire" => {}, "dsm" => {} } }
     answer = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "result" => discover })
     File.write(File.join(bin, "anfs"), "#!/bin/sh\ncat >/dev/null\nprintf '%s\\n' '#{answer}'\n")
     File.chmod(0o755, File.join(bin, "anfs"))
@@ -54,8 +54,8 @@ class DriftTest < Minitest::Test
                                       File.join(ROOT, "bin", "export-schema"), "--stdout")
     assert status.success?, err
     got = JSON.parse(out)
-    assert_equal(["wim.type.show"], got["methods"].map { it["name"] })
-    assert_equal(["wim"], got["x-anfs-tools"].keys)
+    assert_equal(["dsm.schema.show"], got["methods"].map { it["name"] })
+    assert_equal(["dsm"], got["x-anfs-tools"].keys)
   end
 
   private

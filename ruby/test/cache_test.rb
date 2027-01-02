@@ -75,10 +75,10 @@ class CacheTest < Minitest::Test
     anfs.wsm.space.show(space: "anfs")
     assert_equal 2, fake.asked.size, "the client itself reads afresh"
 
-    anfs.cached.wim.item.update(id: "anfs-x", assignment: ["state=done"])
+    anfs.cached.dsm.item.update(id: "anfs-x", assignment: ["state=done"])
     anfs.cached.wsm.space.show(space: "anfs")
 
-    assert_equal %w[wsm.space.show wsm.space.show wim.item.update wsm.space.show], fake.asked.map(&:method)
+    assert_equal %w[wsm.space.show wsm.space.show dsm.item.update wsm.space.show], fake.asked.map(&:method)
   end
 
   # 5vye2sapoc: the models' reads (anfs-model's Gateway, call_raw through client.cached) were
@@ -94,11 +94,11 @@ class CacheTest < Minitest::Test
     anfs.call_raw("wsm.space.show", { "space" => "anfs" })
     assert_equal 3, fake.asked.size, "the client itself reads afresh"
 
-    anfs.cached.call_raw("wim.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
-    anfs.cached.call_raw("wim.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
+    anfs.cached.call_raw("dsm.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
+    anfs.cached.call_raw("dsm.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
     anfs.cached.call_raw("wsm.space.show", { "space" => "anfs" })
 
-    assert_equal %w[wsm.space.show wsm.space.show wsm.space.show wim.item.update wim.item.update wsm.space.show],
+    assert_equal %w[wsm.space.show wsm.space.show wsm.space.show dsm.item.update dsm.item.update wsm.space.show],
                  fake.asked.map(&:method), "a write is never kept, and clears"
   end
 
@@ -107,7 +107,7 @@ class CacheTest < Minitest::Test
     anfs = Anfs.client(transport: fake, cache: @cache)
     anfs.cached.wsm.space.show(space: "anfs")
 
-    assert_raises(Anfs::SDK::CallFailed) { anfs.wim.item.update(id: "anfs-x", assignment: ["state=done"]) }
+    assert_raises(Anfs::SDK::CallFailed) { anfs.dsm.item.update(id: "anfs-x", assignment: ["state=done"]) }
     assert_equal 0, @cache.size
   end
 
@@ -117,16 +117,16 @@ class CacheTest < Minitest::Test
 
   def test_a_field_error_and_stale
     anfs = Anfs.client(transport: Fake.new do |method|
-      next Fake.failed("anfs-x changed since it was read", exit: 75) if method == "wim.item.create"
+      next Fake.failed("anfs-x changed since it was read", exit: 75) if method == "dsm.item.create"
 
       Fake.field_error("a state is one of: draft ready done dropped", field: "state", code: "invalid")
     end)
 
-    error = assert_raises(Anfs::SDK::UsedWrongly) { anfs.wim.item.update(id: "anfs-x", assignment: ["state=x"]) }
+    error = assert_raises(Anfs::SDK::UsedWrongly) { anfs.dsm.item.update(id: "anfs-x", assignment: ["state=x"]) }
     assert_equal ["a state is one of: draft ready done dropped", "state", "invalid"],
                  [error.message, error.field, error.field_code]
     assert_predicate error, :field?
-    assert_raises(Anfs::SDK::Stale) { anfs.wim.item.create(title: "x") }
+    assert_raises(Anfs::SDK::Stale) { anfs.dsm.item.create(title: "x") }
   end
 
   def test_a_message_that_is_not_a_field_error_is_as_it_is

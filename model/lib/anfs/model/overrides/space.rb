@@ -10,7 +10,7 @@ module Anfs
         # Space.where(organization: "anfs"): the organisation's spaces, its root among them
         where_as(:organization) { |org| { spec: "#{org}/" } }
 
-        has_many :items, "Anfs::Model::Wim::Item", by: :space
+        has_many :items, "Anfs::Model::Dsm::Item", by: :space
 
         # The organisation it is in: its path's first segment
         def organization = space.to_s.split("/").first
