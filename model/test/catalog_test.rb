@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "store_helper"
+require "pp"
 
 # One class per schema, shared by every store (beret, 1z8u88k7lm; Decided 24-26; Q6, Q11 a, Q13):
 # <Source>::<Schema> (Anfs::Item, Anfs::Report), delegated types over the index's tables (Record by
@@ -65,6 +66,37 @@ module StoreTest
       assert_instance_of Anfs::Document, note.recordable
       assert_equal %w[anfs-aaaa1 anfs-aaaa2 anfs-aaaa3 anfs-aaaa4 anfs-nnnn1 anfs-dddd1 anfs-rrrr1 anfs-rrrr2 dsm ui],
                    Anfs::Record.in("main").ids, "the items, the documents, the reports and the units, each once"
+    end
+
+    # Rails' inspect and pretty_print: its own fields, named, in its class's order; the class's
+    # inspect its fields' names
+    def test_inspect_names_each_of_its_own_fields_as_rails_does
+      record = Anfs::Record.in("main").find("anfs-aaaa1")
+      record.title = "a title of more than fifty characters, cut where Rails cuts it"
+      names = Anfs::Record.field_names
+      assert_equal "Anfs::Record(#{names.join(", ")})", Anfs::Record.inspect
+      shown = record.inspect
+      assert_match(/\A#<Anfs::Record #{names.first}: /, shown)
+      assert_equal names, shown.scan(/(?:<Anfs::Record |, )(\w+): /).flatten, "each field once, in order"
+      assert_includes shown, %(id: "anfs-aaaa1")
+      assert_includes shown, %(title: "a title of more than fifty characters, cut where R...")
+      record.attribute_names.each { |name| assert_includes shown, "#{name}: nil" if record[name].nil? }
+      refute_includes shown, "blocked_by_ids", "the Item's fields are its recordable's"
+      assert_includes record.recordable.inspect, "blocked_by_ids: "
+
+      lines = PP.pp(record, +"", 79).lines
+      assert_equal "#<Anfs::Record\n", lines.first
+      assert_equal " #{names.first}: #{Anfs::Model::Quire::Base.value_for_inspect(record[names.first])},\n", lines[1]
+      assert_equal names.size + 1, lines.size, "one field a line when it does not fit"
+      assert lines.last.end_with?(">\n")
+      assert_equal "#{record.inspect}\n", PP.pp(record, +"", 10_000), "on one line when it fits"
+    end
+
+    def test_inspect_shows_a_time_as_iso_8601_and_a_gid_as_its_uri
+      value = Anfs::Model::Quire::Base.method(:value_for_inspect)
+      assert_equal %("2027-01-02T10:00:00+08:00"), value.call(Time.iso8601("2027-01-02T10:00:00+08:00"))
+      assert_equal %(["gid://main/Item/x", nil, 3]), value.call([GlobalID.parse("gid://main/Item/x"), nil, 3])
+      assert_equal "nil", value.call(nil)
     end
 
     def test_a_delegate_has_its_parents_fields_and_its_document
