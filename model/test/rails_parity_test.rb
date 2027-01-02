@@ -138,13 +138,13 @@ module StoreTest
 
     def test_preload_reads_n_rows_and_their_association_in_two_calls
       assert_equal(%w[dsm.record.list dsm.record.list], calls { @item.where(id: IDS).preload(:unit).to_a.each(&:unit) })
-      assert_equal({ "store" => "mainstore1", "view" => "wim.units", "where" => ["id=dsm,ui"] }, asked.last.last,
+      assert_equal({ "store" => "mainstore1", "view" => "dsm.units", "where" => ["id=dsm,ui"] }, asked.last.last,
                    "one call for every id: the units' view")
       assert_equal 2, calls { @item.where(id: IDS).preload(:blocked_by).each { it.blocked_by.to_a } }.size
-      assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["id=anfs-aaaa1,anfs-aaaa2"] },
+      assert_equal({ "store" => "mainstore1", "view" => "dsm", "where" => ["id=anfs-aaaa1,anfs-aaaa2"] },
                    asked.last.last)
       assert_equal 3, calls { @item.where(id: IDS).preload(:unit, :blocks).each { [it.unit, it.blocks.to_a] } }.size
-      assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["blocked_by_ids=#{IDS.join(",")}"] },
+      assert_equal({ "store" => "mainstore1", "view" => "dsm", "where" => ["blocked_by_ids=#{IDS.join(",")}"] },
                    asked.last.last)
     end
 
@@ -209,7 +209,7 @@ module StoreTest
     def test_an_association_never_writes_the_other_end
       refute_respond_to @item.find("anfs-aaaa1"), :blocks=
       unit = @unit.in("mainstore1").find("dsm")
-      # wim list --kind unit's items column (a count) is the row's; the name is the inverse's
+      # dsm document list --kind unit's items column (a count) is the row's; the name is the inverse's
       assert_equal "2", unit.derived["items"]
       assert_kind_of @item.relation_class, unit.items
       item = @item.find("anfs-aaaa4")

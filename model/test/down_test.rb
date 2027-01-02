@@ -4,7 +4,7 @@ require_relative "store_helper"
 
 # dsmd down (keel, lifeboat its 8): anfsd runs the tool in place of dsmd, and the models cannot
 # tell. The same calls answered as dsmd answers them and as the tool does (dsm record list --view
-# wim --json: the same rows, its keys in another order, the front matter's scalars as the index's
+# dsm item list --json: the same rows, its keys in another order, the front matter's scalars as the index's
 # text), each a table of recorded answers in a Transport::Fake: the models' records are equal
 module StoreTest
   class DownTest < Minitest::Test

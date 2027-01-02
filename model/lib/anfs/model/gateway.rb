@@ -13,7 +13,8 @@ module Anfs
     # schema (dsm.schema.show {address}: its own, what its class is built from, once per version)
     # and a type as a store applies it (dsm.schema.show {address, store}: the store's values, once
     # per store). A class's rows are read through a Read (the catalog's: a tool's view, dsm's
-    # records, dsm's documents); writes are the tool's (wim.item.update with if: the version read).
+    # records, dsm's documents); writes are dsm's item commands (dsm.item.update, if: the version
+    # read).
     # Every call is counted (calls): what a page's call budget and strict_loading's tests read.
     #
     # The seam the models are built over: what it answers is schemas, schema, values, views, store,
@@ -24,7 +25,7 @@ module Anfs
       # its rows, every field of a record beside what the tool derives), the records dsm keeps of a
       # register type (register: dsm.record.list {type}: each row's fields), or the store's
       # documents (docs: dsm.document.list {front_matter}, kinds: those kinds alone). type and kind:
-      # the record's type and kind when a view's rows do not say (wim.units': document, unit)
+      # the record's type and kind when a view's rows do not say (dsm.units': document, unit)
       Read = Data.define(:view, :register, :docs, :kinds, :type, :kind) do
         def initialize(view: nil, register: nil, docs: false, kinds: nil, type: nil, kind: nil) # rubocop:disable Metrics/ParameterLists
           super
@@ -34,16 +35,18 @@ module Anfs
       end
 
       # The tools' views a schema's rows are read through when the view is there (dsm view list),
-      # by the schema's address: their rows carry what the tool derives (blocked, depth, progress)
-      VIEWS = { "anfs/item" => "wim", "anfs/unit" => "wim.units", "anfs/report" => "rsm" }.freeze
+      # by the schema's address: their rows carry what the tool derives (blocked, depth, progress).
+      # dsm's item engine's (beret stage 6: wim's, folded into dsm)
+      VIEWS = { "anfs/item" => "dsm", "anfs/unit" => "dsm.units", "anfs/report" => "rsm" }.freeze
 
-      # The method a schema's records are written by, by its address: a kind another writes alone is
-      # read only (a report: rsm's, the generated capability; a unit, a document: dsm's, not yet here)
-      WRITES = { "anfs/item" => "wim.item.update" }.freeze
+      # The method a schema's records are written by, by its address: dsm's item engine's (one read
+      # of the item and its unit's list, one process: 0wcwoh1r1s); a kind not here is read only
+      # (a unit, a document: dsm document update, not yet here)
+      WRITES = { "anfs/item" => "dsm.item.update" }.freeze
 
       # What a row of each read holds beside the fields: a view's (the SDK's results of its list,
       # by the view's name), the records' and the documents' own
-      VIEW_ROWS = { "wim" => "wim.item.list", "wim.units" => "wim.item.list", "rsm" => "rsm.report.list" }.freeze
+      VIEW_ROWS = { "dsm" => "dsm.item.list", "dsm.units" => "dsm.document.list", "rsm" => "rsm.report.list" }.freeze
       RECORD_KEYS = %w[path url store version commit].freeze
       DOC_KEYS = %w[path url updated linked_from frozen].freeze
 
@@ -126,7 +129,7 @@ module Anfs
 
         method = VIEW_ROWS.fetch(read.view) { return [] }
         result = ::Anfs::SDK::RESULTS.fetch(method) { return [] }.first
-        kinds = result.kinds&.fetch("unit", nil) if read.view == "wim.units"
+        kinds = result.kinds&.fetch("unit", nil) if read.view == "dsm.units"
         kinds || result.specs.keys.map { ::Anfs::SDK::Result.wire_key(it) }
       end
 

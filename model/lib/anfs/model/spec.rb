@@ -11,7 +11,7 @@ module Anfs
     #           record keeps, from its attribute of that name when it was read with none); nil
     #           when the noun has none: find reads its list
     #   create: method, key (nil: the command names its own), params, fields (a key=value param
-    #           for the attributes it has no param of: wim create's --field)
+    #           for the attributes it has no param of: dsm item create's --field)
     #   update: method, key, params, assignment (the KEY=VALUE param: its changes), if (the
     #           version param, core's stale-edit check)
     #   remove: method, key, params

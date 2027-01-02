@@ -4,7 +4,7 @@ module Anfs
   module Model
     module Quire
       # A built record's write (Base#save): its changed fields as the tool's KEY=VALUE assignments
-      # through the gateway (Gateway::WRITES: wim.item.update, if: the version it was read at), then its row read
+      # through the gateway (Gateway::WRITES: dsm.item.update, if: the version it was read at), then its row read
       # again. Only the record's own fields: an inverse is the other end's, never written here
       # (seaside Q9). A refusal is its errors (a field error on its field, any other on base); a
       # stale edit StaleObjectError. Writes stay the tools' until zinc (keel's read-only start).
@@ -32,7 +32,7 @@ module Anfs
 
         def refuse_new!(klass)
           raise NotSupported,
-                "a new #{klass.kind.name} is its tool's create (wim create): not written through the models yet"
+                "a new #{klass.kind.name} is its tool's create (dsm item create): not written through the models yet"
         end
 
         # A kind its schema says its tool writes alone (the generated capability: a report, rsm's)

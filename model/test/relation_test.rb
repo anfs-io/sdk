@@ -242,7 +242,7 @@ module StoreTest
   end
 
   class ToCliTest < Case
-    MAIN = "dsm record list --store mainstore1 --view wim"
+    MAIN = "dsm record list --store mainstore1 --view dsm"
 
     def assert_flags(line, method = "dsm.record.list", words = %w[dsm record list])
       flags = ToolFlags.flags(line)
@@ -264,7 +264,7 @@ module StoreTest
                    @item.where(state: %w[draft ready], needs: nil).to_cli
       assert_equal "#{MAIN} --where id=anfs-aaaa1 --json # then in Ruby: order(created_at: :desc, title: :asc)",
                    @item.where(id: "anfs-aaaa1").order(created_at: :desc, title: :asc).to_cli
-      assert_equal "dsm record list --store otherstor1 --view wim --json", @item.in("other").to_cli
+      assert_equal "dsm record list --store otherstor1 --view dsm --json", @item.in("other").to_cli
       assert_flags line
     end
 
@@ -311,12 +311,12 @@ module StoreTest
       rel = @item.where(id: %w[anfs-aaaa2 anfs-aaaa3]).preload(:unit, :blocked_by, :blocks, :external_blocked_by)
       lines = rel.to_cli_all
       assert_equal ["#{MAIN} --where id=anfs-aaaa2,anfs-aaaa3 --json",
-                    "dsm record list --store mainstore1 --view wim.units --where id=dsm,ui --json",
+                    "dsm record list --store mainstore1 --view dsm.units --where id=dsm,ui --json",
                     "#{MAIN} --where id=anfs-aaaa1,anfs-aaaa2 --json",
                     "#{MAIN} --where blocked_by_ids=anfs-aaaa2,anfs-aaaa3 --json",
-                    "dsm record list --store otherstor1 --view wim --where id=rws-bbbb1 --json " \
+                    "dsm record list --store otherstor1 --view dsm --where id=rws-bbbb1 --json " \
                     "# if the store is reachable here",
-                    "dsm record list --store zz9zz9zz9z --view wim --where id=lgat-0abc --json " \
+                    "dsm record list --store zz9zz9zz9z --view dsm --where id=lgat-0abc --json " \
                     "# if the store is reachable here"], lines
       lines.each { assert_flags it }
     end

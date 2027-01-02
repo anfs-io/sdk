@@ -221,7 +221,7 @@ module Anfs
         def extensions = extras.select { |key, _| self.class.kind.pattern_key?(key) }
 
         # The keys a closed type (additionalProperties false: spigot Q13) declares not, as read: what
-        # the tool's validate fails (wim validate's field rule); a write never sends them, so they
+        # the tool's validate fails (dsm item validate's field rule); a write never sends them, so they
         # never stop one. None for an open type
         def undeclared = self.class.kind.closed ? extras.reject { |key, _| self.class.kind.pattern_key?(key) } : {}
 
@@ -291,7 +291,7 @@ module Anfs
 
         # --- writes: only the record's own fields, never an association's other end (seaside Q9) ---
 
-        # The changed fields through the tool (wim.item.update, if: the version read), then the
+        # The changed fields through the tool (dsm.item.update, if: the version read), then the
         # record read again. False when invalid (the schema's checks, here, no call) or when the
         # tool refused it (its errors say why); StaleObjectError when it changed since it was read
         def save

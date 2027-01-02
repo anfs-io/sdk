@@ -16,15 +16,15 @@ module StoreTest
 
     def asked = @fake.asked.map { [it.method, it.params] }
 
-    VIEW = Anfs::Model::Gateway::Read.new(view: "wim")
+    VIEW = Anfs::Model::Gateway::Read.new(view: "dsm")
 
     def test_rows_are_the_store_engines_list_through_a_read
       g = gateway { ROWS }
       assert_equal ROWS, g.rows(VIEW, store: "mainstore1", where: ["state=ready", "id=anfs-aaaa1,anfs-aaaa2"])
-      assert_equal [["dsm.record.list", { "store" => "mainstore1", "view" => "wim",
+      assert_equal [["dsm.record.list", { "store" => "mainstore1", "view" => "dsm",
                                           "where" => ["state=ready", "id=anfs-aaaa1,anfs-aaaa2"] }]], asked
       g.rows(VIEW, store: "mainstore1")
-      assert_equal({ "store" => "mainstore1", "view" => "wim" }, asked.last.last, "no where: none sent")
+      assert_equal({ "store" => "mainstore1", "view" => "dsm" }, asked.last.last, "no where: none sent")
     end
 
     def test_rows_are_the_json_as_it_is_never_typed_and_a_page_is_its_rows
@@ -66,7 +66,7 @@ module StoreTest
       assert_equal "anfs/item", g.schemas(store: "mainstore1").first["schema"]
       assert_equal "item", g.schema("anfs/item")["type"]
       assert_equal "item", g.values("anfs/item", store: "mainstore1")["type"]
-      assert_equal %w[wim wim.units rsm], g.views
+      assert_equal %w[dsm dsm.units rsm], g.views
       assert_equal "mainstore1", g.store("main")["id"]
       assert_equal(%w[mainstore1 otherstor1], g.stores.map { it["id"] })
       assert_equal [["dsm.schema.list", { "store" => "mainstore1" }], ["dsm.schema.show", { "address" => "anfs/item" }],
@@ -91,7 +91,7 @@ module StoreTest
     def test_update_is_the_tools_with_the_version_read
       g = gateway { [{ "message" => "updated" }] }
       g.update("anfs/item", store: "s", id: "anfs-aaaa1", assignment: ["state=ready", "tags=a,b"], version: "v1")
-      assert_equal [["wim.item.update", { "store" => "s", "id" => "anfs-aaaa1",
+      assert_equal [["dsm.item.update", { "store" => "s", "id" => "anfs-aaaa1",
                                           "assignment" => ["state=ready", "tags=a,b"],
                                           "yes" => true, "if" => "v1" }]], asked
       g.update("anfs/item", store: "s", id: "anfs-aaaa1", assignment: ["state=ready"])
@@ -106,25 +106,25 @@ module StoreTest
     end
 
     def test_every_call_is_counted_and_call_is_the_clients_typed
-      g = gateway { |method, _, _| method == "wim.item.list" ? [{ "id" => "dsm", "kind" => "unit" }] : ROWS }
+      g = gateway { |method, _, _| method == "dsm.item.list" ? [{ "id" => "dsm", "kind" => "unit" }] : ROWS }
       g.rows(VIEW, store: "s")
-      units = g.call("wim.item.list", { "store" => "s", "kind" => "unit" })
+      units = g.call("dsm.item.list", { "store" => "s", "kind" => "unit" })
       assert_equal "dsm", units.first.id, "typed as the SDK types it"
       assert_equal 2, g.calls
     end
 
     # anfs-a58qo, cove: the units through the store engine's view of them (anfsd keeps it by
     # version, dsmd answers it), keyed by id (trinket Q2); a row that names no kind is the read's
-    def test_the_units_are_the_view_wim_units_by_id
+    def test_the_units_are_the_view_dsm_units_by_id
       g = gateway { [{ "id" => "dsm", "state" => "active", "items" => "2" }] }
-      read = Anfs::Model::Gateway::Read.new(view: "wim.units", type: "document", kind: "unit")
+      read = Anfs::Model::Gateway::Read.new(view: "dsm.units", type: "document", kind: "unit")
       rows = g.rows(read, store: "s", where: ["id=dsm,ui", "state=active"])
-      assert_equal [["dsm.record.list", { "store" => "s", "view" => "wim.units",
+      assert_equal [["dsm.record.list", { "store" => "s", "view" => "dsm.units",
                                           "where" => ["id=dsm,ui", "state=active"] }]], asked
       assert_equal [{ "type" => "document", "kind" => "unit", "id" => "dsm", "state" => "active", "items" => "2" }],
                    rows
       g.rows(read, store: "s")
-      assert_equal ["dsm.record.list", { "store" => "s", "view" => "wim.units" }], asked.last, "every unit: no where"
+      assert_equal ["dsm.record.list", { "store" => "s", "view" => "dsm.units" }], asked.last, "every unit: no where"
     end
 
     def test_it_reaches_only_its_client
@@ -139,13 +139,13 @@ module StoreTest
     def test_what_the_store_engine_filters_is_sent_the_rest_matched_here
       @item.where(state: "ready", unit: "ui", priority: [1, 2], needs: nil, blocked: true,
                   created_at: Date.new(2026, 1, 1)..).to_a
-      assert_equal ["dsm.record.list", { "store" => "mainstore1", "view" => "wim",
+      assert_equal ["dsm.record.list", { "store" => "mainstore1", "view" => "dsm",
                                          "where" => ["state=ready", "unit_id=ui", "priority=1,2"] }], asked.last
     end
 
     def test_a_find_is_where_id
       @item.find("anfs-aaaa1")
-      assert_equal ["dsm.record.list", { "store" => "mainstore1", "view" => "wim", "where" => ["id=anfs-aaaa1"] }],
+      assert_equal ["dsm.record.list", { "store" => "mainstore1", "view" => "dsm", "where" => ["id=anfs-aaaa1"] }],
                    asked.last
     end
 
@@ -155,7 +155,7 @@ module StoreTest
 
     def test_a_value_with_a_comma_is_matched_here
       assert_equal ["anfs-aaaa1"], @item.where(title: ["First", "a, b"]).pluck(:id)
-      assert_equal({ "store" => "mainstore1", "view" => "wim" }, asked.last.last)
+      assert_equal({ "store" => "mainstore1", "view" => "dsm" }, asked.last.last)
     end
 
     def test_load_is_the_store_its_schemas_each_shown_once_and_its_types_values
@@ -172,7 +172,7 @@ module StoreTest
     def test_a_write_is_the_tools_and_the_row_read_again
       item = @item.find("anfs-aaaa1")
       seen = calls { item.update!(state: "ready") }
-      assert_equal %w[wim.item.update dsm.record.list], seen
+      assert_equal %w[dsm.item.update dsm.record.list], seen
       assert_equal "ready", item.state
       assert_equal @engine.version(@engine.items["mainstore1"]["anfs-aaaa1"]), item.version
     end

@@ -199,7 +199,7 @@ module StoreTest
     def test_where_on_any_field_is_the_views_one_call
       seen = calls { assert_equal ["anfs-aaaa1"], @item.where(objective: "The first one").pluck(:id) }
       assert_equal %w[dsm.record.list], seen
-      assert_equal({ "store" => "mainstore1", "view" => "wim", "where" => ["objective=The first one"] },
+      assert_equal({ "store" => "mainstore1", "view" => "dsm", "where" => ["objective=The first one"] },
                    asked.last.last)
       pair = { "store_id" => "otherstor1", "record_id" => "rws-bbbb1" }
       assert_equal ["anfs-aaaa3"],
@@ -239,7 +239,7 @@ module StoreTest
       item.state = "ready"
       item.blocked_by_ids += ["anfs-aaaa4"]
       seen = calls { assert item.save }
-      assert_equal %w[dsm.record.list wim.item.update dsm.record.list], seen,
+      assert_equal %w[dsm.record.list dsm.item.update dsm.record.list], seen,
                    "the check of blocked_by, the write, the read"
       assert_equal({ "store" => "mainstore1", "id" => "anfs-aaaa2",
                      "assignment" => ["state=ready", "blocked_by_ids=anfs-aaaa1,anfs-aaaa4"], "yes" => true,

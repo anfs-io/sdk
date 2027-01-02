@@ -174,7 +174,7 @@ module Anfs
         def scoping(&) = klass.scoping(self, &)
 
         # Rails' to_sql for the toolkit API: the command line the gateway's read of this relation
-        # is, ready to paste (dsm record list --store <id> --view wim --where ... --json); what is
+        # is, ready to paste (dsm record list --store <id> --view dsm --where ... --json); what is
         # matched after the call (a range, a nil, a pair), the order and the limit named in a
         # trailing comment. Reads nothing
         def to_cli = CommandLine.line(self)

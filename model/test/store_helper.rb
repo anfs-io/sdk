@@ -9,8 +9,8 @@ require "stringio"
 # Transport::Fake: a store engine in memory that answers the gateway's methods as anfsd would
 # (dsm.schema.list {store}: each schema's hash and what the store declares; dsm.schema.show
 # {address[, store]}: the schema, the type as the store applies it; dsm.view.list; dsm.record.list
-# with wim's view, rsm's and wim.units: every field of a record beside what the tool derives;
-# dsm.document.list --front-matter; wim.item.update with if:; dsm.store.show and list), on two small
+# with dsm's view, rsm's and dsm.units: every field of a record beside what the tool derives;
+# dsm.document.list --front-matter; dsm.item.update with if:; dsm.store.show and list), on two small
 # stores whose item workflows differ (the same classes, each store's states). Nothing reaches
 # anfsd, a socket or a tool.
 module StoreTest
@@ -53,7 +53,7 @@ module StoreTest
               { "kind" => "units", "quire" => { "type" => "document", "kind" => "unit" } }].freeze
 
   # The tools' views this machine has (dsm view list --json)
-  VIEWS = [{ "tool" => "wim", "package" => "anfs/wim" }, { "tool" => "wim.units", "package" => "anfs/wim" },
+  VIEWS = [{ "tool" => "dsm", "package" => "anfs/dsm" }, { "tool" => "dsm.units", "package" => "anfs/dsm" },
            { "tool" => "rsm", "package" => "anfs/rsm" }].freeze
 
   STORES = {
@@ -125,7 +125,7 @@ module StoreTest
   }.freeze
 
   # The store engine in memory. shape: :dsmd (the view's rows as dsmd gives them) or :tool (as
-  # dsm record list --view wim --json would: the same rows, keys in another order, the front
+  # dsm record list --view dsm --json would: the same rows, keys in another order, the front
   # matter's scalars as the index's text): the down test's two answers
   class Engine
     attr_reader :items, :writes
@@ -149,8 +149,8 @@ module StoreTest
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)
-      when "wim.item.update" then update(params)
-      when "wim.item.list" then view_rows(params["store"])
+      when "dsm.item.update" then update(params)
+      when "dsm.item.list" then view_rows(params["store"])
       else Fake.error("the engine has no #{method}", code: -32_601)
       end
     end
@@ -259,7 +259,7 @@ module StoreTest
       return Fake.failed("dsm: no store", exit: 64) unless @items.key?(store)
 
       rows = case params["view"]
-             when "wim.units" then UNITS.fetch(store, [])
+             when "dsm.units" then UNITS.fetch(store, [])
              when "rsm" then report_rows(store)
              else view_rows(store)
              end
@@ -276,8 +276,8 @@ module StoreTest
 
     def update(params)
       store = params.fetch("store")
-      item = @items.fetch(store)[params.fetch("id")] or return Fake.failed("wim: no item", exit: 1)
-      return Fake.failed("wim: #{params["id"]} changed since it was read", exit: 75) if params["if"] != version(item)
+      item = @items.fetch(store)[params.fetch("id")] or return Fake.failed("dsm: no item", exit: 1)
+      return Fake.failed("dsm: #{params["id"]} changed since it was read", exit: 75) if params["if"] != version(item)
 
       Array(params["assignment"]).each do |a|
         key, value = a.split("=", 2)

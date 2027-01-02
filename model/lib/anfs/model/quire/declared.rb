@@ -4,7 +4,7 @@ module Anfs
   module Model
     module Quire
       # What the item type's declarations derive of a record, never written (crag Q2, Q5, Q10), as
-      # the tool derives it (wim show and list): a field's inherited value (x-anfs-inherit: a
+      # the tool derives it (dsm item show and list): a field's inherited value (x-anfs-inherit: a
       # subtask with no epic_id is in its parent's epic, up the chain) and a rollup (the type's
       # capabilities.rollup: an epic's progress over the records under it, and its done). Read
       # from the schema, never keyed by a kind's name. Included in Base.

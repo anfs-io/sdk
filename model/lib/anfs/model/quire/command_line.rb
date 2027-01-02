@@ -11,7 +11,7 @@ module Anfs
       # it stays what is run.
       #
       #   Item.where(state: "ready", unit: "dsm").order(:priority).limit(20).to_cli
-      #   # => "dsm record list --store vl3fvukzbv --view wim --where state=ready --where unit_id=dsm --json
+      #   # => "dsm record list --store vl3fvukzbv --view dsm --where state=ready --where unit_id=dsm --json
       #   #     # then in Ruby: order(priority: :asc).limit(20)"
       module CommandLine
         module_function
