@@ -10,7 +10,7 @@ require "stringio"
 # (dsm.schema.list {store}: each schema's hash and what the store declares; dsm.schema.show
 # {address[, store]}: the schema, the type as the store applies it; dsm.view.list; dsm.record.list
 # with wim's view, rsm's and wim.units: every field of a record beside what the tool derives;
-# dsm.doc.list --front-matter; wim.item.update with if:; dsm.store.show and list), on two small
+# dsm.document.list --front-matter; wim.item.update with if:; dsm.store.show and list), on two small
 # stores whose item workflows differ (the same classes, each store's states). Nothing reaches
 # anfsd, a socket or a tool.
 module StoreTest
@@ -145,7 +145,7 @@ module StoreTest
       when "dsm.schema.list" then schema_list(params["store"])
       when "dsm.schema.show" then schema_show(params["address"], params["store"])
       when "dsm.view.list" then VIEWS
-      when "dsm.doc.list" then doc_list(params)
+      when "dsm.document.list" then doc_list(params)
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)

@@ -46,14 +46,14 @@ module StoreTest
                      "version" => "b1", "commit" => nil }, rows.first)
     end
 
-    def test_the_documents_are_the_doc_list_with_their_front_matter_its_kinds_alone
+    def test_the_documents_are_the_document_list_with_their_front_matter_its_kinds_alone
       g = gateway do
         [{ "file" => "docs/n.md", "url" => "u", "updated" => "2026-12-01",
            "fields" => { "id" => "anfs-nnnn1", "kind" => "note" } }]
       end
       rows = g.rows(Anfs::Model::Gateway::Read.new(docs: true, kinds: %w[note adr]), store: "s", where: ["id=x"])
-      assert_equal [["dsm.doc.list", { "store" => "s", "front_matter" => true, "kind" => "note,adr" }]], asked,
-                   "the doc list takes no where: matched here"
+      assert_equal [["dsm.document.list", { "store" => "s", "front_matter" => true, "kind" => "note,adr" }]], asked,
+                   "the document list takes no where: matched here"
       assert_equal "docs/n.md", rows.first["path"]
       assert_equal "note", rows.first["kind"]
     end
