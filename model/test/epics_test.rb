@@ -2,13 +2,14 @@
 
 require_relative "store_helper"
 
-# Epics and a store's model (yardstick, anfs-6blnc, step 1; crag Q1, Q2, Q15) in the models built
-# from a store's item type: kind epic, epic_id (an item of kind epic, on the kinds x-quire-kinds
-# names) and parent_id (one of the record's own kind, never a cycle), their associations (item.epic,
-# epic.items, epic.parent, epic.children); the store's quire.yml validates (the type's validates:
-# presence, inclusion, format, length; if/unless by the state's category) as ActiveModel's
-# validations, Rails' errors on the field. The type is quire show item --json's with a store's
-# validates over it (fixtures/item_type_epics.json), as wim type show gives it.
+# Epics and a store's model (yardstick, anfs-6blnc, step 1; crag Q1, Q2, Q15; beret Q13) in the
+# models built from a store's schemas: kind epic, epic_id (an item of kind epic, on the kinds
+# x-anfs-kinds names) and parent_id (one of the record's own kind, never a cycle), their
+# associations (item.epic, epic.items, epic.parent, epic.children); the store's validates
+# (store.yml's schemas: anfs/item: validates: presence, inclusion, format, length; if/unless by the
+# state's category) as ActiveModel's validations read at run time from the record's store, Rails'
+# errors on the field. The store's values are dsm schema show anfs/item --store's, its validates
+# those of fixtures/item_type_epics.json.
 module StoreTest
   ITEM_TYPE_EPICS = JSON.parse(File.read(File.join(FIXTURES, "item_type_epics.json")))
 
@@ -31,8 +32,11 @@ module StoreTest
     # A record's value as the store holds it (a write by another hand)
     def set(id, field, value) = @items["mainstore1"].fetch(id)[field] = value
 
+    # The store's values over anfs/item: its validates the fixture's
     def call(method, params)
-      return ITEM_TYPE_EPICS if method == "wim.type.show" && params["type"].nil?
+      if method == "dsm.schema.show" && params["address"] == "anfs/item" && params["store"] == "mainstore1"
+        return super.merge("validates" => ITEM_TYPE_EPICS["validates"])
+      end
 
       super
     end
@@ -58,7 +62,8 @@ module StoreTest
       assert_equal ["parent", "children", true], [parent.name, parent.inverse_of, parent.same_kind?]
       assert_nil kind.field("parent_id").kinds, "every kind"
       assert_equal "open", kind.category("ready")
-      assert_equal({ "presence" => true, "if" => "open" }, kind.validates["epic_id"])
+      assert_equal({ "presence" => true, "if" => "open" }, @registry.values["item"].validates["epic_id"],
+                   "the store's, read at run time")
       macros = %w[epic parent items children].map { @item.reflect_on_association(it).macro }
       assert_equal %i[belongs_to belongs_to has_many has_many], macros
     end
@@ -113,7 +118,7 @@ module StoreTest
       assert task.valid?, task.errors.full_messages.inspect
     end
 
-    # crag Q2: a subtask inherits its parent's epic (x-quire-inherit: parent_id), never written
+    # crag Q2: a subtask inherits its parent's epic (x-anfs-inherit: parent_id), never written
     def test_a_subtask_inherits_its_parents_epic_and_is_present_by_it
       assert_equal "parent_id", @registry.schema.kind(:item).field("epic_id").inherit
       sub = @item.find("anfs-tttt4")

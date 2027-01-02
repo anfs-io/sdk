@@ -6,3 +6,4 @@ Metrics/ClassLength:
   Exclude:
     - "lib/anfs/model/quire/**/*"
     - "lib/anfs/model/registry.rb"
+    - "lib/anfs/model/catalog.rb"

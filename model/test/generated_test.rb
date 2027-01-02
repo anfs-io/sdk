@@ -13,10 +13,20 @@ module ModelTest
 
     def test_the_core_nouns_are_models_by_their_names
       assert_same Anfs::Model::Wsm::Space, Anfs::Space
-      assert_same Anfs::Model::Wim::Item, Anfs::Item
       assert_same Anfs::Model::Stm::Stack, Anfs::Stack
       assert_equal :repository, Anfs::Repo.spec.key, "the override: wsm repo show's argument names no field"
-      assert_equal :blob, Anfs::Record.spec.version, "dsm record's version is its blob"
+      assert_equal :blob, Anfs::Model::Dsm::Record.spec.version, "dsm record's version is its blob"
+    end
+
+    # A kernel schema's name is its class's (Anfs::Item: anfs/item's, beret Decided 25): the tool's
+    # model of the same noun stays Anfs::Model::<Tool>::<Noun>
+    def test_a_schemas_name_is_never_a_generated_alias
+      %i[Item Record Document Unit Report Context Adr Release].each do |name|
+        held = Anfs.const_defined?(name, false) ? Anfs.const_get(name, false) : nil
+        refute held && held < Anfs::Model::Base, "Anfs::#{name} is a schema's class, never a tool's model"
+      end
+      assert Anfs::Model::Wim.const_defined?(:Item, false)
+      assert Anfs::Model::Cxm.const_defined?(:Context, false)
     end
 
     def test_a_noun_two_tools_have_or_anfs_has_stays_namespaced
@@ -46,11 +56,12 @@ module ModelTest
     end
 
     def test_item_scope_and_its_verbs
-      assert_equal %w[store space], Anfs::Item.spec.scope
-      assert_equal "assignment", Anfs::Item.spec.update[:assignment]
-      assert_nil Anfs::Item.spec.create[:key], "wim create gives the id"
-      refute Anfs::Item.method_defined?(:promote), "promote is update kind=plan, a row's create --from (cove)"
-      refute Anfs::Item.method_defined?(:destroy_), "no remove verb"
+      assert_equal %w[store space], Anfs::Model::Wim::Item.spec.scope
+      assert_equal "assignment", Anfs::Model::Wim::Item.spec.update[:assignment]
+      assert_nil Anfs::Model::Wim::Item.spec.create[:key], "wim create gives the id"
+      refute Anfs::Model::Wim::Item.method_defined?(:promote),
+             "promote is update kind=plan, a row's create --from (cove)"
+      refute Anfs::Model::Wim::Item.method_defined?(:destroy_), "no remove verb"
     end
 
     def test_space_where_organization_is_the_lists_prefix_and_children_the_paths
@@ -72,7 +83,7 @@ module ModelTest
 
     def test_items_come_typed_from_the_sdk
       fake { [{ "id" => "anfs-x", "state" => "draft", "blocked_by_ids" => ["anfs-y"], "priority" => 1 }] }
-      item = Anfs::Item.where(space: "anfs").first(1).first
+      item = Anfs::Model::Wim::Item.where(space: "anfs").first(1).first
 
       assert_equal ["anfs-x", "draft", ["anfs-y"], 1], [item.id, item.state, item.blocked_by_ids, item.priority]
       assert_equal({ "space" => "anfs" }, item.scope)
@@ -84,7 +95,7 @@ module ModelTest
         { "wim.item.show" => { "id" => params["ref"], "state" => "draft", "version" => "v1" },
           "wim.item.update" => [] }.fetch(method)
       end
-      item = Anfs::Item.find("cnfs-dak1", space: "cnfs")
+      item = Anfs::Model::Wim::Item.find("cnfs-dak1", space: "cnfs")
 
       assert_equal %w[cnfs-dak1 cnfs-dak1], [item.key, item.to_param]
       item.state = "ready"

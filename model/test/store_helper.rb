@@ -5,25 +5,62 @@ require "digest"
 require "json"
 require "stringio"
 
-# The tests of the models built from Quire (keel, anfs-klmu0) over Transport::Fake: a store
-# engine in memory that answers the gateway's methods as anfsd would (dsm.record.list with wim's
-# view, rsm's and wim.units: every field of a record beside what the tool derives,
-# wim.item.update with if:, wim.type.show (the item type, the document
-# type), dsm.store.show and list; the units' view, wim.units: wim list --kind unit's rows), on
-# two small stores. Nothing reaches anfsd, a socket or a tool.
+# The tests of the models built from a store's schemas (keel, anfs-klmu0; beret, 1z8u88k7lm) over
+# Transport::Fake: a store engine in memory that answers the gateway's methods as anfsd would
+# (dsm.schema.list {store}: each schema's hash and what the store declares; dsm.schema.show
+# {address[, store]}: the schema, the type as the store applies it; dsm.view.list; dsm.record.list
+# with wim's view, rsm's and wim.units: every field of a record beside what the tool derives;
+# dsm.doc.list --front-matter; wim.item.update with if:; dsm.store.show and list), on two small
+# stores whose item workflows differ (the same classes, each store's states). Nothing reaches
+# anfsd, a socket or a tool.
 module StoreTest
   Fake = Anfs::SDK::Transport::Fake
   FIXTURES = File.expand_path("fixtures", __dir__)
-  ITEM_TYPE = JSON.parse(File.read(File.join(FIXTURES, "item_type.json")))
-  # Quire 3's document type, as wim type show document --json gives it (quire type show document):
-  # its kinds unit and report the Unit and Report models
-  DOCUMENT_TYPE = JSON.parse(File.read(File.join(FIXTURES, "document_type.json")))
+
+  # The kernel's schemas as dsm schema show <address> --json gives them (recorded from dsm)
+  SCHEMAS = %w[record item document unit report adr].to_h do |name|
+    ["anfs/#{name}", JSON.parse(File.read(File.join(FIXTURES, "schemas", "#{name}.json"))).freeze]
+  end.freeze
+  # The item type and the document type: the schemas' own
+  ITEM_TYPE = SCHEMAS.fetch("anfs/item")
+  DOCUMENT_TYPE = SCHEMAS.fetch("anfs/document")
+
+  # Each schema's content hash (dsm schema list's: its files'), one per schema, the same in every store
+  HASHES = SCHEMAS.transform_values { Digest::SHA256.hexdigest(JSON.generate(it))[0, 16] }.freeze
+
+  # A schema's directory (its ruby/<kind>.rb extensions): the report's, a test's
+  SCHEMA_DIRS = { "anfs/report" => File.join(FIXTURES, "schema_dirs", "report") }.freeze
+
+  # What each store's store.yml declares over its schemas (dsm schema list --store's declared):
+  # mainstore1 the item's states as the schema has them, otherstor1 its own (doing, no ready),
+  # its moves and a validates rule
+  DECLARED = {
+    "mainstore1" => { "anfs/item" => {}, "anfs/unit" => {}, "anfs/report" => {}, "anfs/adr" => {} },
+    "otherstor1" => {
+      "anfs/item" => { "states" => [{ "name" => "draft", "category" => "open" },
+                                    { "name" => "doing", "category" => "active" },
+                                    { "name" => "done", "category" => "done" },
+                                    { "name" => "dropped", "category" => "dropped" }],
+                       "moves" => { "draft" => %w[doing dropped], "doing" => %w[done draft] },
+                       "validates" => { "priority" => { "inclusion" => [1, 2], "if" => "active" } } },
+      "anfs/unit" => {}, "anfs/report" => {}
+    }
+  }.freeze
+
+  # A store's kinds the register keeps (dsm store show's rules.kinds)
+  REGISTER = [{ "kind" => "reports", "quire" => { "type" => "document", "kind" => "report" } },
+              { "kind" => "items", "quire" => { "type" => "item", "kind" => nil } },
+              { "kind" => "units", "quire" => { "type" => "document", "kind" => "unit" } }].freeze
+
+  # The tools' views this machine has (dsm view list --json)
+  VIEWS = [{ "tool" => "wim", "package" => "anfs/wim" }, { "tool" => "wim.units", "package" => "anfs/wim" },
+           { "tool" => "rsm", "package" => "anfs/rsm" }].freeze
 
   STORES = {
     "mainstore1" => { "id" => "mainstore1", "store" => "main", "space" => "t/main",
-                      "source" => { "id" => "t/main/docs" } },
+                      "source" => { "id" => "t/main/docs" }, "rules" => { "kinds" => REGISTER } },
     "otherstor1" => { "id" => "otherstor1", "store" => "other", "space" => "t/other",
-                      "source" => { "id" => "t/other/docs" } }
+                      "source" => { "id" => "t/other/docs" }, "rules" => { "kinds" => REGISTER } }
   }.freeze
 
   def self.item(id, title, **fields)
@@ -72,6 +109,15 @@ module StoreTest
                        "created_at" => "2026-12-15T13:06:05+08:00" }]
   }.freeze
 
+  # The store's plain documents (a note: anfs/document's kind, no class of its own; an adr: its own)
+  DOCS = {
+    "mainstore1" => [{ "type" => "document", "kind" => "note", "id" => "anfs-nnnn1", "title" => "A note",
+                       "created_at" => "2026-12-02T10:00:00+08:00", "item_ids" => ["anfs-aaaa1"] },
+                     { "type" => "document", "kind" => "adr", "id" => "anfs-dddd1", "title" => "Use dsm",
+                       "created_at" => "2026-12-03T10:00:00+08:00", "name" => "use-dsm", "status" => "accepted" }],
+    "otherstor1" => []
+  }.freeze
+
   UNITS = {
     "mainstore1" => [{ "id" => "dsm", "state" => "active", "items" => "2", "objective" => "The store" },
                      { "id" => "ui", "state" => "active", "items" => "1", "objective" => "The ui" }],
@@ -88,17 +134,58 @@ module StoreTest
       @shape = shape
       @items = ITEMS.transform_values { |list| list.to_h { [it["id"], JSON.parse(JSON.generate(it))] } }
       @writes = []
+      @hashes = HASHES.dup
     end
+
+    # A schema's files changed (its hash moves)
+    def changed!(address) = @hashes[address] = Digest::SHA256.hexdigest("#{@hashes[address]}+")[0, 16]
 
     def call(method, params)
       case method
-      when "wim.type.show" then params["type"] == "document" ? DOCUMENT_TYPE : ITEM_TYPE
+      when "dsm.schema.list" then schema_list(params["store"])
+      when "dsm.schema.show" then schema_show(params["address"], params["store"])
+      when "dsm.view.list" then VIEWS
+      when "dsm.doc.list" then doc_list(params)
       when "dsm.store.show" then store_show(params["store"])
       when "dsm.store.list" then STORES.values
       when "dsm.record.list" then record_list(params)
       when "wim.item.update" then update(params)
       when "wim.item.list" then view_rows(params["store"])
       else Fake.error("the engine has no #{method}", code: -32_601)
+      end
+    end
+
+    # dsm schema list --store --json: the store's schemas, dependency order
+    def schema_list(store)
+      declared = DECLARED.fetch(store) { return Fake.failed("dsm: no store #{store}", exit: 64) }
+      addresses = ["anfs/record", "anfs/item", "anfs/document", *declared.keys.reject { it == "anfs/item" }]
+      addresses.map do |a|
+        { "schema" => a, "version" => SCHEMAS.dig(a, "version"), "kinds" => SCHEMAS.dig(a, "kinds"), "status" => "ok",
+          "how" => a.start_with?("anfs/") && %w[anfs/record anfs/item anfs/document].include?(a) ? "core" : "declared",
+          "source" => "anfs/kernel", "dir" => SCHEMA_DIRS[a], "hash" => @hashes.fetch(a),
+          "declared" => declared.fetch(a, {}) }
+      end
+    end
+
+    # dsm schema show <address> [--store] --json: the schema's own; with a store, a type as it
+    # applies it (its states, moves, validates the store's)
+    def schema_show(address, store)
+      show = SCHEMAS.fetch(address) { return Fake.failed("dsm: no schema #{address}", exit: 1) }
+      return show unless store
+
+      over = DECLARED.fetch(store, {}).fetch(address, {})
+      show.merge(over.slice("states", "moves", "validates", "tags", "default_state"))
+    end
+
+    # dsm doc list --front-matter --json: the store's documents, each its front matter whole
+    def doc_list(params)
+      store = params["store"]
+      docs = DOCS.fetch(store, []) + REPORTS.fetch(store, [])
+      kinds = params["kind"]&.split(",")
+      docs = docs.select { kinds.include?(it["kind"]) } if kinds
+      docs.map do |f|
+        { "file" => "/t/#{store}/docs/#{f["id"]}.md", "kind" => f["kind"], "title" => f["title"],
+          "url" => "https://t/#{store}/docs/#{f["id"]}", "updated" => f["created_at"], "fields" => f }
       end
     end
 

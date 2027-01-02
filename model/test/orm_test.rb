@@ -6,38 +6,41 @@ require_relative "store_helper"
 # the built class's attributes, validations, queries, associations and writes, over the gateway
 module StoreTest
   class SchemaTest < Minitest::Test
-    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE, DOCUMENT_TYPE, parts: %w[unit])
+    def schema
+      Anfs::Model::Quire::Schema.new(*SCHEMAS.values_at("anfs/record", "anfs/item", "anfs/document", "anfs/unit"))
+    end
 
-    def test_the_kind_its_fields_lists_and_associations_come_from_the_item_type
+    def test_the_kind_its_fields_lists_and_associations_come_from_the_item_schema
       kind = schema.kind(:item)
       assert_equal %w[items id], [kind.plural, kind.key]
       assert_equal ITEM_TYPE["fields"], kind.fields.keys
-      assert_equal %w[plan bug idea task], kind.kinds
+      assert_equal %w[plan bug idea task epic], kind.kinds
       assert_equal %w[draft ready done dropped], kind.states
       assert_equal "item", kind.discriminator
-      assert_equal([%w[unit_id unit belongs_to unit], %w[blocked_by_ids blocked_by has_many_by_ids item],
+      assert_equal([%w[unit_id unit belongs_to unit], %w[epic_id epic belongs_to item],
+                    %w[parent_id parent belongs_to item], %w[blocked_by_ids blocked_by has_many_by_ids item],
                     %w[external_blocked_by external_blocked_by has_many_by_ids item]],
                    kind.associations.map { [it.field, it.name, it.macro.to_s, it.class_name] },
-                   "unit_id names Quire's document of kind unit (class_name: document, kind: unit): the unit model")
+                   "unit_id names a document of kind unit (class_name: document, kind: unit): anfs/unit's class")
       assert_nil kind.field("unit_id").association.target_kind
       assert_nil kind.field("refs").association, "refs is polymorphic: no association yet"
     end
 
     def test_the_association_keys_are_rails_and_nothing_else
       type = JSON.parse(JSON.generate(ITEM_TYPE))
-      type["schema"]["properties"]["unit_id"]["x-quire-association"]["macro"] = "belongs_to"
-      error = assert_raises(ArgumentError) { Anfs::Model::Quire::Schema.new(type) }
-      assert_match(/item.unit_id: x-quire-association takes class_name, inverse_of, name, external, polymorphic, /,
+      type["schema"]["properties"]["unit_id"]["x-anfs-association"]["macro"] = "belongs_to"
+      error = assert_raises(ArgumentError) { Anfs::Model::Quire::Schema.new(SCHEMAS["anfs/record"], type) }
+      assert_match(/item.unit_id: x-anfs-association takes class_name, inverse_of, name, external, polymorphic, /,
                    error.message)
       assert_match(/not macro\z/, error.message)
     end
 
-    def test_its_digest_is_the_types
+    def test_its_digest_is_its_schemas_keys
       one = Anfs::Model::Quire::Schema.new(ITEM_TYPE)
       assert_equal one.digest, Anfs::Model::Quire::Schema.new(JSON.parse(JSON.generate(ITEM_TYPE))).digest
-      other = JSON.parse(JSON.generate(ITEM_TYPE)).merge("version" => 2)
+      other = JSON.parse(JSON.generate(ITEM_TYPE)).merge("version" => "2.0.0")
       refute_equal one.digest, Anfs::Model::Quire::Schema.new(other).digest
-      refute_equal one.digest, schema.digest, "the document type's too"
+      refute_equal one.digest, schema.digest, "the other schemas' too"
     end
   end
 

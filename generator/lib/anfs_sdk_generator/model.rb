@@ -33,7 +33,8 @@ module AnfsSdkGenerator
     # The names Anfs:: has already (the SDK, the ui-kit, the ui): a noun of one of these stays
     # Anfs::Model::<Tool>::<Noun> only (the ui-kit's tests hold it so)
     TAKEN = %w[
-      Catalog Clock Collections Kind Kinds Model Plugin Plugins Request Result SDK Store UIKit
+      Adr Catalog Clock Collections Context Document Item Kind Kinds Model Plugin Plugins Record Release
+      Report Request Result SDK Store UIKit Unit
     ].freeze
 
     # The params that say how, never what: no filter, no scope

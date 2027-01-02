@@ -23,7 +23,8 @@ names a stack tool.
   never edit it, change a template or the schema and run `bin/generate`.
 
 - `model/`: the gem `anfs-model` (anfs-sbfx0): `lib/anfs/model/` its runtime by hand (Base,
-  Relation, the overrides), `lib/anfs/model/generated/` generated from the schema
+  Relation, the overrides; a store's schema classes, built at load from dsm's schemas: `schemas.rb`,
+  `catalog.rb`, `registry.rb`, `quire/`), `lib/anfs/model/generated/` generated from the schema
   (`generator/lib/anfs_sdk_generator/model.rb`, `templates/model/`) and checked in. Its bundle is
   the machine's gems (`bundle install --local`): activemodel and the SDK at `../ruby`.
 

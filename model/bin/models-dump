@@ -1,35 +1,40 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# robin's quire models dump (keel, anfs-klmu0 Q8): the classes a store's document types build, written
-# out as Ruby to stdout (their attributes, associations with their macros, validations, what the
-# view derives), marked generated: for reading, never edited or loaded.
+# The models of a store's schemas written out (keel, anfs-klmu0 Q8; beret Q6: a generated copy
+# only to read): the classes its schemas build at load (Anfs::Item, Anfs::Report, ...: their
+# attributes, delegated types, associations with their macros, validations, what the reads
+# derive), as Ruby to stdout, marked generated: for reading, never edited or loaded.
 #
-#   bin/models-dump [--store <name>]       the types of a store (its id, wsm repository id or
+#   bin/models-dump [--store <name>]       the schemas of a store (its id, wsm repository id or
 #                                          label; none: the current directory's), through anfs rpc
-#   bin/models-dump --type <file>... [--store <id>]
-#                                          types read already, the item's first (wim type show
-#                                          --json, wim type show document --json), no call
+#   bin/models-dump --schema <file>... [--store <id>]
+#                                          schemas read already (dsm schema show <address> --json
+#                                          each, the record's first), no call
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "json"
 require "anfs/model"
 
 store = nil
-types = []
+schemas = []
 args = ARGV.dup
 until args.empty?
   case (arg = args.shift)
   when "--store" then store = args.shift
-  when "--type" then types << JSON.parse(File.read(args.shift))
+  when "--schema" then schemas << JSON.parse(File.read(args.shift))
   when "-h", "--help"
     puts File.read(__FILE__).lines.grep(/^#( |$)/).drop(1).map { it.sub(/^# ?/, "") }.join
     exit 0
   else
-    warn "models-dump: unknown argument #{arg} (--store <name>, --type <file>)"
+    warn "models-dump: unknown argument #{arg} (--store <name>, --schema <file>)"
     exit 64
   end
 end
 
-registry = Anfs::Model::Registry.new(store: store || ("local" if types.any?), item_type: (types unless types.empty?))
+values = schemas.select { it["depends"] == ["anfs/record"] }.to_h { [it["type"], it] } unless schemas.empty?
+registry = Anfs::Model::Registry.new(store: store || (if schemas.any?
+                                                        "local"
+                                                      end), schemas: (schemas unless schemas.empty?),
+                                     values:)
 puts Anfs::Model::Quire::ModelsDump.call(registry)

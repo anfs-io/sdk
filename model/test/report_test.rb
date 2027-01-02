@@ -2,26 +2,34 @@
 
 require_relative "store_helper"
 
-# The report (Quire 3's document of kind report, scholar anfs-9w5zq; treasure, anfs-ax51s): a kind
-# of the store's document type (wim.type.show document) built beside the unit, read through rsm's
-# view (dsm.record.list {view: rsm}: rsm report list's rows); its item_ids an association whose
-# inverse is item.reports (the type's documents, from the kind: its reports); written by rsm
-# alone, so read only
+# The report (anfs/report, scholar anfs-9w5zq; treasure, anfs-ax51s; beret Decided 25): a schema
+# built on anfs/document, its class Anfs::Report (a delegate of the document: its own fields, the
+# document's delegated), read through rsm's view (dsm.record.list {view: rsm}: rsm report list's
+# rows); its item_ids an association whose inverse is item.reports (the document's inverse,
+# named after the schema); written by rsm alone, so read only
 module StoreTest
   class ReportSchemaTest < Minitest::Test
-    def schema = Anfs::Model::Quire::Schema.new(ITEM_TYPE, DOCUMENT_TYPE, parts: Anfs::Model::Gateway::PARTS)
-
-    def report_fields
-      DOCUMENT_TYPE["schema"]["properties"].select { |_, p| (p["x-quire-kinds"] || ["report"]).include?("report") }.keys
+    def schema
+      Anfs::Model::Quire::Schema.new(*SCHEMAS.values_at("anfs/record", "anfs/item", "anfs/document", "anfs/unit",
+                                                        "anfs/report"))
     end
 
-    def test_a_kind_of_the_document_type_and_the_inverse_named_for_it
+    def report_fields
+      SCHEMAS["anfs/report"]["schema"]["properties"].select do |_, p|
+        (p["x-anfs-kinds"] || ["report"]).include?("report")
+      end.keys
+    end
+
+    def test_a_schema_built_on_the_document_and_the_inverse_named_for_it
       report = schema.kind(:report)
-      assert_equal %w[item unit report], schema.kinds.keys
+      assert_equal %w[record item document unit report], schema.kinds.keys
       assert_equal %w[reports id], [report.plural, report.key]
       assert_equal report_fields, report.fields.keys
       assert_equal [%w[report], []], [report.kinds, report.states], "a snapshot: no lifecycle"
       assert_equal %w[type kind], report.required
+      assert_equal "anfs/report", report.address
+      assert_includes report.own, "window_to_at"
+      refute_includes report.own, "title", "the record's: delegated"
       assert_equal "document", report.discriminator
       assert_equal([%w[added_item_ids added_items has_many_by_ids item],
                     %w[child_report_ids child_report_ids has_many_by_ids report],
@@ -74,7 +82,7 @@ module StoreTest
 
     def test_a_rollups_child_reports_are_global_ids_into_their_stores
       ids = report.find("anfs-rrrr2").child_report_ids
-      assert_equal ["gid://otherstor1/Report/rws-rrrr9"], ids.map(&:to_s)
+      assert_equal ["gid://otherstor1/Anfs::Report/rws-rrrr9"], ids.map(&:to_s)
     end
 
     def test_a_report_that_names_no_store_is_still_the_stores_it_is_read_from
@@ -82,7 +90,7 @@ module StoreTest
       assert_equal "otherstor1", r.store_id, "the store it was read from, never its store_id field"
       assert_nil r["store_id"]
       assert_equal ["Summary", []], [r.title, r.done_items.to_a]
-      assert_equal "gid://otherstor1/Report/rws-rrrr9", r.to_gid.to_s
+      assert_equal "gid://otherstor1/Anfs::Report/rws-rrrr9", r.to_gid.to_s
     end
 
     def test_a_report_is_read_only

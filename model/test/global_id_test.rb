@@ -9,7 +9,7 @@ module StoreTest
   class GlobalIdTest < Case
     def test_an_external_entry_is_a_global_id_resolved_through_the_store
       gids = @item.find("anfs-aaaa3").external_blocked_by
-      assert_equal %w[gid://otherstor1/Item/rws-bbbb1 gid://zz9zz9zz9z/Item/lgat-0abc], gids.map(&:to_s)
+      assert_equal %w[gid://otherstor1/Anfs::Item/rws-bbbb1 gid://zz9zz9zz9z/Anfs::Item/lgat-0abc], gids.map(&:to_s)
       assert(gids.all?(GlobalID))
       assert_equal "Theirs", gids.first.find.title
       assert_equal "Theirs", GlobalID::Locator.locate(gids.first).title
@@ -26,10 +26,10 @@ module StoreTest
     def test_a_record_is_its_global_id_and_back
       theirs = @item.in("other").find("rws-bbbb1")
       gid = theirs.to_global_id
-      assert_equal "gid://otherstor1/Item/rws-bbbb1", gid.to_s
+      assert_equal "gid://otherstor1/Anfs::Item/rws-bbbb1", gid.to_s
       assert_equal theirs, GlobalID::Locator.locate(gid)
       assert_equal theirs, GlobalID::Locator.locate(theirs.to_gid_param), "its param form"
-      missing = GlobalID.parse("gid://otherstor1/Item/rws-none1")
+      missing = GlobalID.parse("gid://otherstor1/Anfs::Item/rws-none1")
       assert_raises(Anfs::Model::RecordNotFound) { missing.find! }
       assert_raises(Anfs::Model::RecordNotFound) { missing.find } # a store that is here: locate raises, as Rails'
       assert_raises(GlobalID::Locator::RecordNotFound) { GlobalID::Locator.fetch(missing) }
@@ -38,14 +38,14 @@ module StoreTest
     def test_an_external_field_takes_global_ids_records_and_their_text_and_keeps_pairs
       item = @item.find("anfs-aaaa1")
       theirs = @item.in("other").find("rws-bbbb2")
-      item.external_blocked_by = [theirs, "gid://zz9zz9zz9z/Item/lgat-0abc"]
+      item.external_blocked_by = [theirs, "gid://zz9zz9zz9z/Anfs::Item/lgat-0abc"]
       assert_equal [{ "store_id" => "otherstor1", "record_id" => "rws-bbbb2" },
                     { "store_id" => "zz9zz9zz9z", "record_id" => "lgat-0abc" }], item.disk_value(:external_blocked_by)
       assert item.valid?, item.errors.full_messages.inspect
-      item.external_blocked_by << GlobalID.parse("gid://otherstor1/Item/rws-bbbb1")
+      item.external_blocked_by << GlobalID.parse("gid://otherstor1/Anfs::Item/rws-bbbb1")
       assert item.changed?, "a GlobalID added in place is a change"
       assert_equal ["anfs-aaaa3"], @item.where(external_blocked_by: @item.in("other").find("rws-bbbb1")).pluck(:id)
-      assert_equal ["anfs-aaaa3"], @item.where(external_blocked_by: GlobalID.parse("gid://otherstor1/Item/rws-bbbb1"))
+      assert_equal ["anfs-aaaa3"], @item.where(external_blocked_by: GlobalID.parse("gid://otherstor1/Anfs::Item/rws-bbbb1"))
                                         .pluck(:id)
     end
 
@@ -61,7 +61,7 @@ module StoreTest
 
     def test_what_was_located_is_forgotten_on_a_new_request_and_a_write
       @item.where(id: "anfs-aaaa3").preload(:external_blocked_by).to_a
-      gid = GlobalID.parse("gid://otherstor1/Item/rws-bbbb1")
+      gid = GlobalID.parse("gid://otherstor1/Anfs::Item/rws-bbbb1")
       assert_equal([], calls { gid.find })
       @registry.reset!
       assert_equal(["dsm.record.list"], calls { gid.find })
@@ -69,8 +69,8 @@ module StoreTest
 
     def test_a_store_id_no_registry_has_reads_unresolved_and_another_app_is_globalids
       Anfs::Model::Registry.current = nil
-      assert_nil GlobalID.parse("gid://otherstor1/Item/rws-bbbb1").find
-      assert_raises(Anfs::Model::StoreNotReachable) { GlobalID.parse("gid://otherstor1/Item/rws-bbbb1").find! }
+      assert_nil GlobalID.parse("gid://otherstor1/Anfs::Item/rws-bbbb1").find
+      assert_raises(Anfs::Model::StoreNotReachable) { GlobalID.parse("gid://otherstor1/Anfs::Item/rws-bbbb1").find! }
     end
   end
 end

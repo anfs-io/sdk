@@ -35,7 +35,7 @@ module StoreTest
 
   class RelationClassTest < Case
     def test_each_model_has_its_relation_class_named_as_rails
-      assert_equal "Item::Relation", @item.all.class.name
+      assert_equal "Anfs::Item::Relation", @item.all.class.name
       assert_same @item.relation_class, @item::Relation
       assert_same @item.relation_class, @registry.models::Item::Relation
       assert_equal Anfs::Model::Quire::Relation, @item::Relation.superclass
@@ -43,15 +43,15 @@ module StoreTest
     end
 
     def test_every_relation_of_a_model_is_its_class_and_inspect_reads_its_name
-      assert_equal "Item::Relation", @item.find("anfs-aaaa3").blocked_by.class.name, "an association's"
-      assert_equal "Item::Relation", @item.in("other").order(:id).limit(1).class.name
-      assert_match(/\A#<Item::Relation \["anfs-aaaa1"\]>\z/, @item.where(id: "anfs-aaaa1").inspect)
+      assert_equal "Anfs::Item::Relation", @item.find("anfs-aaaa3").blocked_by.class.name, "an association's"
+      assert_equal "Anfs::Item::Relation", @item.in("other").order(:id).limit(1).class.name
+      assert_match(/\A#<Anfs::Item::Relation \["anfs-aaaa1"\]>\z/, @item.where(id: "anfs-aaaa1").inspect)
     end
 
     def test_a_scope_is_a_method_of_the_named_class
       @item.scope :dsm, -> { where(unit: "dsm") }
       assert_includes @item::Relation.public_instance_methods(false), :dsm
-      assert_equal "Item::Relation", @item.dsm.class.name
+      assert_equal "Anfs::Item::Relation", @item.dsm.class.name
       assert_equal %w[anfs-aaaa1 anfs-aaaa2], @item.dsm.order(:id).pluck(:id)
     end
   end
@@ -64,7 +64,7 @@ module StoreTest
     end
 
     def test_a_method_of_the_model_answers_through_the_relation
-      assert_equal "Item", @item.ready_for_me.name
+      assert_equal "Anfs::Item", @item.ready_for_me.name
       assert_equal @item.model_name, @item.where(state: "ready").model_name
       assert_equal "id", @item.all.primary_key
     end
@@ -83,7 +83,7 @@ module StoreTest
 
     def test_a_class_method_runs_under_the_relations_scope
       rel = @item.where(unit: "ui").next_up
-      assert_equal "Item::Relation", rel.class.name
+      assert_equal "Anfs::Item::Relation", rel.class.name
       assert_equal({ "unit_id" => "ui", "state" => "ready" }, rel.conditions)
       assert_equal 5, rel.limit_value
       assert_equal ["anfs-aaaa3"], rel.pluck(:id)
@@ -110,13 +110,13 @@ module StoreTest
       end
       refute rel.respond_to?(:nope)
       refute rel.respond_to?(:scope_key), "a private class method is not the relation's"
-      assert_equal "Item", rel.method(:name).call
+      assert_equal "Anfs::Item", rel.method(:name).call
     end
 
     def test_an_unknown_method_raises_naming_the_relation
       e = assert_raises(NoMethodError) { @item.where(state: "ready").nope }
       assert_equal :nope, e.name
-      assert_match(/undefined method 'nope' for an instance of Item::Relation/, e.message)
+      assert_match(/undefined method 'nope' for an instance of Anfs::Item::Relation/, e.message)
     end
   end
 
