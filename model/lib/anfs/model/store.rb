@@ -17,7 +17,7 @@ module Anfs
     # Its rules (dsm store list|show --json's rules, dsm index --json's; dsm help stores), with no
     # registry too: built from a store's facts, kept by its id until their version moves
     #
-    #   store = Store.load(row, item_type: type)        # dsm store list's row (or show's), dsm schema show anfs/item --store's
+    #   store = Store.load(row, item_type: type)        # store list's row, schema show anfs/item --store's
     #   store.record_for("items/anfs-x1y2-a-title.md")  # => #<data Record kind="items", id="anfs-x1y2", ...>
     #   store.path_for("anfs-x1y2", slug: "a-title")    # => "items/anfs-x1y2-a-title.md"
     #   store.ref?("anfs-x1y2")                         # an id by the store's grammar

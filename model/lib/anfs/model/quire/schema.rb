@@ -109,7 +109,10 @@ module Anfs
           @values = values
           @digest = Digest::SHA256.hexdigest(@definitions.map(&:key).join("\n"))[0, 16]
           @by_address = @definitions.to_h { [it.address, it] }
-          @kinds = @definitions.select(&:class?).to_h { [it.name, build_kind(it)] }
+          # the item type's first (a page's workflow reads its fields: kinds.values.first), then
+          # dependency order
+          classes = @definitions.select(&:class?).partition { it.type_schema? && it.type == "item" }.flatten
+          @kinds = classes.to_h { [it.name, build_kind(it)] }
         end
 
         def kind(name) = @kinds.fetch(name.to_s)

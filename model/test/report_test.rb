@@ -22,7 +22,7 @@ module StoreTest
 
     def test_a_schema_built_on_the_document_and_the_inverse_named_for_it
       report = schema.kind(:report)
-      assert_equal %w[record item document unit report], schema.kinds.keys
+      assert_equal %w[item record document unit report], schema.kinds.keys, "the item type first: a workflow reads it"
       assert_equal %w[reports id], [report.plural, report.key]
       assert_equal report_fields, report.fields.keys
       assert_equal [%w[report], []], [report.kinds, report.states], "a snapshot: no lifecycle"
