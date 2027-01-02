@@ -32,7 +32,7 @@ module Anfs
   #       r.is(:item_id) { |id| r.patch { plugin_act("state", id) } }   # PATCH /items/:id, a job
   #     end
   #     action("state") do |params, anfs|                                           # nil: 422
-  #       anfs.wim.item.update(id: params["subject"], assignment: ["state=#{params["state"]}"])
+  #       anfs.dsm.item.update(id: params["subject"], assignment: ["state=#{params["state"]}"])
   #     end
   #     banner { Anfs::Banner.new(key: "items-stale", text: "...", href: "/items", tone: :warn) }  # or nil
   #     branch("units") { |r| r.get(:unit) { |unit| plugin_page(unit, ...) } }   # /units/...
@@ -64,7 +64,7 @@ module Anfs
   # and views/ (reloaded in development, as are plugin.rb and lib/: Plugins#refresh), public/
   # (served at /plugins/<name>/: index.js and
   # plugin.css, added to every page when there), test/. A plugin brings no gems: it uses the ui's.
-  # Its routes run in the app (plugin_page, plugin, request); read { |anfs| anfs.wim.item.list(...) } is
+  # Its routes run in the app (plugin_page, plugin, request); read { |anfs| anfs.dsm.item.list(...) } is
   # a method's result through the toolkit API (any shape: the SDK's typed methods; a stack tool's by
   # name, read("tool.group.verb", key: value)); a write is a route of its own (PATCH, POST, DELETE on
   # the resource) that calls plugin_act(verb, subject): the action's request runs as a job (its page
@@ -153,7 +153,7 @@ module Anfs
     def action(verb, &block) = (@actions[verb.to_s] = block)
 
     # A method's result through the toolkit API (Anfs::Result: rows is the value, any shape), kept
-    # READ_TTL seconds under the request: a typed method (read { |anfs| anfs.wim.item.list(store:) }), or
+    # READ_TTL seconds under the request: a typed method (read { |anfs| anfs.dsm.item.list(store:) }), or
     # any by name (read("tool.group.verb", key: value): a stack tool's)
     def read(method = nil, params = {}, &)
       request = @rpc.request(method, params, &) or raise Error, "#{name}: a read that makes no request"
@@ -161,7 +161,7 @@ module Anfs
     end
 
     # A read as read's, asked of the tool now and never kept: for what a plugin keeps itself, by
-    # a version of its own (wim's lists, by their store's), which a cached read could answer from
+    # a version of its own (dsm's items lists, by their store's), which a cached read could answer from
     # before the version moved. Nothing else the cache holds is forgotten (changed! forgets it all)
     def read_now(method = nil, params = {}, &)
       request = @rpc.request(method, params, &) or raise Error, "#{name}: a read that makes no request"
@@ -170,7 +170,8 @@ module Anfs
 
     # Reads at once, each block a typed call as read's: their results in order (Anfs::Concurrent),
     # the page waiting for the slowest, not their sum
-    #   show, graph = plugin.read_all(->(anfs) { anfs.wim.item.show(ref: id) }, ->(anfs) { anfs.wim.graph.show(id:) })
+    #   show, graph = plugin.read_all(->(anfs) { anfs.dsm.item.show(ref: id) },
+    #                                 ->(anfs) { anfs.dsm.item.graph.show(id_arg: id) })
     def read_all(*calls) = Concurrent.map(calls) { |call| read(&call) }
 
     # Forget what was read: a command run from here has changed something (its counts, and the

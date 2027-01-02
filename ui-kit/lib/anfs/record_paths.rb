@@ -21,7 +21,7 @@ module Anfs
   # model_name (an ActiveModel model) is placed by its route_key and to_param.
   #
   # A path a plugin already declares under the same name is left to it: one that does more than
-  # place a path (wim's item and unit, dsm's doc and notice carry a record to its store's space).
+  # place a path (dsm's item, unit, doc and notice carry a record to its store's space).
   module RecordPaths
     # A record's route key (its kind's name, the collection) and its param (its id in the path)
     Name = Data.define(:route_key, :param)

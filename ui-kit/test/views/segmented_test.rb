@@ -22,10 +22,10 @@ class SegmentedTest < UiTest
   end
 
   test "an Empty says what is empty and what to do, with its action" do
-    html = Views::Empty.new(title: "No open item", description: "wim create adds one.").call { "Clear" }
+    html = Views::Empty.new(title: "No open item", description: "dsm item create adds one.").call { "Clear" }
     assert_match(/data-slot="empty"/, html)
     assert_includes html, "No open item"
-    assert_includes html, "wim create adds one."
+    assert_includes html, "dsm item create adds one."
     assert_includes html, ">Clear<"
     compact = Views::Empty.new(title: "None", compact: true, class: "x-none").call
     assert_match(/class="[^"]*empty-state items-start[^"]*x-none/, compact)

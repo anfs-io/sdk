@@ -267,7 +267,7 @@
     background: color-mix(in oklab, var(--bg) 40%, var(--surface)); box-shadow: inset 0 -1px var(--line); }
 }
 
-/* A record's page with a side panel (.pane-layout: wim's item, dsm's notice; anfs-0326r) on a wide
+/* A record's page with a side panel (.pane-layout: dsm's item and notice; anfs-0326r) on a wide
    desktop (64rem, where the panel sits beside the record): an app shell as the filter pages' above.
    The page stays put, the top bar, the rail and what sits above the layout (the tabs, the crumbs)
    fixed, and each of the layout's children (the record, its side panel) is a pane that scrolls on its

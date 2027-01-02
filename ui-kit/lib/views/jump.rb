@@ -5,7 +5,7 @@ module Views
   # top bar's box. What is typed is the search plugin's (dsm's search, over the store and those above
   # it): its page answers this frame (`jump`) with its results grouped by kind, each a link; arrows
   # move, Enter opens, Esc closes; Enter with nothing chosen opens the search page. A page's own
-  # commands (elements in its main marked data-jump-command="<label>", wim's for the selected row)
+  # commands (elements in its main marked data-jump-command="<label>", the items list's for the selected row)
   # are the first group while a row is selected: choosing one clicks it. / stays the page's filter.
   #
   # search: the plugin's (Anfs::Plugin#search: path, label), nil for none (the commands alone)

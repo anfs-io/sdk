@@ -110,13 +110,13 @@ class ReadCacheTest < UiTest
     rpc.cached { it.wsm.space.show(space: "anfs") }
     rpc.models.wsm.space.show(space: "anfs")
     assert_equal 1, rpc.calls.size
-    rpc.call_streaming(rpc.request { it.wim.item.update(id: "anfs-x", assignment: ["state=done"]) }) { nil }
+    rpc.call_streaming(rpc.request { it.dsm.item.update(id: "anfs-x", assignment: ["state=done"]) }) { nil }
     rpc.cached { it.wsm.space.show(space: "anfs") }
 
     assert_equal %w[wsm.space.show wsm.space.show], rpc.calls.map(&:first)
   end
 
-  # wim's lists keep their own by the store's version: a version move read the list again by
+  # dsm's items lists keep their own by the store's version: a version move read the list again by
   # forgetting the client's every read (changed!), so the next page asked every tool again (harvest,
   # anfs-qypns: a space's page 10 s cold)
   test "a plugin's read_now asks the tool each time, keeps nothing and forgets nothing" do
@@ -124,10 +124,10 @@ class ReadCacheTest < UiTest
     plugin = Anfs::Plugin.new("items", label: "Items", dir: __dir__, rpc:)
 
     plugin.read { it.wsm.space.show(space: "anfs") }
-    2.times { assert plugin.read_now { it.wim.item.list(store: "anfs/docs") }.ok? }
+    2.times { assert plugin.read_now { it.dsm.item.list(store: "anfs/docs") }.ok? }
     plugin.read { it.wsm.space.show(space: "anfs") }
 
-    assert_equal %w[wsm.space.show wim.item.list wim.item.list], rpc.calls.map(&:first)
+    assert_equal %w[wsm.space.show dsm.item.list dsm.item.list], rpc.calls.map(&:first)
   end
 
   # After `fleet leave` in a terminal the fleet's ui showed the fleet for STALE_TTL: the read again

@@ -27,7 +27,7 @@ module Anfs
       end
     end
 
-    # A group of figures on an organisation's Home (dill anfs-l3ntf: wim's Items, its stats now):
+    # A group of figures on an organisation's Home (dill anfs-l3ntf: dsm's Items, its stats now):
     # label, the page it links to, and a block given the organisation's name answering Figures,
     # most telling first (none: the group is not shown)
     def figures(label, path, &rows) = figure_groups << Plugin::Figures.new(label:, path:, rows:)

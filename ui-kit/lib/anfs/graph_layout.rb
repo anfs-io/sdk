@@ -24,7 +24,7 @@
 
 module Anfs
   # Where the item graph's cards and edges go (Views::GraphMap draws them): the open items as
-  # columns of distance (a node's step, wim's depth: the longest chain of open items before it; 0
+  # columns of distance (a node's step, dsm's depth: the longest chain of open items before it; 0
   # can start now), each chain of dependent items in its own band of rows, so unrelated chains never
   # interleave (the recommended item's chain first); a fork reserves rows for its children side by
   # side; an edge a cubic curve from a card's right edge to the next card's left, one that skips a
