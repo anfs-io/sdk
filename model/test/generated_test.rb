@@ -26,7 +26,7 @@ module ModelTest
         refute held && held < Anfs::Model::Base, "Anfs::#{name} is a schema's class, never a tool's model"
       end
       assert Anfs::Model::Wim.const_defined?(:Item, false)
-      assert Anfs::Model::Cxm.const_defined?(:Context, false)
+      assert Anfs::Model::Dsm.const_defined?(:Record, false)
     end
 
     def test_a_noun_two_tools_have_or_anfs_has_stays_namespaced
