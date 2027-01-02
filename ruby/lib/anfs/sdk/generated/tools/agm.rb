@@ -2888,7 +2888,7 @@ module Anfs
           # worktree is named for it: its label (kernel), its organisation's name for an
           # organisation's default source (rjayroach). With no repo: anfs/kernel.
           #
-          # --item names the job for its item (wim show: an id or an alias): every
+          # --item names the job for its item (dsm item show: an id or an alias): every
           # argument is then a repo, and the job is <alias>-<word>, the item's first
           # alias and --name's word (-i asks for it); without a word the alias alone,
           # <alias>-2 and on when that is taken. The item is recorded (.job.yml, list,
@@ -2902,8 +2902,8 @@ module Anfs
           # @param dry_run [Boolean] Print the plan: the job's directory and number, each worktree and branch;
           #   make nothing
           # @param from [String, Numeric] Cut the branches from REF (REF)
-          # @param item [String, Numeric] The item the job is for (wim show): it names the job, and its commits'
-          #   Dsm-Item: (id)
+          # @param item [String, Numeric] The item the job is for (dsm item show): it names the job, and its
+          #   commits' Dsm-Item: (id)
           # @param name [String, Numeric] With --item: the word after the item's alias (venture-workflow) (word)
           # @param space [String, Numeric] The space it pins (default: the item's store's, else ANFS_SPACE, else
           #   the current directory's) (space)
@@ -2946,7 +2946,7 @@ module Anfs
           # in the job (agm sandbox show), a headless session of its is not ended,
           # a shell or any process is in its directory or scratch (the person's
           # sandbox among them), or it has test VMs. item, the item the job is for
-          # (wim show: an id or an alias; item= takes it off). -n prints the plan and
+          # (dsm item show: an id or an alias; item= takes it off). -n prints the plan and
           # changes nothing
           #
           # Method agm.job.update (agm job update; aliases: set). Grant: write. Package: anfs/agm.

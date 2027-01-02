@@ -6588,7 +6588,7 @@ module Anfs
           # state: "ready"), item.unit, item.blocked_by, store.reports), loaded at start
           # so its classes (Anfs::Item, Anfs::Report) are there; registry, rpc, app,
           # reload! and help. Read only: a write (a model's save, a write call) is
-          # refused unless --write, which sends it to its tool (wim, dsm: a commit to
+          # refused unless --write, which sends it to its tool (dsm: a commit to
           # the store). The history is in the ui's state
           #
           # Method anfs.ui.shell (anfs ui shell). Grant: terminal (it needs a person at a terminal: raises

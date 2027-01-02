@@ -23125,7 +23125,7 @@
       "x-anfs-write-if": "follow"
     },
     {
-      "description": "IRB with what the ui loads (the SDK, the models, the installed plugins, its\nclient of the toolkit API), run on the service's Ruby and bundle with the\nplugins it loads (containers/ui/bin/console). SPACE (a space path or id;\ndefault: ANFS_SPACE, else the current directory's) is what its helpers open\nby default: space, the space; store, its store's models (store.items.where(\nstate: \"ready\"), item.unit, item.blocked_by, store.reports), loaded at start\nso its classes (Anfs::Item, Anfs::Report) are there; registry, rpc, app,\nreload! and help. Read only: a write (a model's save, a write call) is\nrefused unless --write, which sends it to its tool (wim, dsm: a commit to\nthe store). The history is in the ui's state",
+      "description": "IRB with what the ui loads (the SDK, the models, the installed plugins, its\nclient of the toolkit API), run on the service's Ruby and bundle with the\nplugins it loads (containers/ui/bin/console). SPACE (a space path or id;\ndefault: ANFS_SPACE, else the current directory's) is what its helpers open\nby default: space, the space; store, its store's models (store.items.where(\nstate: \"ready\"), item.unit, item.blocked_by, store.reports), loaded at start\nso its classes (Anfs::Item, Anfs::Report) are there; registry, rpc, app,\nreload! and help. Read only: a write (a model's save, a write call) is\nrefused unless --write, which sends it to its tool (dsm: a commit to\nthe store). The history is in the ui's state",
       "name": "anfs.ui.shell",
       "paramStructure": "by-name",
       "params": [
@@ -76655,7 +76655,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "The branches are cut from REF (default: each repo's main). A repo is a source,\nby its id (anfs/kernel, rjayroach/anfs) or by its label alone when one source\nhas it (kernel), or a repository an installed space clones (docs). A source's\nworktree is named for it: its label (kernel), its organisation's name for an\norganisation's default source (rjayroach). With no repo: anfs/kernel.\n\n--item names the job for its item (wim show: an id or an alias): every\nargument is then a repo, and the job is <alias>-<word>, the item's first\nalias and --name's word (-i asks for it); without a word the alias alone,\n<alias>-2 and on when that is taken. The item is recorded (.job.yml, list,\nshow), and each commit in the job's worktrees that names no item gets its\nDsm-Item: (agm's commit-msg check). -n prints the plan (the directory, each\nworktree and branch) and makes nothing",
+      "description": "The branches are cut from REF (default: each repo's main). A repo is a source,\nby its id (anfs/kernel, rjayroach/anfs) or by its label alone when one source\nhas it (kernel), or a repository an installed space clones (docs). A source's\nworktree is named for it: its label (kernel), its organisation's name for an\norganisation's default source (rjayroach). With no repo: anfs/kernel.\n\n--item names the job for its item (dsm item show: an id or an alias): every\nargument is then a repo, and the job is <alias>-<word>, the item's first\nalias and --name's word (-i asks for it); without a word the alias alone,\n<alias>-2 and on when that is taken. The item is recorded (.job.yml, list,\nshow), and each commit in the job's worktrees that names no item gets its\nDsm-Item: (agm's commit-msg check). -n prints the plan (the directory, each\nworktree and branch) and makes nothing",
       "name": "agm.job.create",
       "paramStructure": "by-name",
       "params": [
@@ -76685,7 +76685,7 @@
           "x-anfs-param": "value"
         },
         {
-          "description": "The item the job is for (wim show): it names the job, and its commits' Dsm-Item:",
+          "description": "The item the job is for (dsm item show): it names the job, and its commits' Dsm-Item:",
           "name": "item",
           "required": false,
           "schema": {
@@ -76816,7 +76816,7 @@
       "x-anfs-tool": "agm"
     },
     {
-      "description": "Each <field>=<value>: name, a new name for the job: each repo's branch\n(git branch -m), its worktree (git worktree move), the job's directory and\nits scratch move to it, and .job.yml says it; refused while an agent works\nin the job (agm sandbox show), a headless session of its is not ended,\na shell or any process is in its directory or scratch (the person's\nsandbox among them), or it has test VMs. item, the item the job is for\n(wim show: an id or an alias; item= takes it off). -n prints the plan and\nchanges nothing",
+      "description": "Each <field>=<value>: name, a new name for the job: each repo's branch\n(git branch -m), its worktree (git worktree move), the job's directory and\nits scratch move to it, and .job.yml says it; refused while an agent works\nin the job (agm sandbox show), a headless session of its is not ended,\na shell or any process is in its directory or scratch (the person's\nsandbox among them), or it has test VMs. item, the item the job is for\n(dsm item show: an id or an alias; item= takes it off). -n prints the plan and\nchanges nothing",
       "name": "agm.job.update",
       "paramStructure": "by-name",
       "params": [
@@ -89202,7 +89202,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "The source's ADRs (adr/, or store.yml's docs.adr; FORMAT.md 3); the\nunits' decisions (### D<n>.) are wim decision list's. --json adds ref (its\npath), kind (adr), path, line, by, supersedes, superseded_by and justifies\n(the standards it justifies).",
+      "description": "The source's ADRs (adr/, or store.yml's docs.adr; FORMAT.md 3); the\nunits' decisions (### D<n>.) are dsm document list --kind decision's. --json adds ref (its\npath), kind (adr), path, line, by, supersedes, superseded_by and justifies\n(the standards it justifies).",
       "name": "dsm.decision.list",
       "paramStructure": "by-name",
       "params": [
@@ -93969,7 +93969,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "A package's meta.dsm.view (its package.yml): its SQL over the index and the\nview whose rows dsm record list --view <tool> gives (FROM), named for the\npackage (anfs/wim's is wim); its kinds: the same SQL's view of another kind,\nnamed <package>.<kind> (wim.units). --json: tool, package, rows and file\n(the SQL's path).",
+      "description": "A package's meta.dsm.view (its package.yml): its SQL over the index and the\nview whose rows dsm record list --view <tool> gives (FROM), named for the\npackage (anfs/dsm's is dsm); its kinds: the same SQL's view of another kind,\nnamed <package>.<kind> (dsm.units). --json: tool, package, rows and file\n(the SQL's path).",
       "name": "dsm.view.list",
       "paramStructure": "by-name",
       "params": [
@@ -96368,7 +96368,7 @@
       "x-anfs-tool": "dsm"
     },
     {
-      "description": "--to 3.1 (FORMAT.md 11), on a format 3 store: the items' after_ids made\nblocked_by_ids and the items' and units' **Blocked by:** markers **Waiting\non:** (the one name map's 3.1 rows, format/names3.tsv; nothing else\nchanges), and format: \"3.1\". --to 3.2, on a 3.1 store: each document\nwritten before Quire 3 (type: <kind>) made Quire's document (type: document,\nkind: <kind>; its units are wim migrate's), and format: \"3.2\". --to 4, on\na 3.2 store (FORMAT.md 1): store.yml at its root (its id and settings, from\n.anfs/), every record, item or document, records/<id>-<slug>.md with its\nattachments and questions beside it (a record with no id given one, a unit's\nand a document's name its old one, each decision an id), created_at where a\nrecord has none (its first commit's), every reference and link rewritten; one\ncommit of the whole store (it must be clean), its trailers --item's and\n--trailer's; a step that fails puts the store back as it was. --to 5, on a 4\nstore: store.yml's schemas: from the kinds its records hold (each kind's\nschema in the catalog; anfs/unit when it holds units), a quire.yml's item: and document:\nmoved under schemas: anfs/item and anfs/document and the file removed, and\nformat: \"5\"; one commit (the store clean). Again: nothing to do. -n says\nwhat it would do.",
+      "description": "--to 3.1 (FORMAT.md 11), on a format 3 store: the items' after_ids made\nblocked_by_ids and the items' and units' **Blocked by:** markers **Waiting\non:** (the one name map's 3.1 rows, format/names3.tsv; nothing else\nchanges), and format: \"3.1\". --to 3.2, on a 3.1 store: each document\nwritten before Quire 3 (type: <kind>) made Quire's document (type: document,\nkind: <kind>; its units were wim's migrate's, retired), and format: \"3.2\". --to 4, on\na 3.2 store (FORMAT.md 1): store.yml at its root (its id and settings, from\n.anfs/), every record, item or document, records/<id>-<slug>.md with its\nattachments and questions beside it (a record with no id given one, a unit's\nand a document's name its old one, each decision an id), created_at where a\nrecord has none (its first commit's), every reference and link rewritten; one\ncommit of the whole store (it must be clean), its trailers --item's and\n--trailer's; a step that fails puts the store back as it was. --to 5, on a 4\nstore: store.yml's schemas: from the kinds its records hold (each kind's\nschema in the catalog; anfs/unit when it holds units), a quire.yml's item: and document:\nmoved under schemas: anfs/item and anfs/document and the file removed, and\nformat: \"5\"; one commit (the store clean). Again: nothing to do. -n says\nwhat it would do.",
       "name": "dsm.migrate",
       "paramStructure": "by-name",
       "params": [

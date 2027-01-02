@@ -15,13 +15,13 @@ Anfs::Model.client = Anfs.client(socket: true, grant: "write")   # default: Anfs
 
 Anfs::Space.where(organization: "anfs")          # wsm.space.list(spec: "anfs/"): a Relation
 Anfs::Space.find("anfs").children                # the spaces one segment under its path
-Wim = Anfs::Model::Wim
-Wim::Item.where(space: "anfs", state: "draft").order(:priority).limit(20)
-item = Wim::Item.find("anfs-x", space: "anfs")   # wim.item.show
+Dsm = Anfs::Model::Dsm
+Dsm::Item.where(space: "anfs", state: "draft").order(:priority).limit(20)
+item = Dsm::Item.find("anfs-x", space: "anfs")   # dsm.item.show
 item.state = "done"
-item.save                                        # wim.item.update id state=done: false and errors on a refusal
+item.save                                        # dsm.item.update id state=done: false and errors on a refusal
 Anfs::Package.find("anfs/git").upgrade           # another verb of its noun
-Wim::Item.create(space: "anfs", title: "Quote for acme", kind: "task", priority: 1)
+Dsm::Item.create(space: "anfs", title: "Quote for acme", kind: "task", priority: 1)
 ```
 
 ## The grammar

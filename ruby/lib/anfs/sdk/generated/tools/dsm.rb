@@ -354,7 +354,7 @@ module Anfs
         # on:** (the one name map's 3.1 rows, format/names3.tsv; nothing else
         # changes), and format: "3.1". --to 3.2, on a 3.1 store: each document
         # written before Quire 3 (type: <kind>) made Quire's document (type: document,
-        # kind: <kind>; its units are wim migrate's), and format: "3.2". --to 4, on
+        # kind: <kind>; its units were wim's migrate's, retired), and format: "3.2". --to 4, on
         # a 3.2 store (FORMAT.md 1): store.yml at its root (its id and settings, from
         # .anfs/), every record, item or document, records/<id>-<slug>.md with its
         # attachments and questions beside it (a record with no id given one, a unit's
@@ -2538,7 +2538,7 @@ module Anfs
           # The ADRs, newest first: DECISION DATE STATUS UNIT TITLE
           #
           # The source's ADRs (adr/, or store.yml's docs.adr; FORMAT.md 3); the
-          # units' decisions (### D<n>.) are wim decision list's. --json adds ref (its
+          # units' decisions (### D<n>.) are dsm document list --kind decision's. --json adds ref (its
           # path), kind (adr), path, line, by, supersedes, superseded_by and justifies
           # (the standards it justifies).
           #
@@ -3437,8 +3437,8 @@ module Anfs
           #
           # A package's meta.dsm.view (its package.yml): its SQL over the index and the
           # view whose rows dsm record list --view <tool> gives (FROM), named for the
-          # package (anfs/wim's is wim); its kinds: the same SQL's view of another kind,
-          # named <package>.<kind> (wim.units). --json: tool, package, rows and file
+          # package (anfs/dsm's is dsm); its kinds: the same SQL's view of another kind,
+          # named <package>.<kind> (dsm.units). --json: tool, package, rows and file
           # (the SQL's path).
           #
           # Method dsm.view.list (dsm view list; aliases: ls). Grant: read. Package: anfs/dsm.
