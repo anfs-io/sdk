@@ -3,6 +3,7 @@
 require_relative "store_helper"
 require "open3"
 require "shellwords"
+require "pp"
 
 # A relation as Rails' (robin's 7 and 8): its class named (Item::Relation), what it lacks asked of
 # its model under its scope (ActiveRecord::Delegation), and to_cli, the toolkit API's to_sql
@@ -45,7 +46,8 @@ module StoreTest
     def test_every_relation_of_a_model_is_its_class_and_inspect_reads_its_name
       assert_equal "Anfs::Item::Relation", @item.find("anfs-aaaa3").blocked_by.class.name, "an association's"
       assert_equal "Anfs::Item::Relation", @item.in("other").order(:id).limit(1).class.name
-      assert_match(/\A#<Anfs::Item::Relation \["anfs-aaaa1"\]>\z/, @item.where(id: "anfs-aaaa1").inspect)
+      assert_match(/\A#<Anfs::Item::Relation \[#<Anfs::Item type: "item", .*id: "anfs-aaaa1", .*>\]>\z/,
+                   @item.where(id: "anfs-aaaa1").inspect)
     end
 
     def test_a_scope_is_a_method_of_the_named_class
@@ -53,6 +55,125 @@ module StoreTest
       assert_includes @item::Relation.public_instance_methods(false), :dsm
       assert_equal "Anfs::Item::Relation", @item.dsm.class.name
       assert_equal %w[anfs-aaaa1 anfs-aaaa2], @item.dsm.order(:id).pluck(:id)
+    end
+  end
+
+  # Rails' query interface where it is cheap: where.not, where.missing and where.associated
+  # (WhereChain), none, offset, take, last, pick, many?, exists? with conditions, find within a where
+  class QueryInterfaceTest < Case
+    def test_where_not_a_value_any_of_some_nil_and_chained
+      assert_equal %w[anfs-aaaa3 anfs-aaaa4], @item.where.not(state: "draft").order(:id).pluck(:id)
+      assert_equal %w[anfs-aaaa3], @item.where.not(state: %w[draft done]).pluck(:id)
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2 anfs-aaaa3], @item.where.not(unit_id: nil).order(:id).pluck(:id)
+      assert_equal %w[anfs-aaaa2], @item.where(unit: "dsm").where.not(id: "anfs-aaaa1").pluck(:id)
+      assert_equal %w[anfs-aaaa1],
+                   @item.where.not(state: "ready").where.not(state: "done").where.not(tags: "x").pluck(:id)
+      assert_equal %w[anfs-aaaa1], @item.where.not(blocked_by_ids: "anfs-aaaa1").where.not(state: "done").pluck(:id),
+                   "a list's member"
+      assert_equal %w[anfs-aaaa1], @item.where.not(created_at: ..Date.new(2026, 11, 30)).where(priority: 1).pluck(:id)
+      assert_equal 2, @item.where(state: "draft").where.not(unit: "ui").count
+      assert_equal 4, @item.where.not({}).count
+    end
+
+    def test_where_not_of_many_pairs_is_not_all_of_them_as_rails
+      assert_equal %w[anfs-aaaa2 anfs-aaaa3 anfs-aaaa4],
+                   @item.where.not(unit_id: "dsm", priority: 1).order(:id).pluck(:id)
+    end
+
+    def test_a_field_with_no_value_is_not_the_value
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2 anfs-aaaa3], @item.where.not(needs: "person").order(:id).pluck(:id)
+    end
+
+    def test_where_not_is_one_call_matched_in_ruby
+      seen = calls { @item.where(state: "draft").where.not(unit_id: "ui").to_a }
+      assert_equal %w[dsm.record.list], seen
+      assert_equal ["state=draft"], asked.last.last["where"]
+      assert_equal "#{ToCliTest::MAIN} --where state=draft --json " \
+                   "# then in Ruby: where.not(unit_id: \"ui\").where.not(state: [\"done\"])",
+                   @item.where(state: "draft").where.not(unit_id: "ui").where.not(state: ["done"]).to_cli
+    end
+
+    def test_where_missing_and_associated
+      assert_equal %w[anfs-aaaa4], @item.where.missing(:unit).pluck(:id)
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2 anfs-aaaa3], @item.where.associated(:unit).order(:id).pluck(:id)
+      assert_equal %w[anfs-aaaa2 anfs-aaaa3], @item.where.associated(:blocked_by).order(:id).pluck(:id)
+      assert_equal %w[anfs-aaaa4], @item.where.missing(:unit, :blocked_by).pluck(:id)
+      assert_raises(ArgumentError) { @item.where.missing(:blocks) }
+      assert_raises(ArgumentError) { @item.where.missing(:nope) }
+    end
+
+    def test_none_is_no_call_and_stays_none
+      rel = nil
+      assert_equal([], calls { rel = @item.none.where(state: "draft").order(:id) })
+      assert_equal([], calls { assert_equal [], rel.to_a })
+      assert_equal 0, @item.where(state: "draft").none.count
+      refute @item.none.exists?
+      assert_equal "# no call: none, nothing matches", @item.none.to_cli
+      assert_raises(Anfs::Model::RecordNotFound) { @item.none.find("anfs-aaaa1") }
+      assert_equal "#<Anfs::Item::Relation []>", @item.none.inspect
+    end
+
+    def test_offset_take_last_pick_many
+      assert_equal %w[anfs-aaaa2 anfs-aaaa3], @item.order(:id).offset(1).limit(2).pluck(:id)
+      assert_equal "#{ToCliTest::MAIN} --json # then in Ruby: order(id: :asc).offset(1).limit(2)",
+                   @item.order(:id).offset(1).limit(2).to_cli
+      assert_equal "anfs-aaaa1", @item.order(:id).take.key
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2], @item.order(:id).take(2).map(&:key)
+      assert_equal %w[anfs-aaaa1 anfs-aaaa2], @item.order(:id).first(2).map(&:key)
+      assert_equal "anfs-aaaa4", @item.order(:id).last.key
+      assert_equal %w[anfs-aaaa3 anfs-aaaa4], @item.order(:id).last(2).map(&:key)
+      assert_equal "First", @item.order(:id).pick(:title)
+      assert_equal ["First", 1], @item.order(:id).pick(:title, :priority)
+      assert @item.where(unit: "dsm").many?
+      refute @item.where(state: "ready").many?
+    end
+
+    def test_an_associations_limit_keeps_its_order
+      assert_equal %w[anfs-aaaa1], @item.find("anfs-aaaa3").blocked_by.limit(1).map(&:key)
+    end
+
+    def test_exists_with_conditions_and_find_within_a_where
+      assert @item.exists?(state: "ready")
+      refute @item.where(state: "ready").exists?(unit_id: "dsm")
+      assert @item.exists?("anfs-aaaa1")
+      refute @item.where(state: "done").exists?("anfs-aaaa1")
+      assert_equal "anfs-aaaa1", @item.where(state: "draft").find("anfs-aaaa1").key
+      assert_raises(Anfs::Model::RecordNotFound) { @item.where(state: "done").find("anfs-aaaa1") }
+      assert_nil @item.where.not(state: "draft").find_by(id: "anfs-aaaa1")
+    end
+  end
+
+  # A relation as a Rails console shows it: its records' own inspect, ten then ..., and in IRB's
+  # echo (pretty_inspect) a record a line when they do not fit
+  class RelationInspectTest < Case
+    def test_its_records_by_their_inspect
+      rel = @item.where(unit: "dsm").order(:id)
+      assert_equal "#<Anfs::Item::Relation [#{rel.to_a.map(&:inspect).join(", ")}]>", rel.inspect
+    end
+
+    def test_ten_then_more
+      records = Array.new(12) { |i| @item.find("anfs-aaaa#{(i % 4) + 1}") }
+      shown = @item.all.loaded!(records).inspect
+      assert_equal 10, shown.scan("#<Anfs::Item ").size
+      assert shown.end_with?(", ...]>"), shown
+    end
+
+    def test_an_eleventh_is_read_for_the_ellipsis_never_all
+      seen = calls { @item.all.inspect }
+      assert_equal 1, seen.size
+      refute @item.all.tap(&:inspect).loaded?
+      assert_equal "#<Anfs::Item::Relation [#{@item.order(:id).limit(1).first.inspect}]>",
+                   @item.order(:id).limit(1).inspect
+    end
+
+    def test_pretty_inspect_a_record_a_line
+      rel = @item.where(unit: "dsm").order(:id)
+      assert_equal "#{rel.inspect}\n", PP.pp(rel, +"", 100_000), "on one line when it fits"
+      lines = rel.pretty_inspect.lines
+      assert_equal "#<Anfs::Item::Relation [#<Anfs::Item\n", lines.first
+      assert_equal "  type: \"item\",\n", lines[1]
+      assert lines.last.end_with?(">]>\n"), lines.last
+      assert_equal 2, lines.grep(/#<Anfs::Item$/).size
     end
   end
 
