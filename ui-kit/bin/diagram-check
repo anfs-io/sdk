@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// The ```mermaid diagrams of markdown files, parsed as the ui draws them (nzcppj0ro0): the vendored
+// mermaid (public/vendor/mermaid.js), under the diagram controller's options, each fence as
+// Views::Markdown makes it a diagram (public/diagram.js's diagramBlocks). A line per diagram that
+// does not parse, on stdout, tab-separated: the file (as given), the line in it (the fence's source
+// line plus the error's, else the fence's first), the column (empty when unknown), the reason (its
+// first line, without its own "Error at line N, column M"). Exit 0 when every one parses, 1 when
+// one does not, 2 when a file cannot be read. dsm validate runs it (the diagram rule).
+//
+//   bin/diagram-check <file.md>...
+import { readFile } from "node:fs/promises"
+import { diagramBlocks, diagramOptions, failureAt, failureReason } from "../public/diagram.js"
+
+const files = process.argv.slice(2)
+if (files.length === 0) {
+  process.stderr.write("usage: diagram-check <file.md>...\n")
+  process.exit(64)
+}
+
+let mermaid = null
+let status = 0
+for (const file of files) {
+  let text
+  try {
+    text = await readFile(file, "utf8")
+  } catch (error) {
+    process.stderr.write(`diagram-check: ${file}: ${error.message}\n`)
+    status = 2
+    continue
+  }
+  for (const block of diagramBlocks(text)) {
+    if (!block.source.trim()) continue
+    mermaid ??= await load()
+    try {
+      await mermaid.parse(block.source)
+    } catch (error) {
+      const { line, column } = failureAt(error)
+      const at = line ? block.line + line - 1 : block.line
+      const reason = failureReason(error).replace(/[\t\n]/g, " ") || "does not parse"
+      process.stdout.write(`${file}\t${at}\t${column ?? ""}\t${reason}\n`)
+      if (status === 0) status = 1
+    }
+  }
+}
+process.exit(status)
+
+async function load() {
+  const lib = (await import("../public/vendor/mermaid.js")).default
+  lib.initialize(diagramOptions("default"))
+  return lib
+}

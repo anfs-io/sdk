@@ -18,6 +18,8 @@ module Views
   # TEST_SLOW, SLOW_SECONDS), to see the slow-route alert fire.
   class Telemetry < Phlex::HTML
     def self.path = "#{Anfs::UIKit.top}/telemetry"
+    # Where a page's browser reports its errors (public/error_reports.js; the app's browser_error!)
+    def self.errors_path = "#{path}/errors"
     def self.test_error = "#{path}/test-error"
     def self.test_slow = "#{path}/test-slow"
     SLOW_SECONDS = 3

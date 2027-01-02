@@ -25,6 +25,8 @@ module Anfs
       413 => "That was too large to send.",
       422 => "This could not be done: what was sent was not accepted."
     }.freeze
+    # The longest error report a browser may send (browser_error!)
+    BROWSER_ERROR_BYTES = 8192
     # A write whose session or CSRF token does not check: the page is from before (anfs-iwhln)
     STALE_PAGE = "This page is out of date: reload and try again."
 
@@ -251,7 +253,34 @@ class Roda
           route.get(true) { layout("Telemetry", "telemetry", telemetry_page, updates: false) }
           route.post("test-error") { test_error! }
           route.post("test-slow") { test_slow! }
+          route.post("errors") { browser_error! }
         end
+
+        # POST <top>/telemetry/errors: a browser's error (public/error_reports.js: a diagram that did
+        # not draw, a page's uncaught error) to GlitchTip (Anfs::ErrorReports.browser), with the
+        # app's tags for its page (browser_error_tags). Same origin and the session's CSRF token, as
+        # any write, but no may_act?: a page seen through the tailnet reports too. 204 whether sent
+        # or not (off, over the limit): the page never waits on it or says anything
+        def browser_error!
+          refuse(403) unless same_origin?
+          check_csrf!
+          input = request.body
+          input.rewind if input.respond_to?(:rewind)
+          body = input.read(Anfs::UIKit::BROWSER_ERROR_BYTES + 1).to_s
+          refuse(413) if body.bytesize > Anfs::UIKit::BROWSER_ERROR_BYTES
+          report = begin
+            JSON.parse(body)
+          rescue JSON::ParserError
+            refuse(400)
+          end
+          refuse(400) unless report.is_a?(Hash)
+          Anfs::ErrorReports.browser(report, tags: browser_error_tags(report["page"].to_s)) if Anfs::ErrorReports.on?
+          response.status = 204
+          ""
+        end
+
+        # The tags an app adds to a browser's report, from its page's path (anfs's ui: the store)
+        def browser_error_tags(_page) = {}
 
         # The crumb above Telemetry ([label, href]), the app's
         def telemetry_parent = nil

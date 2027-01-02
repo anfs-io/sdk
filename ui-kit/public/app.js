@@ -2,6 +2,7 @@ import "./vendor/turbo.js"
 import { Application } from "./vendor/stimulus.js"
 import { registerWorker } from "./pwa.js"
 import { install as installWriteErrors } from "./write_errors.js"
+import { install as installErrorReports } from "./error_reports.js"
 import AccordionController from "./controllers/accordion_controller.js"
 import BadgeController from "./controllers/badge_controller.js"
 import CopyController from "./controllers/copy_controller.js"
@@ -67,6 +68,11 @@ application.register("ruby-ui--combobox", RubyUiComboboxController)
 application.register("ruby-ui--dropdown-menu", RubyUiDropdownMenuController)
 application.register("ruby-ui--theme-toggle", RubyUiThemeToggleController)
 application.register("ruby-ui--toggle", RubyUiToggleController)
+
+// The page's uncaught errors, and a diagram that did not draw, to GlitchTip through the ui, when
+// the page says it reports (error_reports.js: its meta); before the controllers connect (Stimulus
+// starts them once this module has run)
+installErrorReports(document, window)
 
 // A write that failed says so where the person acted (write_errors.js: every form's, in its dialog)
 installWriteErrors(document, window)

@@ -1,12 +1,14 @@
 import { Controller } from "../vendor/stimulus.js"
 import { diagramOptions, diagramTheme, failureNote } from "../diagram.js"
+import { diagramReport, report } from "../error_reports.js"
 
 // A ```mermaid block (Views::Markdown's .diagram, anfs-zc5w2): draws its source as an SVG with the
 // vendored mermaid, imported on the first diagram's connect (a page without one never loads it),
 // and again when the theme changes (.dark/.light on <html>, or the system's). Under the ui's CSP
 // (no inline styles but by nonce): mermaid 13 writes no <style>, its SVG's one style attribute (its
 // size and colours as custom properties) is taken off before the SVG joins the page and set again
-// through CSSOM, which the CSP allows. A source that does not draw stays, under a short note.
+// through CSSOM, which the CSP allows. A source that does not draw stays, under a short note, and
+// is reported (error_reports.js: to GlitchTip through the ui, when the page says it reports).
 // One import for the page; one that failed (the ui restarting under it) is tried again on the next draw
 let loading
 const mermaid = () =>
@@ -42,16 +44,27 @@ export default class extends Controller {
     if (theme === this.theme || !this.source.trim()) return
     this.theme = theme
     const turn = (this.turn = (this.turn ?? 0) + 1)
+    let lib
     try {
-      const lib = await mermaid()
+      lib = await mermaid()
+    } catch (error) {
+      // mermaid not loaded (the ui restarting under the page): no fault of the diagram's
+      if (turn === this.turn) this.failed(error, { reported: false })
+      return
+    }
+    try {
       lib.initialize(diagramOptions(theme))
       const { svg } = await lib.render(`diagram-${++drawn}`, this.source)
       if (turn === this.turn && this.element.isConnected) this.show(svg)
     } catch (error) {
-      if (turn !== this.turn) return
-      this.theme = undefined // drawn again on the next connect or theme change
-      this.fail(error)
+      if (turn === this.turn) this.failed(error, { reported: true })
     }
+  }
+
+  failed(error, { reported }) {
+    this.theme = undefined // drawn again on the next connect or theme change
+    this.fail(error)
+    if (reported) report(diagramReport(error, { page: window.location.pathname }))
   }
 
   show(markup) {

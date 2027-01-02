@@ -161,6 +161,12 @@ module Views
       # The session's CSRF token: Turbo sends it as X-CSRF-Token with every write it submits (a
       # plugin's PATCH; route_csrf). Rendered by the app (its context), never elsewhere.
       meta(name: "csrf-token", content: context[:app].csrf_token) if context[:app]
+      # Where the page reports its errors, when the app sends them to GlitchTip (public/error_reports.js;
+      # Anfs::ErrorReports.browser): none, and the browser sends nothing
+      if context[:app] && Anfs::ErrorReports.on?
+        meta(name: "anfs-error-reports", content: Views::Telemetry.errors_path,
+             data: { version: Anfs::UIKit::VERSION })
+      end
       title { "#{@title} · #{Anfs::UIKit.brand}" }
       web_app
       script(src: asset("/theme.js"))
