@@ -81,6 +81,27 @@ class CacheTest < Minitest::Test
     assert_equal %w[wsm.space.show wsm.space.show wim.item.update wsm.space.show], fake.asked.map(&:method)
   end
 
+  # 5vye2sapoc: the models' reads (anfs-model's Gateway, call_raw through client.cached) were
+  # read afresh every time, a store's documents 5 s on every page of them
+  def test_a_raw_read_through_cached_is_kept_apart_from_the_typed_one_its_writes_clear_it
+    fake = Fake.new { |method| method == "wsm.space.show" ? { "space" => "anfs" } : [] }
+    anfs = Anfs.client(transport: fake, cache: @cache)
+
+    2.times { assert_equal({ "space" => "anfs" }, anfs.cached.call_raw("wsm.space.show", { "space" => "anfs" })) }
+    assert_equal 1, fake.asked.size, "one raw read, kept"
+    assert_equal "anfs", anfs.cached.wsm.space.show(space: "anfs").space
+    assert_equal 2, fake.asked.size, "the typed read is its own"
+    anfs.call_raw("wsm.space.show", { "space" => "anfs" })
+    assert_equal 3, fake.asked.size, "the client itself reads afresh"
+
+    anfs.cached.call_raw("wim.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
+    anfs.cached.call_raw("wim.item.update", { "id" => "anfs-x", "assignment" => ["state=done"] })
+    anfs.cached.call_raw("wsm.space.show", { "space" => "anfs" })
+
+    assert_equal %w[wsm.space.show wsm.space.show wsm.space.show wim.item.update wim.item.update wsm.space.show],
+                 fake.asked.map(&:method), "a write is never kept, and clears"
+  end
+
   def test_a_failed_write_clears_too
     fake = Fake.new { |method| method == "wsm.space.show" ? { "space" => "anfs" } : Fake.failed("no", exit: 1) }
     anfs = Anfs.client(transport: fake, cache: @cache)
