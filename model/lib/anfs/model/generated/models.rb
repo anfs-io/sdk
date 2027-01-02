@@ -17,6 +17,7 @@ require_relative "tsm"
 
 module Anfs
   # A noun one tool alone has, by its own name (Anfs::Space is Anfs::Model::Wsm::Space)
+  Agent = ::Anfs::Model::Agm::Agent
   Collection = ::Anfs::Model::Anfs::UiCollection
   Container = ::Anfs::Model::Pcm::Container
   Feed = ::Anfs::Model::Anfs::Feed

@@ -129,6 +129,33 @@ module Anfs
         )
       end
 
+      # The agent definitions of the sources: AGENT SOURCE VERSION TAGS (agm agent: its key agent)
+      class Agent < ::Anfs::Model::Base
+        model "agm.agent",
+              key: :agent,
+              list: {
+                method: "agm.agent.list",
+                filters: %w[agent source version tags name depends description],
+                options: %w[sort columns limit after offset pattern]
+              },
+              show: {
+                method: "agm.agent.show",
+                key: "agent",
+                params: %w[yes agent]
+              },
+              scope: [],
+              version: :version
+
+        attributes(
+          :agent, :depends, :description, :name, :source, :tags, :version
+        )
+
+        # Agent definitions against their rules: those named, or every one (agm.agent.validate)
+        def validate(**params, &)
+          run_verb("agm.agent.validate", "agent", [], params, &)
+        end
+      end
+
       # Each installed space's guard: SPACE LEVEL FROM REPOS (agm guard: its key space)
       class Guard < ::Anfs::Model::Base
         model "agm.guard",

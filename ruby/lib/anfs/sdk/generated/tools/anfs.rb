@@ -1386,8 +1386,13 @@ module Anfs
           end
         end
 
-        # anfs feed: 8 methods
+        # anfs feed: 8 methods, the groups row
         class Feed < ::Anfs::SDK::Tool
+          # The anfs feed row commands
+          def row
+            @row ||= Row.new(@client)
+          end
+
           # The result of anfs.feed.list: a row with the fields checked (String, nil), description (String,
           # nil), error (String, nil), feed (String, nil), loaded (String, nil), rows (String, nil), schema
           # (String, nil), source (String, nil), status (String, nil), table (String, nil).
@@ -1410,7 +1415,8 @@ module Anfs
           # (String, nil), seconds (Numeric, nil), source (String, nil), status (String, nil), table (String,
           # nil).
           #
-          # ShowResult::FieldsItem: name (String, nil), required (Boolean, nil), type (String, nil).
+          # ShowResult::FieldsItem: name (String, nil), required (Boolean, nil), searchable (Boolean, nil),
+          # summary (Boolean, nil), type (String, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             checked: nil,
             description: nil,
@@ -1420,6 +1426,8 @@ module Anfs
             fields: ::Anfs::SDK::Result.many(
               name: nil,
               required: nil,
+              searchable: nil,
+              summary: nil,
               type: nil
             ),
             loaded: nil,
@@ -1796,6 +1804,52 @@ module Anfs
             }
             _call("anfs.feed.validate", params, &)
           end
+
+          # anfs feed row: 1 method
+          class Row < ::Anfs::SDK::Tool
+            # A feed's rows: searched across its fields, sorted, a page at a time
+            #
+            # The rows this machine has loaded of a feed (anfs feed refresh), read from
+            # its table and never changed. --search looks for each word in the fields
+            # its schema marks searchable (x-anfs-searchable), a part of a value in any
+            # case; a row has every word. --sort orders by fields (-field or field:desc
+            # descending), then the key. The columns are the schema's summary
+            # (x-anfs-summary). --json is one object: the feed's fields and columns,
+            # the page's rows (every field), total (the rows matched), offset, limit.
+            # A feed not loaded yet has no rows
+            #
+            # Method anfs.feed.row.list (anfs feed row list; aliases: ls). Grant: read.
+            # Experimental: it may change or go in any release.
+            #
+            # @param search [String, Numeric] Only the rows with every word in a searchable field (words)
+            # @param sort [String, Numeric] By these fields (-f or f:desc descending) (fields)
+            # @param limit [String, Numeric] At most n rows (none: every one) (n)
+            # @param offset [String, Numeric] The rows after the first n (a page by its number) (n)
+            # @param yes [Boolean] Do not ask (-y): every command takes it
+            # @param feed [String, Numeric] <org>/<name>, or a name (required; the argument feed; feed)
+            # @return [Hash, Array<Hash>] as the JSON has it (no result declared)
+            # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+            #   is then {"exit" => 0}
+            def list(
+              feed:,
+              search: nil,
+              sort: nil,
+              limit: nil,
+              offset: nil,
+              yes: nil,
+              &
+            )
+              params = {
+                "search" => search,
+                "sort" => sort,
+                "limit" => limit,
+                "offset" => offset,
+                "yes" => yes,
+                "feed" => feed
+              }
+              _call("anfs.feed.row.list", params, &)
+            end
+          end
         end
 
         # anfs source: 11 methods
@@ -1839,10 +1893,11 @@ module Anfs
           #
           # ShowResult::Commit: date (String, nil), sha (String, nil), subject (String, nil).
           #
-          # ShowResult::Counts: blueprints (Numeric, nil), containers (Numeric, nil), feeds (Numeric, nil),
-          # images (Numeric, nil), isos (Numeric, nil), machines (Numeric, nil), packages (Numeric, nil), people
-          # (Numeric, nil), releases (Numeric, nil), routines (Numeric, nil), schemas (Numeric, nil), skills
-          # (Numeric, nil), spaces (Numeric, nil), stacks (Numeric, nil), targets (Numeric, nil).
+          # ShowResult::Counts: agents (Numeric, nil), blueprints (Numeric, nil), containers (Numeric, nil),
+          # feeds (Numeric, nil), images (Numeric, nil), isos (Numeric, nil), machines (Numeric, nil), packages
+          # (Numeric, nil), people (Numeric, nil), releases (Numeric, nil), routines (Numeric, nil), schemas
+          # (Numeric, nil), skills (Numeric, nil), spaces (Numeric, nil), stacks (Numeric, nil), targets
+          # (Numeric, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             ahead: nil,
             behind: nil,
@@ -1855,6 +1910,7 @@ module Anfs
               subject: nil
             ),
             counts: ::Anfs::SDK::Result.one(
+              agents: nil,
               blueprints: nil,
               containers: nil,
               feeds: nil,

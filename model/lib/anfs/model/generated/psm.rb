@@ -31,12 +31,15 @@ module Anfs
               version: nil
 
         attributes(
-          :asked, :by, :how, :meta, :name, :path, :ref, :skill, :status, :kind, :links, :requires,
-          :skill_md
+          :asked, :by, :how, :meta, :name, :path, :ref, :skill, :status, :audit, :described_at,
+          :description, :fetched_at, :installs, :kind, :links, :requires, :skill_md, :source, :url
         )
 
         # Install skills at the user scope, and record who asked (psm.skill.install)
         def self.install(**params, &) = client.call("psm.skill.install", wire(params), &)
+
+        # Find skills on skills.sh: SKILL INSTALLS AUDIT, the most installed first (psm.skill.search)
+        def self.search(**params, &) = client.call("psm.skill.search", wire(params), &)
 
         # Put every recorded skill in place for every harness (psm.skill.apply)
         def self.apply(**params, &) = client.call("psm.skill.apply", wire(params), &)

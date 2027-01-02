@@ -46,7 +46,7 @@ module Anfs
           @installation ||= Installation.new(@client)
         end
 
-        # psm skill: 10 methods
+        # psm skill: 11 methods
         class Skill < ::Anfs::SDK::Tool
           # The result of psm.skill.list: a row with the fields asked (Array<String>), by (String, nil), how
           # (String, nil), meta (Hash, nil), name (String, nil), path (String, nil), ref (String, nil), skill
@@ -63,16 +63,22 @@ module Anfs
             status: nil
           )
 
-          # The result of psm.skill.show: the object with the fields asked (Array<String>), by (Array<String>),
-          # how (String, nil), kind (String, nil), links (Array<Hash>), name (String, nil), path (String, nil),
-          # ref (String, nil), requires (Array<String>), skill (String, nil), skill_md (String, nil), status
-          # (String, nil).
+          # The result of psm.skill.show: the object with the fields asked (Array<String>), audit (String, nil),
+          # by (Array<String>), described_at (String, nil), description (String, nil), fetched_at (String, nil),
+          # how (String, nil), installs (Numeric, nil), kind (String, nil), links (Array<Hash>), name (String,
+          # nil), path (String, nil), ref (String, nil), requires (Array<String>), skill (String, nil), skill_md
+          # (String, nil), source (String, nil), status (String, nil), url (String, nil).
           #
           # ShowResult::LinksItem: path (String, nil), state (String, nil).
           ShowResult = ::Anfs::SDK::Result.define(
             asked: :array,
+            audit: nil,
             by: :array,
+            described_at: nil,
+            description: nil,
+            fetched_at: nil,
             how: nil,
+            installs: nil,
             kind: nil,
             links: ::Anfs::SDK::Result.many(
               path: nil,
@@ -84,7 +90,30 @@ module Anfs
             requires: :array,
             skill: nil,
             skill_md: nil,
-            status: nil
+            source: nil,
+            status: nil,
+            url: nil
+          )
+
+          # The result of psm.skill.search: a row with the fields audited_at (String, nil), audits (Hash, nil),
+          # described_at (String, nil), description (String, nil), duplicate (Boolean, nil), fetched_at (String,
+          # nil), id (String, nil), installs (Numeric, nil), name (String, nil), skill (String, nil), skill_id
+          # (String, nil), skill_path (String, nil), source (String, nil), verdict (String, nil).
+          SearchResult = ::Anfs::SDK::Result.define(
+            audited_at: nil,
+            audits: nil,
+            described_at: nil,
+            description: nil,
+            duplicate: nil,
+            fetched_at: nil,
+            id: nil,
+            installs: nil,
+            name: nil,
+            skill: nil,
+            skill_id: nil,
+            skill_path: nil,
+            source: nil,
+            verdict: nil
           )
 
           # The result of psm.skill.validate: a row with the fields detail (String, nil), field (String, nil),
@@ -211,12 +240,15 @@ module Anfs
             _call("psm.skill.list", params, &)
           end
 
-          # One recorded skill: its record, where it is linked, its SKILL.md
+          # One skill: its record and links, or what psm search found of it
           #
           # The skill as psm list lists it, each place it is linked (~/.agents/skills
           # and every installed harness's folder) with the link's state, and its
           # SKILL.md as written. A skill is its address, an address it was asked
-          # for by, or its name.
+          # for by, or its name. One not installed that psm search found
+          # (owner/repo:<skill>): its listing, and the description its SKILL.md
+          # gives, read from the repository on GitHub (anonymous requests; kept in
+          # the feeds database for a week).
           #
           # Method psm.skill.show (psm show). Grant: read. Package: anfs/psm.
           # Experimental: it may change or go in any release.
@@ -236,6 +268,115 @@ module Anfs
               "skill" => skill
             }
             _call("psm.skill.show", params, &)
+          end
+
+          # Find skills on skills.sh: SKILL INSTALLS AUDIT, the most installed first
+          #
+          # Ask skills.sh's search (one anonymous request) for the words; each row
+          # is kept in this machine's feeds database (the table skills_sh), with
+          # when it was fetched. SKILL is the address psm install takes
+          # (owner/repo:<skill>). --owner: one GitHub owner's repositories only.
+          # --audit asks for each row's audits too, one request a row in turn
+          # (audits asked in the last day are kept): AUDIT is the worst verdict and
+          # how many of the auditors gave it (fail 1/5), none when none listed it.
+          # --cached reads the rows kept here only, offline: each word in the
+          # skill's name or address. skills.sh gives at most 100 rows a search.
+          #
+          # Method psm.skill.search (psm search). Grant: read. Package: anfs/psm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param owner [String, Numeric] Only the skills of this GitHub owner's repositories (OWNER)
+          # @param audit [Boolean] Ask for each row's audits too (a request a row)
+          # @param cached [Boolean] Read the rows kept here only; ask skills.sh nothing
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @param skill [String, Array<String>] Only the rows whose skill matches: globs (--skill=GLOBS)
+          # @param installs [String, Array<String>] Only the rows whose installs matches: globs
+          #   (--installs=GLOBS)
+          # @param verdict [String, Array<String>] Only the rows whose verdict matches: globs (--verdict=GLOBS)
+          # @param name [String, Array<String>] Only the rows whose name matches: globs (--name=GLOBS)
+          # @param source [String, Array<String>] Only the rows whose source matches: globs (--source=GLOBS)
+          # @param skill_id [String, Array<String>] Only the rows whose skill_id matches: globs
+          #   (--skill_id=GLOBS)
+          # @param id [String, Array<String>] Only the rows whose id matches: globs (--id=GLOBS)
+          # @param duplicate [String, Array<String>] Only the rows whose duplicate matches: globs
+          #   (--duplicate=GLOBS)
+          # @param fetched_at [String, Array<String>] Only the rows whose fetched_at matches: globs
+          #   (--fetched_at=GLOBS)
+          # @param audited_at [String, Array<String>] Only the rows whose audited_at matches: globs
+          #   (--audited_at=GLOBS)
+          # @param audits [String, Array<String>] Only the rows whose audits matches: globs (--audits=GLOBS)
+          # @param description [String, Array<String>] Only the rows whose description matches: globs
+          #   (--description=GLOBS)
+          # @param skill_path [String, Array<String>] Only the rows whose skill_path matches: globs
+          #   (--skill_path=GLOBS)
+          # @param described_at [String, Array<String>] Only the rows whose described_at matches: globs
+          #   (--described_at=GLOBS)
+          # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
+          # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
+          # @param limit [String, Array<String>] At most this many rows, a page (--limit=N; none: all): the
+          #   result is then {rows, total, offset, next_cursor}
+          # @param after [String, Array<String>] The rows after a page's last: its next_cursor (--after=CURSOR)
+          # @param offset [String, Array<String>] The rows after the first N, a page by its number (--offset=N;
+          #   not with after)
+          # @param word [String, Numeric, Array<String, Numeric>] (required; the argument word...)
+          # @return [Array<SearchResult>, Anfs::SDK::Page] a row each: the fields are SearchResult's; given
+          # limit, after or offset, a Page of them (rows, total, offset, next_cursor; each_page)
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def search(
+            word:,
+            owner: nil,
+            audit: nil,
+            cached: nil,
+            yes: nil,
+            skill: nil,
+            installs: nil,
+            verdict: nil,
+            name: nil,
+            source: nil,
+            skill_id: nil,
+            id: nil,
+            duplicate: nil,
+            fetched_at: nil,
+            audited_at: nil,
+            audits: nil,
+            description: nil,
+            skill_path: nil,
+            described_at: nil,
+            sort: nil,
+            columns: nil,
+            limit: nil,
+            after: nil,
+            offset: nil,
+            &
+          )
+            params = {
+              "owner" => owner,
+              "audit" => audit,
+              "cached" => cached,
+              "yes" => yes,
+              "skill" => skill,
+              "installs" => installs,
+              "verdict" => verdict,
+              "name" => name,
+              "source" => source,
+              "skill_id" => skill_id,
+              "id" => id,
+              "duplicate" => duplicate,
+              "fetched_at" => fetched_at,
+              "audited_at" => audited_at,
+              "audits" => audits,
+              "description" => description,
+              "skill_path" => skill_path,
+              "described_at" => described_at,
+              "sort" => sort,
+              "columns" => columns,
+              "limit" => limit,
+              "after" => after,
+              "offset" => offset,
+              "word" => word
+            }
+            _call("psm.skill.search", params, &)
           end
 
           # Let go of skills; removed once nobody asks for them

@@ -8,8 +8,8 @@ module Anfs
     module Tools
       # the agent manager: harnesses, what each runs, and each space's coordinator
       #
-      # The tool agm (anfs/agm). agm: 1 method, the groups harness, session, coordinator, mcp, guard,
-      # skip, hook, section, config, git, dispatch, route, message, job, worktree, sandbox,
+      # The tool agm (anfs/agm). agm: 1 method, the groups harness, session, coordinator, mcp, agent,
+      # guard, skip, hook, section, config, git, dispatch, route, message, job, worktree, sandbox,
       # interaction, routine, installation.
       class Agm < ::Anfs::SDK::Tool
         # The agm harness commands
@@ -30,6 +30,11 @@ module Anfs
         # The agm mcp commands
         def mcp
           @mcp ||= Mcp.new(@client)
+        end
+
+        # The agm agent commands
+        def agent
+          @agent ||= Agent.new(@client)
         end
 
         # The agm guard commands
@@ -1207,6 +1212,222 @@ module Anfs
               "spec" => spec
             }
             _call("agm.mcp.list", params, &)
+          end
+        end
+
+        # agm agent: 3 methods
+        class Agent < ::Anfs::SDK::Tool
+          # The result of agm.agent.list: a row with the fields agent (String, nil), depends (Array<String>),
+          # description (String, nil), name (String, nil), source (String, nil), tags (Array<String>), version
+          # (String, nil).
+          ListResult = ::Anfs::SDK::Result.define(
+            agent: nil,
+            depends: :array,
+            description: nil,
+            name: nil,
+            source: nil,
+            tags: :array,
+            version: nil
+          )
+
+          # The result of agm.agent.validate: a row with the fields detail (String, nil), field (String, nil),
+          # file (String, nil), fix (String, nil), line (Numeric, nil), rule (String, nil), status (String,
+          # nil), thing (String, nil), tool (String, nil).
+          ValidateResult = ::Anfs::SDK::Result.define(
+            detail: nil,
+            field: nil,
+            file: nil,
+            fix: nil,
+            line: nil,
+            rule: nil,
+            status: nil,
+            thing: nil,
+            tool: nil
+          )
+
+          # The agent definitions of the sources: AGENT SOURCE VERSION TAGS
+          #
+          # Every definition of the sources (agents/<name>/agent.yml): AGENT its
+          # address, SOURCE the source that holds it, VERSION, TAGS. --tag: those
+          # tagged
+          #
+          # Method agm.agent.list (agm agent list; aliases: ls). Grant: read. Package: anfs/agm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @param agent [String, Array<String>] Only the rows whose agent matches: globs (--agent=GLOBS)
+          # @param source [String, Array<String>] Only the rows whose source matches: globs (--source=GLOBS)
+          # @param version [String, Array<String>] Only the rows whose version matches: globs (--version=GLOBS)
+          # @param tags [String, Array<String>] Only the rows whose tags matches: globs (--tags=GLOBS)
+          # @param name [String, Array<String>] Only the rows whose name matches: globs (--name=GLOBS)
+          # @param depends [String, Array<String>] Only the rows whose depends matches: globs (--depends=GLOBS)
+          # @param description [String, Array<String>] Only the rows whose description matches: globs
+          #   (--description=GLOBS)
+          # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
+          # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
+          # @param limit [String, Array<String>] At most this many rows, a page (--limit=N; none: all): the
+          #   result is then {rows, total, offset, next_cursor}
+          # @param after [String, Array<String>] The rows after a page's last: its next_cursor (--after=CURSOR)
+          # @param offset [String, Array<String>] The rows after the first N, a page by its number (--offset=N;
+          #   not with after)
+          # @param pattern [String, Numeric, Array<String, Numeric>] Shell globs against the first column (the
+          #   argument [pattern...])
+          # @return [Array<ListResult>, Anfs::SDK::Page] a row each: the fields are ListResult's; given limit,
+          # after or offset, a Page of them (rows, total, offset, next_cursor; each_page)
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def list(
+            yes: nil,
+            agent: nil,
+            source: nil,
+            version: nil,
+            tags: nil,
+            name: nil,
+            depends: nil,
+            description: nil,
+            sort: nil,
+            columns: nil,
+            limit: nil,
+            after: nil,
+            offset: nil,
+            pattern: nil,
+            &
+          )
+            params = {
+              "yes" => yes,
+              "agent" => agent,
+              "source" => source,
+              "version" => version,
+              "tags" => tags,
+              "name" => name,
+              "depends" => depends,
+              "description" => description,
+              "sort" => sort,
+              "columns" => columns,
+              "limit" => limit,
+              "after" => after,
+              "offset" => offset,
+              "pattern" => pattern
+            }
+            _call("agm.agent.list", params, &)
+          end
+
+          # One agent definition: its head, depends, instructions and the skills it selects
+          #
+          # AGENT: its address (<org>/<name>), or its name. Its depends in order (each
+          # definition's AGENT.md comes before the next, its own last), and the skills
+          # it selects with theirs: the tags, and each skill named, where it resolves
+          # (a source skill, npx's, a selector psm resolves at install)
+          #
+          # Method agm.agent.show (agm agent show). Grant: read. Package: anfs/agm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @param agent [String, Numeric] (required; the argument agent; agent)
+          # @return [String, Hash] as the JSON has it (no result declared)
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def show(
+            agent:,
+            yes: nil,
+            &
+          )
+            params = {
+              "yes" => yes,
+              "agent" => agent
+            }
+            _call("agm.agent.show", params, &)
+          end
+
+          # Agent definitions against their rules: those named, or every one
+          #
+          # Each definition named (<org>/<name>, a name, or its directory: a path), or
+          # every one of the sources: its agent.yml against agent.schema.yml (no
+          # model:, harness:, tools:, runs_in: or sandbox: - a space's role picks
+          # those), its name its directory's, its AGENT.md there with no front matter,
+          # its depends resolving with no cycle, each skill it names a source's skill
+          # (npx's and selectors are checked at install). --staged, --at: as git holds
+          # them.
+          #
+          # Method agm.agent.validate (agm agent validate). Grant: read. Package: anfs/agm.
+          # Experimental: it may change or go in any release.
+          #
+          # @param all [Boolean] Every row, the ok ones too
+          # @param strict [Boolean] A warning fails too (exit 1)
+          # @param staged [Boolean] Those the index changes, as staged
+          # @param at [String, Numeric] As commit rev holds them (a tag, a branch, a sha) (rev)
+          # @param repo [String, Numeric] --staged's and --at's repository (default: the current directory)
+          #   (dir)
+          # @param yes [Boolean] Do not ask (-y): every command takes it
+          # @param thing [String, Array<String>] Only the rows whose thing matches: globs (--thing=GLOBS)
+          # @param rule [String, Array<String>] Only the rows whose rule matches: globs (--rule=GLOBS)
+          # @param status [String, Array<String>] Only the rows whose status matches: globs (--status=GLOBS)
+          # @param detail [String, Array<String>] Only the rows whose detail matches: globs (--detail=GLOBS)
+          # @param file [String, Array<String>] Only the rows whose file matches: globs (--file=GLOBS)
+          # @param line [String, Array<String>] Only the rows whose line matches: globs (--line=GLOBS)
+          # @param field [String, Array<String>] Only the rows whose field matches: globs (--field=GLOBS)
+          # @param fix [String, Array<String>] Only the rows whose fix matches: globs (--fix=GLOBS)
+          # @param tool [String, Array<String>] Only the rows whose tool matches: globs (--tool=GLOBS)
+          # @param sort [String, Array<String>] By these keys, -key descending (--sort=KEYS)
+          # @param columns [String, Array<String>] Only these keys (--columns=KEYS)
+          # @param limit [String, Array<String>] At most this many rows, a page (--limit=N; none: all): the
+          #   result is then {rows, total, offset, next_cursor}
+          # @param after [String, Array<String>] The rows after a page's last: its next_cursor (--after=CURSOR)
+          # @param offset [String, Array<String>] The rows after the first N, a page by its number (--offset=N;
+          #   not with after)
+          # @param agent [String, Numeric, Array<String, Numeric>] (the argument [agent...]; agent)
+          # @return [Array<ValidateResult>, Anfs::SDK::Page] a row each: the fields are ValidateResult's; given
+          # limit, after or offset, a Page of them (rows, total, offset, next_cursor; each_page)
+          # @yield [Anfs::SDK::Output] with a block (a streaming call): each line as it comes; the result
+          #   is then {"exit" => 0}
+          def validate(
+            all: nil,
+            strict: nil,
+            staged: nil,
+            at: nil,
+            repo: nil,
+            yes: nil,
+            thing: nil,
+            rule: nil,
+            status: nil,
+            detail: nil,
+            file: nil,
+            line: nil,
+            field: nil,
+            fix: nil,
+            tool: nil,
+            sort: nil,
+            columns: nil,
+            limit: nil,
+            after: nil,
+            offset: nil,
+            agent: nil,
+            &
+          )
+            params = {
+              "all" => all,
+              "strict" => strict,
+              "staged" => staged,
+              "at" => at,
+              "repo" => repo,
+              "yes" => yes,
+              "thing" => thing,
+              "rule" => rule,
+              "status" => status,
+              "detail" => detail,
+              "file" => file,
+              "line" => line,
+              "field" => field,
+              "fix" => fix,
+              "tool" => tool,
+              "sort" => sort,
+              "columns" => columns,
+              "limit" => limit,
+              "after" => after,
+              "offset" => offset,
+              "agent" => agent
+            }
+            _call("agm.agent.validate", params, &)
           end
         end
 
